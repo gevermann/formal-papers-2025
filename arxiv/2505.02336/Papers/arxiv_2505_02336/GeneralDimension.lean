@@ -3,7 +3,7 @@ module
    Adapted from Derong Kong, Beibei Sun, Zhiqiang Wang (https://arxiv.org/abs/2505.02336);
    copyright (c) 2025 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2505_02336/README.md. -/
+   README.md. -/
 public import PaperLib.Analysis.Matrix.SparsityNorm
 public import PaperLib.LinearAlgebra.Matrix.PerronReducible
 public import PaperLib.MeasureTheory.Geometric.CompactDimension

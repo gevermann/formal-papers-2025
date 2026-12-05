@@ -7,7 +7,7 @@ module
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv-2505.01444/README.md.
+   README.md.
 -/
 
 public import Mathlib.Data.Set.Card

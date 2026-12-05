@@ -112,4 +112,4 @@ Several source statements require local mathematical repairs documented in `## F
 
 ## Verification
 
-Checked against Lean `v4.36.0` with scoped `lake build`, `runLinter --no-build` (including `auditAxioms`), `module-system`, `check_source_options.py`, `static verification.py`, `statement_judge.py --scan`, and `formalization_yaml.py --check Papers/arxiv-2503.10400/formalization.yaml --require-tier1`, confirming zero `sorry`s and dependence solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). See `## Formalization Notes` for mathematical discrepancy details.
+Checked against Lean `v4.36.0` with `lake build`, `lake exe runLinter --no-build`, `lake exe module-system`, and standard verification checks, confirming zero `sorry`s and dependence solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). See `## Formalization Notes` for mathematical discrepancy details.

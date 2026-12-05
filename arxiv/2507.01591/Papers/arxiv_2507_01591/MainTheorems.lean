@@ -6,7 +6,7 @@ arXiv:2507.01591 (v1), https://arxiv.org/abs/2507.01591v1. Original paper copyri
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv_2507_01591/README.md. -/
+endorsement by the original authors is implied. See README.md. -/
 
 public import Papers.arxiv_2507_01591.EnergyCurve
 public import Papers.arxiv_2507_01591.Examples

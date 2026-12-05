@@ -7,7 +7,7 @@ module
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv_2508_04523/README.md.
+   README.md.
 -/
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic

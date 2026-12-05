@@ -7,7 +7,7 @@ module
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv-2503.22784/README.md.
+   README.md.
 -/
 
 public import Papers.arxiv_2503_22784.EquilibriaStability

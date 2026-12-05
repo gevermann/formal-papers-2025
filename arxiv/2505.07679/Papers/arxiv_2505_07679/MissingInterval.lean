@@ -6,7 +6,7 @@ https://arxiv.org/abs/2505.07679v2. Original paper copyright (c) 2025 the author
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv_2505_07679/README.md. -/
+README.md. -/
 
 public import Mathlib.Data.ZMod.Basic
 public import Papers.arxiv_2505_07679.OrderedGroupSumsets

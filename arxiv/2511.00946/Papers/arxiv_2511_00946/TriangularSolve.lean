@@ -10,7 +10,7 @@ module
    (Section 5, Disclaimer of Warranties and Limitation of Liability).
    Modifications: AI-generated Lean 4 formalization adapted from the source preprint; no
    endorsement by the original authors or licensors is implied. See
-   Papers/arxiv_2511_00946/README.md.
+   README.md.
 -/
 
 public import Papers.arxiv_2511_00946.ParallelCholesky

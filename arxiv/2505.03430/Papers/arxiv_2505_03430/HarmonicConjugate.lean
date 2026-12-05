@@ -18,7 +18,7 @@ https://arxiv.org/abs/2505.03430v1. Original paper copyright (c) 2025 Sun-Chul K
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv_2505_03430/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic

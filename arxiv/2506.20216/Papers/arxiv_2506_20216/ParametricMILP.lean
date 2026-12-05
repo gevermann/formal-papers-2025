@@ -11,7 +11,7 @@ module
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv_2506_20216/README.md.
+   README.md.
 -/
 
 public import Papers.arxiv_2506_20216.Coverage

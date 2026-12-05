@@ -20,7 +20,7 @@ Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/b
 provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original authors is implied. See Papers/arxiv-2506.12559/README.md.
+no endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Combinatorics.Additive.Sidon

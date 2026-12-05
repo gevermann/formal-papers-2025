@@ -19,7 +19,7 @@ Hemant Tyagi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/
 provided without warranties (see Section 5 of the CC BY 4.0 legal code at
 https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original authors is implied. See Papers/arxiv-2511.18553/README.md.
+no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.Convex.Birkhoff

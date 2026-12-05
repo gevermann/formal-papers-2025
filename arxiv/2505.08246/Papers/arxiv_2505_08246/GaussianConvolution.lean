@@ -22,7 +22,7 @@ under Creative Commons Attribution 4.0 International (CC BY 4.0)
 of Warranties and Limitation of Liability, see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by or affiliation with the original
-authors or copyright holders is implied. See Papers/arxiv_2505_08246/README.md.
+authors or copyright holders is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.Convolution

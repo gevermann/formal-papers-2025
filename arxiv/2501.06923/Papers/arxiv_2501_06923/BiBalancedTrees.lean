@@ -3,7 +3,7 @@ module
    Adapted from Alankrita Bhatt, Or Ordentlich, Oron Sabag (https://arxiv.org/abs/2501.06923v1);
    copyright (c) 2025 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2501_06923/README.md. -/
+   README.md. -/
 public import Papers.arxiv_2501_06923.DecisiveReduction
 import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Topology.Order.Compact

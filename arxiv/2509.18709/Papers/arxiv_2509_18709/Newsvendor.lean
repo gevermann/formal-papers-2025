@@ -6,7 +6,7 @@ Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
-See Papers/arxiv-2509.18709/README.md. -/
+See README.md. -/
 public import Papers.arxiv_2509_18709.GeneralPL
 public import Papers.arxiv_2509_18709.AppVerify
 public import Mathlib.Data.Finset.Powerset

@@ -19,7 +19,7 @@ Original paper copyright (c) 2025 Mark Shattuck, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original author is implied. See Papers/arxiv_2512_07008/README.md.
+no endorsement by the original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2512_07008.ValleyTotals

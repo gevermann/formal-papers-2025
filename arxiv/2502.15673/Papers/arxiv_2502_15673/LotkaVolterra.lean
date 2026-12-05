@@ -3,7 +3,7 @@ module
    Adapted from Guillaume Blanc, Alice Contat (https://arxiv.org/abs/2502.15673); copyright (c)
    2025 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2502.15673/README.md. -/
+   README.md. -/
 public import PaperLib.Analysis.ODE.CompactExit
 
 import PaperLib.Analysis.ODE.AutonomousFlow

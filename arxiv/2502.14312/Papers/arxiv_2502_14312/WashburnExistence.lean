@@ -3,7 +3,7 @@ module
    Adapted from Isidora Rapajić, Srboljub Simić, Endre Süli (https://arxiv.org/abs/2502.14312);
    copyright (c) 2025 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2502_14312/README.md. -/
+   README.md. -/
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import TauCeti.Dynamics.Flow.OfLipschitz
 

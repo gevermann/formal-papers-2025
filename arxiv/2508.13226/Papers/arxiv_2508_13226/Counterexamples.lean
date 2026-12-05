@@ -71,7 +71,7 @@ for the Student T-statistic* (`arXiv:2508.13226v4`):
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See Papers/arxiv-2508.13226/README.md.
+   authors is implied. See README.md.
 -/
 
 public section

@@ -4,7 +4,7 @@ Lean 4 (`v4.36.0`) formalization of the mathematical definitions, identities, in
 
 ## Formalization Notes
 
-### Source & Attribution
+## Source & Attribution
 
 - **Title**: *Extending the Accelerated Failure Conditionals Model to Location-Scale Families*
 - **Author(s)**: Jared N. Lakhani

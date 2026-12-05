@@ -7,7 +7,7 @@ copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
-Papers/arxiv_2507_17666/README.md. -/
+README.md. -/
 
 public import PaperLib.Combinatorics.Hypergraph.FonDerFlaass
 public import PaperLib.Combinatorics.Hypergraph.Lagrangian

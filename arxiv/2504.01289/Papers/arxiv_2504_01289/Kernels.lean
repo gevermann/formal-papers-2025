@@ -4,7 +4,7 @@ module
    Adapted from Hailong Guo, Haibo Li (https://arxiv.org/abs/2504.01289v1); copyright (c) 2025 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2504_01289/README.md.
+   README.md.
 -/
 
 /-
@@ -16,7 +16,7 @@ Hailong Guo and Haibo Li, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
-implied. See Papers/arxiv_2504_01289/README.md.
+implied. See README.md.
 -/
 
 public import PaperLib.Analysis.PositiveDefinite.HilbertKernelRidge

@@ -8,7 +8,7 @@ Ekta Shah, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode and
 Section 5 of CC BY 4.0). Modifications: mathematical statements and proofs translated and
 formalized in Lean 4; no endorsement by the original authors is implied.
-See Papers/arxiv_2507_03982/README.md.
+See README.md.
 -/
 
 public import Mathlib.Topology.UniformSpace.OfCompactT2

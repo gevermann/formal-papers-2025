@@ -8,7 +8,7 @@ Original paper copyright (c) 2025 the author, licensed under CC BY 4.0
 https://creativecommons.org/licenses/by/4.0/legalcode, Section 5). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See
-Papers/arxiv_2507_13669/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2507_13669.Defs
 

@@ -9,7 +9,7 @@ the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
 Section 5). Modifications: mathematical statements and proofs translated and formalized in
 Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv-2511.11997/README.md.
+README.md.
 -/
 
 public import PaperLib.NumericalAnalysis.NeuralNetwork.Defs

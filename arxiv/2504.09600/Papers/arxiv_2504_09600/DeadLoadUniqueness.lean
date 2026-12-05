@@ -8,7 +8,7 @@ https://arxiv.org/abs/2504.09600. Original paper copyright (c) 2025 Phoebus Rosa
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-original author is implied. See Papers/arxiv-2504.09600/README.md.
+original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2504_09600.GreenIdentity

@@ -8,7 +8,7 @@ provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See
-Papers/arxiv_2502_10607/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2502_10607.KantorovichScaling
 

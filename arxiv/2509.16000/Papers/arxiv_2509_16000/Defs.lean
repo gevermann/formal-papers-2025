@@ -9,7 +9,7 @@ copyright (c) 2025 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
-See Papers/arxiv-2509.16000/README.md.
+See README.md.
 -/
 
 public import PaperLib.Analysis.Matrix.OperatorNormSchur

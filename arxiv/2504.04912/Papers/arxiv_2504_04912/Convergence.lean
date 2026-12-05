@@ -10,7 +10,7 @@ Original paper copyright (c) 2025 Yair Censor and Alexander J. Zaslavski (and su
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5,
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors or copyright
-holders is implied. See Papers/arxiv_2504_04912/README.md.
+holders is implied. See README.md.
 -/
 
 public import Papers.arxiv_2504_04912.Algorithm

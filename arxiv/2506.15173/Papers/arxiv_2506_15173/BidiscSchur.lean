@@ -7,7 +7,7 @@ module
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv_2506_15173/README.md.
+   README.md.
 -/
 
 public import PaperLib.Analysis.Complex.RadialPoisson.Bidisc

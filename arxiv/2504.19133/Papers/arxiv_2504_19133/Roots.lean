@@ -4,7 +4,7 @@ module
    Adapted from Vasudevarao Allu, Raju Biswas, Rajib Mandal (https://arxiv.org/abs/2504.19133);
    copyright (c) 2025 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2504.19133/README.md.
+   README.md.
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real

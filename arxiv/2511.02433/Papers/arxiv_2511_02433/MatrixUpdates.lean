@@ -9,7 +9,7 @@ Original paper copyright (c) 2025 the author(s), licensed under Creative Commons
 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv_2511_02433/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.LinearAlgebra.Matrix.PermutedGrevilleUpdate

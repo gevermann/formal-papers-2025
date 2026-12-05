@@ -9,7 +9,7 @@ Original paper copyright (c) 2025 Valentin Skvortsov, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original author is implied. See Papers/arxiv-2509.12054/README.md.
+endorsement by the original author is implied. See README.md.
 -/
 
 public import PaperLib.Analysis.CantorDyadicGroup.Basic

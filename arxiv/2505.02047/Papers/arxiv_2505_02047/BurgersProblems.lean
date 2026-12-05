@@ -3,7 +3,7 @@ module
    Adapted from Irene Gómez-Bueno et al. (https://arxiv.org/abs/2505.02047); copyright (c) 2025
    the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2505_02047/README.md. -/
+   README.md. -/
 public import PaperLib.NumericalAnalysis.Quadrature.GaussLegendreLobatto
 public import Papers.arxiv_2505_02047.BalanceLaw
 public import Papers.arxiv_2505_02047.ControlAdjoint

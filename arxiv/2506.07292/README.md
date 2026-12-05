@@ -29,7 +29,7 @@
 ## Source & Attribution
 
 - **Title**: *A functional inequality between Hessians in spaces with non-zero curvature*
-- **Author(s)**: Tomasz Cieślak, Michał Gaczkowski, Wojciech Kryński
+- **Author(s)**: Tomasz Cieślak, Michał Gaczkowski, and Wojciech Kryński
 - **Source**: [https://arxiv.org/abs/2506.07292](https://arxiv.org/abs/2506.07292) (`arXiv:2506.07292v2`, 2025-06-25; DOI: [10.4064/sm250804-13-10](https://doi.org/10.4064/sm250804-13-10), *Studia Mathematica*, 2026)
 - **Copyright**: Copyright © 2025 Tomasz Cieślak, Michał Gaczkowski, Wojciech Kryński (retained by the original author(s) / copyright holder(s) under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))

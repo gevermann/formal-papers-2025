@@ -7,7 +7,7 @@ arXiv:2508.05788 (v1), https://arxiv.org/abs/2508.05788v1. Original paper copyri
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-original authors is implied. See Papers/arxiv_2508_05788/README.md.
+original authors is implied. See README.md.
 -/
 
 public import PaperLib.Analysis.SpecialFunctions.MittagLeffler

@@ -9,7 +9,7 @@ Problems", arXiv:2503.18821 (v1), https://arxiv.org/abs/2503.18821. Original pap
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
-implied. See Papers/arxiv-2503.18821/README.md.
+implied. See README.md.
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2

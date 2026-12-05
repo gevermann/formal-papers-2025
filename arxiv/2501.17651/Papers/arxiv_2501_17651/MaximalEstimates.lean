@@ -8,7 +8,7 @@ arXiv:2501.17651 (v1), https://arxiv.org/abs/2501.17651 (Copyright © 2025 the a
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
 legal code: https://creativecommons.org/licenses/by/4.0/legalcode; provided without warranties
 per Section 5). Lean 4 formalization adapted by AI; no endorsement by the authors is implied.
-See Papers/arxiv_2501_17651/README.md.
+See README.md.
 -/
 
 public import PaperLib.Analysis.HarmonicAnalysis.MuckenhouptWeight.WeightedMaximal

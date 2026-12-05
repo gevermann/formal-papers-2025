@@ -8,7 +8,7 @@ copyright (c) 2025 Mateusz Kula, licensed under CC BY 4.0
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See
-Papers/arxiv_2502_06404/README.md. -/
+README.md. -/
 
 public import Mathlib.Analysis.Normed.Group.Real
 public import Mathlib.LinearAlgebra.Span.Defs

@@ -6,7 +6,7 @@ module
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv_2511_02963/README.md.
+   README.md.
 -/
 
 public import PaperLib.Combinatorics.GirthRamseyTheory.BernoulliGraph

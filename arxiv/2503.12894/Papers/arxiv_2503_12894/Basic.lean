@@ -18,7 +18,7 @@ Read Channels", arXiv:2503.12894v1, https://arxiv.org/abs/2503.12894. Original p
 provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv-2503.12894/README.md.
+README.md.
 -/
 
 public import PaperLib.InformationTheory.Coding.BSymbol

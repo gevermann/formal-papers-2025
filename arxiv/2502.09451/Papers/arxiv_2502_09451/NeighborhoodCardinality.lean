@@ -63,7 +63,7 @@ $|I| = 2^{\aleph_0}$ (`example_ex2_nonempty_equiv_of_two_pow_eq`,
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See Papers/arxiv_2502_09451/README.md.
+   authors is implied. See README.md.
 -/
 
 @[expose] public section

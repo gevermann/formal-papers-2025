@@ -8,7 +8,7 @@ Orthogonal Decomposition for Reduced Order Modeling of $S_n$ Radiation Transport
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
-See Papers/arxiv_2512_13963/README.md.
+See README.md.
 -/
 
 public import Papers.arxiv_2512_13963.OmmiInterpolation

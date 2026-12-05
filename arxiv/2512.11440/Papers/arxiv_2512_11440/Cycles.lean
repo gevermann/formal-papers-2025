@@ -8,7 +8,7 @@ module
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4 (licensed under
    Apache-2.0); no endorsement by the original authors is implied. See
-   Papers/arxiv_2512_11440/README.md.
+   README.md.
 -/
 
 public import PaperLib.Combinatorics.Domination.Coalition
