@@ -1,0 +1,66 @@
+# Extending the Leader-First Follower Structure for Bearing-only Formation Control on Directed Graphs
+
+Lean 4 formalization of Jiacheng Shi and Daniel Zelazo, *Extending the Leader-First Follower Structure for Bearing-only Formation Control on Directed Graphs* (`arXiv:2501.12355v3`).
+
+## Formalization Notes
+
+The following discrepancies were identified while formalizing Jiacheng Shi and Daniel Zelazo, *Extending the Leader-First Follower Structure for Bearing-only Formation Control on Directed Graphs* (`arXiv:2501.12355v3`).
+
+### 1. Unconstrained Realizability Set in Lemma 4 and Lemma 2 (Section 3.1)
+
+- **Source location**: `tex/one-to-many.tex` (`arXiv:2501.12355v3`), Section 3.1, Lemma 4 and Lemma 2.
+- **Note**: Lemma 4 states that in the 1-to-many system, a bearing vector $\bar g \in \mathcal{Y}_{eq}(\mathcal G, g) \cap \mathcal C_1$ is realizable ($\bar g \in \mathcal C_{F_B}(\mathcal G)$) if and only if $a = \mathbf{1}_{n-1}$ and $b = 0_m$, equivalently $\mathcal{Y}(\mathcal G, g) = \{g\}$. Because the 1-to-many star graph $\mathcal G$ has no edges between the $n - 1$ leaders, every unit bearing vector $\bar g \in \mathcal C_1$ is realized by setting $\bar p_n = 0$ and $\bar p_i = \bar g_{ni}$ for $i = 1, \dots, n - 1$, so $\mathcal C_{F_B}(\mathcal G) = \mathcal C_1$. Whenever $m = (d - 1)(n - 1) - d > 0$ (such as $n = 4$ agents in $\mathbb R^2$, where $m = 1$), the nullspace matrix $N$ is nonzero and $\mathcal{Y}(\mathcal G, g)$ contains infinitely many vectors $\bar g \neq g$. The proof of Lemma 4 implicitly holds the leader positions fixed ($\bar p_i = p_i$ for $i = 1, \dots, n - 1$), consistent with the paper's framing of stationary leader initial conditions $p_i(0) = \mathrm p_i$.
+- **Counterexample and formalization**: `counterexample_lemma3_nonSingleton_Y` (also aliased as `counterexample_lemma4_nonSingleton_Y`) in `Papers/arxiv_2501_12355/ExamplesAndErrata.lean` constructs a non-collinear 4-agent 1-to-many formation in $\mathbb R^2$ satisfying Assumption 1 together with a distinct bearing vector $\bar g \neq F_B(p)$ in $\mathcal{Y}_{eq}(\mathcal G, F_B(p)) \cap \mathcal C_{F_B}(\mathcal G)$. Restricting realizability to configurations with fixed leader positions ($\mathcal C_{F_B}^{\mathrm{fix}}(\mathcal G, p_{\mathrm{lead}})$) yields the repaired singleton theorems `fixedLeaderInverseTargetBearingSet_eq_singleton` (Lemma 4) and `fixedLeaderEquilibriumBearingSet_eq_singleton` (Lemma 2) in `Papers/arxiv_2501_12355/OneToManyEquilibria.lean`.
+
+### 2. Strict Convergence-Rate Increase in Corollary 1 (Section 3.1)
+
+- **Source location**: `tex/one-to-many.tex` (`arXiv:2501.12355v3`), Section 3.1, Corollary 1.
+- **Note**: Corollary 1 claims that under the hypotheses of Theorem 1, the convergence rate of the 1-to-many system strictly increases with the number of leaders, arguing via the Lyapunov matrix $M = \gamma \sum_{nj \in \mathcal E} P_{\mathbf g_{nj}}$ and $M'(t) = M + \frac{\mathbf d_{n\ell}}{d_{n\ell}^2(t)} P_{\mathbf g_{n\ell}}$ that $v^T M'(t) v > v^T M v$ for a unit minimal eigenvector $v$ of $M$. However, when $M$ has a repeated minimum eigenvalue—for instance, two orthogonal equal-weight leaders in $\mathbb R^2$ giving $M = \gamma I_2$—every nonzero vector in $\mathbb R^2$ is a minimal eigenvector of $M$, including $v = \mathbf g_{n\ell} \in \ker(P_{\mathbf g_{n\ell}})$ for any added non-parallel leader $\ell$ satisfying Assumption 1. Thus $v^T M'(t) v = \gamma = \lambda_{\min}(M)$, and since $M'(t) \succeq M$ we obtain $\lambda_{\min}(M'(t)) = \lambda_{\min}(M) = \gamma$ rather than strict inequality. (Moreover, adding a leader can also affect the constant $\gamma = \min_j (\mathbf d_{nj} / \sup_t d_{nj}^2(t))$.)
+- **Counterexample and formalization**: `counterexample_cor1_oneToMany_minEigenvalue_eq` and `counterexample_cor1_oneToMany_not_strict` (together with `ce1_isOneToManyAssumption` and `ce1TwoLeaders_ssubset_univ`) in `Papers/arxiv_2501_12355/ExamplesAndErrata.lean` construct a 4-agent planar 1-to-many formation satisfying Assumption 1 where adding a third leader leaves the minimum eigenvalue unchanged ($\lambda_{\min}(M) = \lambda_{\min}(M') = \gamma$ for every $\gamma$ and added leader weight $w_2 \ge 0$). The repaired non-strict Weyl monotonicity bounds ($\le$) are proved in `minEigenvalue_weightedOneToManyStateMatrix_mono` and `minEigenvalue_oneToManyTargetMatrix_le_add` in `Papers/arxiv_2501_12355/OneToManyStability.lean`.
+
+### 3. Strict Rate Inequality and Omitted Shared-Formation Hypotheses in Corollary 2 (Section 3.2)
+
+- **Source location**: `tex/extended-LFF.tex` (`arXiv:2501.12355v3`), Section 3.2, Corollary 2.
+- **Note**: Corollary 2 states that for any two ordered LFF formations $(\mathcal G_1, \mathbf g_1)$ and $(\mathcal G_2, \mathbf g_2)$ with $\mathcal G_1 \subset \mathcal G_2$, the convergence rate of the BOFC system for $(\mathcal G_2, \mathbf g_2)$ is faster than that for $(\mathcal G_1, \mathbf g_1)$, citing Weyl's inequality. First, if $(\mathcal G_1, \mathbf g_1)$ and $(\mathcal G_2, \mathbf g_2)$ do not share consistent target bearings ($\mathbf g_1 = \mathbf g_2|_{\mathcal G_1}$) and matching scale/distances, the state matrix minimum eigenvalue for $(\mathcal G_2, \mathbf g_2)$ can be strictly smaller than for $(\mathcal G_1, \mathbf g_1)$. Second, even when $\mathcal G_1 \subsetneq \mathcal G_2$ share the same target configuration and trajectory, each added summand $P_{g_{ij}(t)} / d_{ij}(t)$ is positive semidefinite with a nontrivial kernel ($\mathrm{span}\{g_{ij}(t)\}$), so Weyl's inequality gives a non-strict bound $\lambda_{\min}(M_i^{(\mathcal G_1)}(t)) \le \lambda_{\min}(M_i^{(\mathcal G_2)}(t))$ rather than strict inequality, and the overall cascade rate $\min_{i \ge 2} \lambda_{\min}(M_i)$ need not strictly increase.
+- **Counterexample and formalization**: `ce2_shared_minEigenvalue_eq` (demonstrating $\lambda_{\min}(M_3^{(\mathcal G_1)}) = \lambda_{\min}(M_3^{(\mathcal G_2)}) = 1$ on a shared non-collinear 4-agent ordered LFF configuration in $\mathbb R^2$) and `ce2_unconstrained_minEigenvalue_lt` in `Papers/arxiv_2501_12355/ExamplesAndErrata.lean`. The repaired non-strict monotonicity bounds are proved in `minEigenvalue_orderedLFFAgentStateMatrix_mono` and `follower_minEigenvalue_inf'_mono` in `Papers/arxiv_2501_12355/OrderedLFF.lean`.
+
+### 4. Sign Convention in the Out-Incidence Matrix Display (Section 2.2)
+
+- **Source location**: `tex/preliminary.tex` (`arXiv:2501.12355v3`), Section 2.1 and Section 2.2.
+- **Note**: In Section 2.1, the incidence matrix $\bar H = H \otimes I_d$ assigns $+I_d$ to the positive end (head $j$) and $-I_d$ to the negative end (tail $i$) of edge $e_k = ij$, so $u(t) = \bar H^T \mathrm{diag}(P_{g_{ij}(t)}) \mathbf g$ yields $u_i(t) = -\sum_{ij \in \mathcal E} P_{g_{ij}(t)} \mathbf g_{ij}$ on outgoing edges. In Section 2.2, $H_{\otimes}$ is written with $+1$ on the positive end of $e_k$ and $0$ otherwise (and $\bar H_{\otimes}$ is printed as $\bar H \otimes I_d$ rather than $H_{\otimes} \otimes I_d$) while keeping the same sign in $u(t) = \bar H_{\otimes}^T \mathrm{diag}(P_{g_{ij}(t)}) \mathbf g$, which would act on incoming edges $ji$ with $+P_{g_{ji}(t)} \mathbf g_{ji}$ instead of outgoing edges $ij$ with $-P_{g_{ij}(t)} \mathbf g_{ij}$.
+- **Resolution**: `outIncidenceMatrix` in `Papers/arxiv_2501_12355/ProjectionAndBearing.lean` assigns $-I_d$ to the tail vertex $i = e_k.1$, matching `outIncidenceMatrix_transpose_mulVec` ($\bar H_{\mathrm{out}}^T \mathrm{diag}(P_{g_{ij}}) \mathbf g = u$).
+
+### 5. Sign Typo in Section 4.1 Unstable Equilibrium Coordinate
+
+- **Source location**: `tex/simulation.tex` (`arXiv:2501.12355v3`), Section 4.1.
+- **Note**: For the negated leader configuration $\bar p = -[\mathrm p_1^T, \dots, \mathrm p_5^T]^T$ symmetric with respect to the origin to the target configuration with $\mathrm p_6 = [1, 1]^T$, Section 4.1 prints $\mathrm p_6 = [1\ 1]^T$ for the unstable equilibrium, whereas by origin symmetry (Proposition 2 and Lemma 6) the unstable equilibrium is $\bar{\mathrm p}_6 = [-1, -1]^T$.
+- **Verification**: `ex6_negatedLeaders_equilibrium_eq_neg_targetFollower` and `ex6_negatedLeaders_targetFollower_not_equilibrium` in `Papers/arxiv_2501_12355/ExamplesAndErrata.lean`.
+
+## Source & Attribution
+
+- **Title**: *Extending the Leader-First Follower Structure for Bearing-only Formation Control on Directed Graphs*
+- **Author(s)**: Jiacheng Shi, Daniel Zelazo
+- **Copyright**: Copyright © 2025 Jiacheng Shi, Daniel Zelazo (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2501.12355 (`arXiv:2501.12355v3`); DOI: https://doi.org/10.1109/TCNS.2025.3626655; arXiv math.OC (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Verification Status
+
+All formalized definitions, theorems, propositions, lemmas, corollaries, examples, and counterexamples are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2501_12355`.
+
+- **Covered sections**: Section 1 (Figure 1 directed sensing graph examples), Section 2 (bearing formations, realizability, orthogonal projection matrices, incidence/rigidity matrices, LFF graphs), Section 3.1 (1-to-many star systems: equilibrium sets, block orthogonal decomposition, fixed-leader uniqueness, unique equilibrium formula, local and semi-global collision-free exponential stability, Weyl rate monotonicity, and symmetric unstable equilibrium), Section 3.2 (ordered LFF graphs: unique recursive target configuration, first-follower global convergence off the zero-measure unstable ray, cascade exponential convergence, and Weyl eigenvalue monotonicity under forward edge additions), and Section 4 (6-agent 1-to-many numerical equilibrium and 8-agent LFF/OLFF/unordered graph examples).
+- **Scope notes**: Continuous-time convergence results are stated for differentiable solution trajectories avoiding inter-agent collisions $p_i(t) = p_j(t)$ along edges (guaranteed automatically inside forward-invariant local neighborhoods of the target configuration). Numerical ODE integration plots in Section 4 are not simulated; the exact analytical equilibrium formulas and graph-theoretic classifications in Section 4 are verified symbolically. See `## Formalization Notes` for statement discrepancies identified during formalization.
+
+## Module Structure
+
+| Module | Paper Section | Main Contents |
+|:--- |:--- |:--- |
+| `Papers.arxiv_2501_12355.ProjectionAndBearing` | Sections 2 & 3 | `unitVec`, `bearingVec`, `projMatrix`, `projOp`, `AreNonParallel`, `posDef_projMatrix_add_of_areNonParallel` (Lemma 5), `minEigenvalue`, Weyl monotonicity, `IsRealizable` (Definition 1), incidence/rigidity matrices, `IsLFFGraph` (Definition 2), `IsOrderedLFFGraph` (Definition 4) |
+| `Papers.arxiv_2501_12355.OneToManyEquilibria` | Section 3.1 | `oneToManyGraph`, `IsOneToManyAssumption` (Assumption 1), equilibrium/inverse-target bearing sets, `mem_equilibriumBearingSet_self` / `mem_inverseTargetBearingSet_self` (Lemma 1), `tildeP` orthogonal block decomposition (Lemma 3), fixed-leader uniqueness (Lemmas 2 & 4), `oneToManyEquilibriumPos` (Proposition 1), `AreSymmetricConfigs` (Definition 3, Proposition 2), and anti-target equilibrium uniqueness (Lemma 6) |
+| `Papers.arxiv_2501_12355.OneToManyStability` | Section 3.1 | Lyapunov derivative identity, positivity across collinear and non-parallel regimes, `oneToMany_semiGlobal_exp_stability` & `oneToMany_local_exp_stability` (Theorem 1), `minEigenvalue_weightedOneToManyStateMatrix_mono` & `minEigenvalue_oneToManyTargetMatrix_le_add` (amended Corollary 1), and `oneToManyUnstableEquilibrium_instability` (Lemma 6) |
+| `Papers.arxiv_2501_12355.OrderedLFF` | Section 3.2 | `IsOrderedLFFAssumption` (Assumption 2), `orderedLFFTargetConfig` & `orderedLFFTargetConfig_unique` / `orderedLFFTargetConfig_realizes` (Lemma 7), first-follower exponential convergence off the zero-measure unstable ray, and `minEigenvalue_orderedLFFAgentStateMatrix_mono` / `follower_minEigenvalue_inf'_mono` (amended Corollary 2) |
+| `Papers.arxiv_2501_12355.OrderedLFFCascade` | Section 3.2 | `exists_norm_le_mul_exp_of_hasDerivAt_quad_bound`, `exists_norm_le_mul_exp_of_hasDerivAt_quad_add_inner`, and `orderedLFF_cascade_exp_convergence` (Theorem 2: global exponential convergence of the `n`-agent ordered LFF cascade) |
+| `Papers.arxiv_2501_12355.ExamplesAndErrata` | Sections 1, 3 & 4 | Figure 1 sensing graphs, Section 4.1 6-agent equilibrium verification, Section 4.2/4.3 8-agent LFF/OLFF/unordered graphs (Figure 7), and compiling counterexamples to unrestricted Lemma 4, strict Corollary 1, and strict/unconstrained Corollary 2 |
+| `Papers.arxiv_2501_12355` | All | Root re-export module |

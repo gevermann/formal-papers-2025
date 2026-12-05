@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2507_05408"
+  description: "Lean 4 formalization of \"Accessible Quantum Gates on Classical Stabilizer Codes\" (arXiv:2507.05408v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Accessible Quantum Gates on Classical Stabilizer Codes"
+    authors:
+      - "Victor Barizien"
+      - "Hugo Jacinto"
+      - "Nicolas Sangouard"
+    id: "arxiv:2507.05408"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.05408v1"
+    source_category: "arxiv"
+    arxiv: "2507.05408"
+    arxiv_version: "v1"
+    language: "en"
+    note: "Copyright © 2025 Victor Barizien, Hugo Jacinto, Nicolas Sangouard. arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+classification:
+  arxiv:
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

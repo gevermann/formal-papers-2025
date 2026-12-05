@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.13708"
+  description: "Lean 4 formalization of \"Visualization of curvature on curve and surface by tangential angle parametrization\" (arXiv:2508.13708)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Visualization of curvature on curve and surface by tangential angle parametrization"
+    authors:
+      - "Yutaro Kabata"
+      - "Shigeki Matsutani"
+      - "Yuta Ogata"
+    id: "https://arxiv.org/abs/2508.13708"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.13708"
+    source_category: "arxiv"
+    arxiv: "2508.13708"
+    arxiv_version: "v1"
+    submitted_date: "2025-08-19"
+    updated_date: "2025-08-20"
+
+classification:
+  arxiv:
+    - "math.DG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

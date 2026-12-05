@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.17052"
+  description: "Lean 4 formalization of \"Topological cones and positively polarizable hyperbolic norms\" (arXiv:2508.17052)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Topological cones and positively polarizable hyperbolic norms"
+    authors:
+      - "Ethan Kharitonov"
+      - "Argam Ohanyan"
+    id: "https://arxiv.org/abs/2508.17052"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.17052"
+    source_category: "arxiv"
+    arxiv: "2508.17052"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-23"
+    updated_date: "2026-10-27"
+    note: "source_tarball_sha256=e22b426e4d26dc55bda3871bebc70cd67565d403604f50452fb3f35cb9010705"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "gr-qc"
+    - "math.FA"
+    - "math.GN"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

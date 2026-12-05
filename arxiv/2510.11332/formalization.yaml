@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.11332"
+  description: "Lean 4 formalization of \"Operator Ranges and Spaceability: Extending a Result of Kitson and Timoney\" (arXiv:2510.11332)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Operator Ranges and Spaceability: Extending a Result of Kitson and Timoney"
+    authors:
+      - "Geivison Ribeiro"
+    id: "https://arxiv.org/abs/2510.11332"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.11332"
+    source_category: "arxiv"
+    arxiv: "2510.11332"
+    arxiv_version: "v1"
+    submitted_date: "2025-10-16"
+    updated_date: "2025-10-17"
+    venue: "arXiv math.FA (2025)"
+
+classification:
+  arxiv:
+    - "math.FA"
+  msc2020:
+    - "15A03"
+    - "46B87"
+    - "46A16"
+    - "28A99"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Sections 2 and 3 (Definition 2.1, Lemmas 2.2-2.3, Theorem 2.4, Theorem 3.1) verified unconditionally; Section 4 Remark 4.1 disproved by concrete counterexample with unconditional countable reduction and sharp repaired theorems under local/global countable generation."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Section 4 Remark 4.1 (Kitson_open_problem.tex:335) is disproved by Papers.arxiv_2510_11332.exists_uncountable_not_isClosed_not_isSpaceable_compl; unconditional countable-subfamily reduction and sharp repaired theorems under local/global countable generation are proved, and two proof-step adjustments in Theorem 3.1 are accompanied by counterexamples (see README.md ## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero megatheorems."

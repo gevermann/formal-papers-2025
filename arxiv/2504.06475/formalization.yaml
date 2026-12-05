@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.06475"
+  description: "Lean 4 formalization of \"Successive randomized compression: A randomized algorithm for the compressed MPO-MPS product\" (arXiv:2504.06475)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Successive randomized compression: A randomized algorithm for the compressed MPO-MPS product"
+    authors:
+      - "Chris Camaño"
+      - "Ethan N. Epperly"
+      - "Joel A. Tropp"
+    id: "https://arxiv.org/abs/2504.06475"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2504.06475"
+    source_category: "arxiv"
+    arxiv: "2504.06475"
+    arxiv_version: "v1"
+    submitted_date: "2026-02-11"
+    updated_date: "2026-03-11"
+    doi: "10.22331/q-2026-03-10-2022"
+    venue: "Quantum 10, 2022 (2026)"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cond-mat.str-el"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

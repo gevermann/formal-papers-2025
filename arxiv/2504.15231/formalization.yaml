@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.15231"
+  description: "Lean 4 formalization of \"Linear Complementary Pairs of Quasi-Cyclic and Quasi-Twisted Codes\" (arXiv:2504.15231)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Linear Complementary Pairs of Quasi-Cyclic and Quasi-Twisted Codes"
+    authors:
+      - "Kanat Abdukhalikov"
+      - "Duy Ho"
+      - "San Ling"
+      - "Gyanendra K. Verma"
+    id: "https://arxiv.org/abs/2504.15231"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2504.15231"
+    source_category: "arxiv"
+    arxiv: "2504.15231"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-20"
+    updated_date: "2026-10-14"
+    doi: "10.3934/amc.2026036"
+    venue: "Advances in Mathematics of Communications. Vol. 24, 237--252 (2026)"
+    note: "source_tarball_sha256=42a575d9fe425200b43dc0274e82bc8761062c7e9b3c0556579fbf99ded7d70d"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

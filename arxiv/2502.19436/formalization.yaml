@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2502.19436"
+  description: "Lean 4 formalization of \"Multiscale numerical methods for isothermal fluid models of confined plasmas\" (arXiv:2502.19436)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Multiscale numerical methods for isothermal fluid models of confined plasmas"
+    authors:
+      - "Chang Yang"
+      - "Fabrice Deluzet"
+    id: "https://arxiv.org/abs/2502.19436"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2502.19436"
+    source_category: "arxiv"
+    arxiv: "2502.19436"
+    arxiv_version: "v1"
+    submitted_date: "2025-02-18"
+
+classification:
+  arxiv:
+    - "physics.plasm-ph"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

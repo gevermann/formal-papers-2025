@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2511.16975"
+  description: "Lean 4 formalization of \"Constancy of an Infinite Cyclotomic Product via Ramanujan Sums\" (arXiv:2511.16975)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Constancy of an Infinite Cyclotomic Product via Ramanujan Sums"
+    authors:
+      - "Hartosh Singh Bal"
+    id: "https://arxiv.org/abs/2511.16975"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2511.16975"
+    source_category: "arxiv"
+    arxiv: "2511.16975"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-06"
+    updated_date: "2026-01-07"
+    note: "source_tarball_sha256=54e4f4c0764c6015e76651b5f7a42f06c48d69d206a396520d6889106ca79a2e"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound)."

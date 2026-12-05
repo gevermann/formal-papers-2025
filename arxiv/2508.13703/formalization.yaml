@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.13703"
+  description: "Lean 4 formalization of \"Minimizing the Weighted Number of Tardy Jobs: Data-Driven Heuristic for Single-Machine Scheduling\" (arXiv:2508.13703)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Minimizing the Weighted Number of Tardy Jobs: Data-Driven Heuristic for Single-Machine Scheduling"
+    authors:
+      - "Nikolai Antonov"
+      - "Přemysl Šůcha"
+      - "Mikoláš Janota"
+      - "Jan Hůla"
+    id: "https://arxiv.org/abs/2508.13703"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.13703"
+    source_category: "arxiv"
+    arxiv: "2508.13703"
+    arxiv_version: "v1"
+    submitted_date: "2025-10-07"
+    updated_date: "2025-10-08"
+    doi: "10.1016/j.cor.2025.107281"
+    venue: "arXiv cs.LG (2025)"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.OC"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Formalizes the single-machine scheduling problem 1|\\tilde{d}_i|\\sum w_i U_i without idle time, EDF feasibility and fixed-partition/optimal EDF theorems, Problem Reduction Theorem 1 (with Case-1 subset/optimal-weight repair and counterexamples), iterated multi-job reduction, Algorithm 1 (Classify), Algorithm 2 (Refine, parameterized over an external time-bounded ILP subproblem solver), Algorithm 3 (SchedAlgo, Proposition 1 feasibility, Remark 1 2n-step bound, and incremental EDF check), sixteen-dimensional robust job features Equations (4)–(7), Pairwise Dominance Rule Theorem 2, marginal probability decomposition Equation (8), and percentage optimality gap Equation (9). Empirical neural-network training/evaluation and benchmark plots are out of scope."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "In Theorem 1 (\\label{the:reduction_theorem}, Section 4.2), the early-pivot forward implication requires j \\in E_s (explicit in the preceding prose at line 280) and reduction preserves feasible early subsets E' \\subseteq E_s \\setminus \\{j\\} and optimal early weight rather than exact set equality E'_{s'} = E_s \\setminus \\{j\\}; concrete 2- and 3-job counterexamples to the unguarded and exact-equality statements are proved in ReductionAndDominance.lean and Refinement.lean (see README.md ## Formalization Notes). Algorithm 2 (Refine, \\label{alg:ILP}) is parameterized over an external time-bounded ILP solver function ilpSolve."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

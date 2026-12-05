@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.17268"
+  description: "Lean 4 formalization of \"Dimensional reduction of dynamical systems on graphons\" (arXiv:2503.17268)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Dimensional reduction of dynamical systems on graphons"
+    authors:
+      - "Bisna Mary Eldo"
+      - "Sarbendu Rakshit"
+      - "Naoki Masuda"
+    id: "https://arxiv.org/abs/2503.17268"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.17268"
+    source_category: "arxiv"
+    arxiv: "2503.17268"
+    arxiv_version: "v2"
+    updated_date: "2026-07-27"
+    venue: "arXiv math.DS"
+    note: "source_tarball_sha256=d9196430b237ae3dbbfbe53a2f339fdd081a820b04b9df0bf983c894b84d64aa"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

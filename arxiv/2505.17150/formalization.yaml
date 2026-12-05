@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.17150"
+  description: "Lean 4 formalization of \"Efficient Training of Neural SDEs Using Stochastic Optimal Control\" (arXiv:2505.17150)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Efficient Training of Neural SDEs Using Stochastic Optimal Control"
+    authors:
+      - "Rembert Daems"
+      - "Manfred Opper"
+      - "Guillaume Crevecoeur"
+      - "Tolga Birdal"
+    id: "https://arxiv.org/abs/2505.17150"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.17150"
+    source_category: "arxiv"
+    arxiv: "2505.17150"
+    arxiv_version: "v1"
+    submitted_date: "2025-05-22"
+    updated_date: "2025-05-26"
+    doi: "10.14428/esann/2025.es2025-182"
+    venue: "ESANN 2025 : 33rd European Symposium on Artificial Neural Networks, Computational Intelligence and Machine Learning, Proceedings. p.693-698"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.AI"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

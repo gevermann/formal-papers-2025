@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.11214"
+  description: "Lean 4 formalization of \"Complexity of normalized stochastic first-order methods with momentum under heavy-tailed noise\" (arXiv:2506.11214)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Complexity of normalized stochastic first-order methods with momentum under heavy-tailed noise"
+    authors:
+      - "Chuan He"
+      - "Zhaosong Lu"
+      - "Defeng Sun"
+      - "Zhanwang Deng"
+    id: "https://arxiv.org/abs/2506.11214"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.11214"
+    source_category: "arxiv"
+    arxiv: "2506.11214"
+    arxiv_version: "v2"
+    updated_date: "2026-02-12"
+    doi: "10.1287/moor.2025.1081"
+    venue: "Mathematics of Operations Research"
+    note: "source_tarball_sha256=5f95f5190a9c2eca1df23ca637bb371f2db6a1a7c7f034fbd5e8ab56737b52e4"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

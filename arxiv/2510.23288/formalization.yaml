@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.23288"
+  description: "Lean 4 formalization of \"Learning from Frustration: Torsor CNNs on Graphs\" (arXiv:2510.23288)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Learning from Frustration: Torsor CNNs on Graphs"
+    authors:
+      - "Daiyuan Li"
+      - "Shreya Arya"
+      - "Robert Ghrist"
+    id: "https://arxiv.org/abs/2510.23288"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.23288"
+    source_category: "arxiv"
+    arxiv: "2510.23288"
+    arxiv_version: "v1"
+    submitted_date: "2025-10-27"
+    updated_date: "2025-10-28"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.AT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Section 2.1 (arXiv_version.tex line 252) kernel bi-equivariance exponent repaired (+1 instead of -1 on rho_V(h_1)), with counterexample and repair formalized in ArchitectureReductions.lean and documented in README.md."
+
+review:
+  status: "agent-reviewed"

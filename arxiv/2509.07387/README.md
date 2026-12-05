@@ -1,0 +1,66 @@
+# Dynamic Redeployment of Nurses Across Hospitals (`arXiv:2509.07387v1`)
+
+Formalization in Lean 4 of the multi-stage stochastic optimization model, secondment state-transition dynamics, Bellman dynamic programming equivalence, sample robust optimization (SRO) epigraph linearization, affine linear decision rule (LDR) deterministic LP reformulation, and rolling-horizon feasibility analysis from *Dynamic Redeployment of Nurses Across Hospitals: A Sample Robust Optimization Approach* (`Nurse_transshipment_problem_2.tex`).
+
+## Source & Attribution
+
+- **Title**: *Dynamic Redeployment of Nurses Across Hospitals: A Sample Robust Optimization Approach*
+- **Author(s)**: Wei Liu, Tianchun Li, Mengshi Lu, Pengyi Shi
+- **Copyright**: Copyright © 2025 Wei Liu, Tianchun Li, Mengshi Lu, Pengyi Shi (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2509.07387 (`arXiv:2509.07387v1`); arXiv math.OC (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and this companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Scope & Verification
+
+- **Verification Status**: All declarations compile with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Canonical Carrier Reuse**: Imports `PaperLib.Optimization.LinearProgramming.RobustDuality` (`Matrix.matrixPolyhedron`, `Matrix.stackVec`, `Matrix.forall_mem_matrixPolyhedron_dotProduct_le_iff`) alongside `Mathlib` algebraic order, `Finset` summation, and real completeness primitives.
+- **Formalized Scope**:
+  - **Section 3**: Multi-hospital network specification (`NetworkSpec`), remaining-horizon truncated secondment durations (`effectiveStay`), active secondment windows (`activeWindow`, `pastActiveWindow`), planned and deployment feasibility (`IsPlannedFeasible`, `IsDeployFeasible`), demand-staffing imbalance (`staffingImbalance`), secondment state recursion (`secondmentState`), window-to-state equivalences (`staffingImbalance_eq_state_form`, `activeOut_le_iff_state_cap`), backward Bellman recursion (`dpRec`), constructive `ε`-optimal non-anticipative policies (`exists_nearOpt_policy_stochasticObj`), and exact `sInf` equivalences with the multi-stage stochastic program `\label{eq:SO}` (`plannedCost_add_dpRec_zero_eq_sInf_stochasticObj`, `sInf_dp_outer_eq_sInf_stochasticObj`).
+  - **Section 4 & Appendix B**: Nonnegative sample-centered `ℓ_∞` uncertainty sets (`sroUncertaintySet`), SAA singleton limit (`sroPolicyObj_zero_eq_stochasticObj`), `Matrix.matrixPolyhedron` representation (`sroUncertaintySet_eq_matrixPolyhedron`), Proposition 1 epigraph linearization (`prop_reformulation_policy_le`, `prop_reformulation_exact_lift`, `prop_reformulation_inf_eq`), non-anticipative LDR function classes (`LdrScalar`, `LdrTensor`), sample-independent box LP strong duality (`forall_sroUncertaintySet_linear_le_iff_exists_dual`, `forall_sroUncertaintySet_linear_le_via_robustDuality`), repaired Proposition 2 semi-infinite-to-LP equivalence and optimal-value relations (`prop_ldr_singlepolicy_reformulation`, `prop_ldr_lp_inf_eq`, `prop_reformulation_inf_le_ldr_lp_inf`), and Section 4.4 rolling-horizon lookahead and global feasibility (`rollingHorizonLen`, `rollingStep_isDeployFeasible`, `rollingSubhorizon_global_deployFeasible`).
+  - **Compiled-Source Formalization Notes & Witnesses**: Compiling counterexamples for four literal statement discrepancies in Section 4.1 and Proposition 2 (`Discrepancies.lean`, detailed under `## Formalization Notes` below), together with Proposition 1 cost-sign sharpness lemmas and nontrivial joint intended-domain witnesses (`Witnesses.lean`).
+- **Omitted Empirical Content**: Section 5, Section 6, and Appendices C–E present simulation experiments, COVID-19 census data calibration, and numerical charts rather than mathematical propositions or proofs, and are outside the formalized scope.
+
+## Formalization Notes
+
+Formalization of `Nurse_transshipment_problem_2.tex` (`arXiv:2509.07387v1`, compiled content prior to `\end{document}` at L3794) identified four repairable literal discrepancies between Section 4 / Appendix B expressions and their underlying definitions and derivations. Each item below has a compiling counterexample in [Discrepancies.lean](Papers/arxiv_2509_07387/Discrepancies.lean) under standard Lean axioms on genuine `NetworkSpec` and `DemandMatrix` carriers, together with the sharp repaired formulation and downstream proofs:
+
+1. **Uncertainty set nonnegativity lower bound and swapped interval labels (`Nurse_transshipment_problem_2.tex:1056-1062`, Appendix B.1 `:2490`, `:2529`, `arXiv:2509.07387v1`)**:
+   - Equation `\eqref{uncertaintyset}` (L1004) defines $\mathcal{U}_N^n = \{\boldsymbol{\zeta}_{[T]} \in \Xi : \|\boldsymbol{\zeta}_{[T]} - \boldsymbol{\xi}_{[T]}^n\|_\infty \le \epsilon_N\}$ with support $\Xi = \{\boldsymbol{\xi} \in \mathbb{R}^{L \times T} : \xi_t^i \ge 0\}$ (L486), whereas L1056–1062 rewrites this as $\underline{\zeta}_t^{i,n} = \xi_t^{i,n} - \epsilon_N \le \zeta_t^i \le \xi_t^{i,n} + \epsilon_N = \bar{\zeta}_t^{i,n}$ without truncating the lower bound at $0$ (and Appendix B.1 L2490, L2529 swaps the $\bar{\zeta}$ and $\underline{\zeta}$ labels).
+   - **Counterexample**: `Papers.arxiv_2509_07387.uncertaintySet_neg_discrepancy` shows that for $\xi_0 = 1$ and $\epsilon = 2$, the negative matrix $\zeta = -1$ satisfies $\xi_0 - \epsilon \le \zeta \le \xi_0 + \epsilon$ while lying outside `sroUncertaintySet ξ₀ ε`.
+   - **Repair**: `boxLower ξ₀ ε t i = max (ξ₀ t i - ε) 0` and `boxUpper ξ₀ ε t i = ξ₀ t i + ε`, proved exact in `mem_sroUncertaintySet_iff` ([UncertaintyAndEpigraph.lean](Papers/arxiv_2509_07387/UncertaintyAndEpigraph.lean)).
+
+2. **Shortage intercept sign in Proposition 2 objective (`Nurse_transshipment_problem_2.tex:1325`, Appendix B.2 `:2569`, `:2724`, `arXiv:2509.07387v1`)**:
+   - Starting from the epigraph objective $\sum_t \sum_i s_t^i y_t^i(\boldsymbol{\zeta}_{[t]})$ (L1138, L2560), Proposition 2 (L1325) and Appendix B.2 (L2569, L2724) write `- s_t^i y_t^{0,i}` instead of `+ s_t^i y_t^{0,i}`. Whenever $s_t^i > 0$, sending $y_t^{0,i} \to +\infty$ preserves dual feasibility while driving the literal LP objective to $-\infty$.
+   - **Counterexample**: `Papers.arxiv_2509_07387.prop2_neg_shortage_sign_discrepancy` exhibits a `NetworkSpec 1 1` instance ($s = 15$, $K = 5$, $\xi_0 = 5$) where `literalObj < -C` for arbitrarily large $C \ge 0$ while `0 ≤ ldrLpObj`.
+   - **Repair**: `ldrEpigraphConst` ([LdrDuality.lean](Papers/arxiv_2509_07387/LdrDuality.lean)) adds `+ spec.shortageCost t i * yP.const t i`, yielding exact equivalence in `prop_ldr_singlepolicy_reformulation` and `prop_ldr_lp_inf_eq`.
+
+3. **Un-absorbed `\zeta_t^i` term and spurious `\zeta` factors in Proposition 2 slope equalities (`Nurse_transshipment_problem_2.tex:1342`, `:1349`, `:1351-1352`, `:1361`, `:1370`, `:1372`, `:1374`, Appendix B.2 `:2586`, `:2737-2771`, `arXiv:2509.07387v1`)**:
+   - In the dualized shortage constraint (L1349, L2745), the linear demand term $+\zeta_t^i$ remains un-absorbed in the constant constraint rather than contributing $+1_{\{k=t, l=i\}}$ to $\nu_{klti}^{sho} - \psi_{klti}^{sho}$ (L1351–1352, L2747–2748), and all six non-epigraph slope balance equations retain spurious $\zeta_k^l$/$\zeta_m^l$ factors (plus an extra $\sum_{l=1}^L$ in L1351–1352, L1374, L2747, L2771).
+   - **Counterexample**: `Papers.arxiv_2509_07387.prop2_unabsorbed_demand_and_spurious_zeta_discrepancy` shows that absorbing $\zeta_t^i$ into $\nu^{sho} = 1$ yields feasibility for $(b^0 = 0, y^0 = 5)$ on $\xi_0 = 10, K = 5, \epsilon = 0$, whereas leaving $\nu^{sho} - \psi^{sho} = 0$ fails the un-absorbed L1349 inequality, fails to cover $\zeta = 11$ when $\epsilon = 1$, and cannot match a $\zeta$-dependent RHS over $\zeta \in [7, 9]$ with constant multipliers.
+   - **Repair**: `IsLdrLpFeasible` ([LdrDuality.lean](Papers/arxiv_2509_07387/LdrDuality.lean)) absorbs `(if k = t ∧ l = i then 1 else 0)` into `nuSho - psiSho` and equates each `ν - ψ` directly to its demand-independent linear slope coefficient.
+
+4. **Omitted nonnegativity declarations for `(\nu^{nnx}, \psi^{nnx})` (`Nurse_transshipment_problem_2.tex:1375`, Appendix B.2 `:2762`, `arXiv:2509.07387v1`)**:
+   - L1375 and L2762 omit $\nu^{nnx}, \psi^{nnx} \in \mathbb{R}_+^{T^2 \times L^3}$ from the dual nonnegativity list, allowing negative multipliers to certify infeasible negative allocations $x_t^{0,ij} < 0$.
+   - **Counterexample**: `Papers.arxiv_2509_07387.prop2_missing_nnx_nonnegativity_discrepancy` shows that on $\xi_0 = 2, \epsilon = 1$, taking $\nu^{nnx} = \psi^{nnx} = -1$ satisfies the `nnx` constraints for $x^0 = -1 < 0$, whereas enforcing $0 \le \nu^{nnx}, \psi^{nnx}$ rules out every dual assignment for $x^0 = -1$.
+   - **Repair**: `IsLdrLpFeasible` ([LdrDuality.lean](Papers/arxiv_2509_07387/LdrDuality.lean)) enforces `0 ≤ duals.nuNnx k l t i j ∧ 0 ≤ duals.psiNnx k l t i j`.
+
+## Module Inventory
+
+All declarations reside strictly inside `namespace Papers.arxiv_2509_07387`.
+
+| Module | Source Sections | Key Declarations |
+| :--- | :--- | :--- |
+| [Defs.lean](Papers/arxiv_2509_07387/Defs.lean) | Sec. 3.1–3.4 | `NetworkSpec`, `effectiveStay`, `activeWindow`, `IsPlannedFeasible`, `IsDeployFeasible`, `staffingImbalance`, `IsNonanticipative`, `stochasticObj` |
+| [StateTransition.lean](Papers/arxiv_2509_07387/StateTransition.lean) | Sec. 3.1–3.2 (L720–744, L783) | `secondmentState`, `secondmentState_succ`, `staffingImbalance_eq_state_form`, `activeOut_le_iff_state_cap`, `secondmentState_sum_succ_le_of_step` |
+| [DynamicProgram.lean](Papers/arxiv_2509_07387/DynamicProgram.lean) | Sec. 3.2–3.3 (L757–788, L946–956) | `dpRec`, `dpRec_terminal`, `dpRec_step_bddBelow`, `dpRec_zero_le_sum_deployCost`, `plannedCost_add_dpRec_zero_le_stochasticObj` |
+| [StochasticEquiv.lean](Papers/arxiv_2509_07387/StochasticEquiv.lean) | Sec. 3.2–3.3 (L757–788, L946–956) | `exists_nearOpt_policy_stochasticObj`, `plannedCost_add_dpRec_zero_eq_sInf_stochasticObj`, `sInf_dp_outer_eq_sInf_stochasticObj` |
+| [UncertaintyAndEpigraph.lean](Papers/arxiv_2509_07387/UncertaintyAndEpigraph.lean) | Sec. 4.1–4.2, App. B.1 | `boxLower`, `boxUpper`, `sroUncertaintySet`, `sroUncertaintySet_eq_matrixPolyhedron`, `sroPolicyObj_zero_eq_stochasticObj`, `prop_reformulation_policy_le`, `prop_reformulation_exact_lift`, `prop_reformulation_inf_eq` |
+| [LdrDuality.lean](Papers/arxiv_2509_07387/LdrDuality.lean) | Sec. 4.3, App. B.2 | `LdrScalar`, `LdrTensor`, `forall_box_linear_le_iff_exists_dual`, `forall_sroUncertaintySet_linear_le_iff_exists_dual`, `forall_sroUncertaintySet_linear_le_via_robustDuality`, `SroLdrDualVars`, `IsLdrLpFeasible` |
+| [RollingHorizon.lean](Papers/arxiv_2509_07387/RollingHorizon.lean) | Sec. 4.4 (L1648–1794) | `rollingHorizonLen`, `IsRollingStepFeasible`, `rollingStep_isDeployFeasible`, `zero_isRollingStepFeasible_of_prev`, `rollingSubhorizon_global_deployFeasible` |
+| [LdrReformulation.lean](Papers/arxiv_2509_07387/LdrReformulation.lean) | Sec. 4.3 Prop. 2, App. B.2 | `ldr_epigraphDeployCost_eq`, `epigraphDeployCost_ldr_bddAbove`, `prop_ldr_singlepolicy_reformulation` |
+| [LdrInfEquiv.lean](Papers/arxiv_2509_07387/LdrInfEquiv.lean) | Sec. 4.3 Prop. 2, App. B.2 | `prop_ldr_lp_inf_eq`, `prop_reformulation_inf_le_ldr_lp_inf` |
+| [Discrepancies.lean](Papers/arxiv_2509_07387/Discrepancies.lean) | Sec. 4.1, Sec. 4.3, App. B | `uncertaintySet_neg_discrepancy`, `prop2_neg_shortage_sign_discrepancy`, `prop2_unabsorbed_demand_and_spurious_zeta_discrepancy`, `prop2_missing_nnx_nonnegativity_discrepancy` |
+| [Witnesses.lean](Papers/arxiv_2509_07387/Witnesses.lean) | Sec. 3–4 | `prop1_neg_shortage_sharpness`, `prop1_neg_emergency_sharpness`, `twoHospital_state_witness`, `ldr_lp_positive_slope_witness`, `sro_twoHospital_witness`, `dp_and_rollingSubhorizon_witness` |
+| [../arxiv-2509.07387.lean](Papers/arxiv_2509_07387/) | Root export | Re-exports all 11 modules above |

@@ -1,0 +1,1396 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Vikram Singh, Min Sun, "An Algorithm to
+   Solve Cardinality Constrained Quadratic Optimization Problem with an Application to the Best
+   Subset Selection in Regression", arXiv:2504.04043, https://arxiv.org/abs/2504.04043, DOI:
+   https://doi.org/10.14736/kyb-2026-3-0373. Original paper copyright (c) 2025 the author(s),
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2504_04043.IntervalBranchAndBound
+public import Papers.arxiv_2504_04043.SequentialFeatureSwapping
+public import Mathlib.Data.Finset.Powerset
+
+import Mathlib.Data.Nat.Choose.Sum
+
+/-!
+# Combinatorics of `IBB+` and Minimum-Solution-Tree `BB` Search Trees
+
+Formalization of the search tree combinatorics from Sections 3 and 4.3 of Singh and Sun
+(`arXiv:2504.04043`), together with semantic bridges to the coordinate flag representation and
+tight lower bounds, and exact verification of Figures 1 and 2 (`p = 5`, `k = 2`), carried out in
+standard Lean axioms.
+
+## Main declarations
+
+- `Papers.arxiv_2504_04043.IvlBBTree`, `Papers.arxiv_2504_04043.buildIvlBBTreeAux`,
+  `Papers.arxiv_2504_04043.buildIvlBBTree`: inductive `IBB+` search tree carrying flag vectors
+  and evaluation tags, with `flags`, `isEvaluated`, `nodeCount`, `leafCount`, `evalCount`,
+  `skippedCount`, `preorderNodes`, `leafFlagLists`, and `subtrees`.
+- `Papers.arxiv_2504_04043.ivlNodeCount_buildIvlBBTree_rec`,
+  `Papers.arxiv_2504_04043.ivlLeafCount_buildIvlBBTree`,
+  `Papers.arxiv_2504_04043.ivlNodeCount_buildIvlBBTree`,
+  `Papers.arxiv_2504_04043.ivlEvalCount_buildIvlBBTree`,
+  `Papers.arxiv_2504_04043.ivlSkippedCount_buildIvlBBTree`: recurrence $T_n(p, k) = T_n(p - 1, k)
+  + T_n(p - 1, k - 1) + 1$, closed forms $2\binom{p}{k} - 1$ and $\binom{p}{k}$, evaluation count
+  $\binom{p + 1}{k + 1} - \binom{p - 1}{k + 1}$, and skipped count $\binom{p - 1}{k - 1} - 1$.
+- `Papers.arxiv_2504_04043.flagsToVec`, `Papers.arxiv_2504_04043.coordFlagToFin3`,
+  `Papers.arxiv_2504_04043.activeSet_right_eq_of_not_isEvaluated`,
+  `Papers.arxiv_2504_04043.subsetBoxMin_right_eq_of_not_isEvaluated`,
+  `Papers.arxiv_2504_04043.leafSupports_buildIvlBBTree_eq_powersetCard`: semantic bridge to
+  `IntervalBranchAndBound` and `SequentialFeatureSwapping` showing constant-length flags,
+  parent-child `lb f(·)` invariance on unevaluated right branches, and exact leaf bijection with
+  all $k$-element subsets of `Fin p`.
+- `Papers.arxiv_2504_04043.BBTreeNode`, `Papers.arxiv_2504_04043.buildBBTreeAux`,
+  `Papers.arxiv_2504_04043.buildBBTree`, `Papers.arxiv_2504_04043.bbNodeCount_buildBBTree`,
+  `Papers.arxiv_2504_04043.bbLeafCount_buildBBTree`,
+  `Papers.arxiv_2504_04043.bbSkippedCount_buildBBTree`,
+  `Papers.arxiv_2504_04043.bbEvalCount_buildBBTree`: minimum-solution-tree `BB` model and exact
+  binomial formulas $\binom{p + 1}{k + 1}$, $\binom{p}{k}$, $\binom{p - 1}{k + 1}$, and
+  $\binom{p + 1}{k + 1} - \binom{p - 1}{k + 1}$.
+- `Papers.arxiv_2504_04043.ivlEvalCount_eq_bbEvalCount`,
+  `Papers.arxiv_2504_04043.ivlLeafCount_eq_bbLeafCount`: equality of $lb\,f(\cdot)$ evaluation
+  counts and leaf counts between `IBB+` and minimum-solution-tree `BB`.
+- `Papers.arxiv_2504_04043.preorderNodes_buildIvlBBTree_5_2`,
+  `Papers.arxiv_2504_04043.preorderNodes_buildBBTree_5_2`: exact concrete verification of all
+  counts and preorder node sequences for `p = 5`, `k = 2`.
+
+## Source correspondence
+
+From `main.tex` and TikZ figures `IvlBBtree.tex`, `BBtree.tex`:
+
+- Section 3 (node-count recurrence for `IBB+` search trees): `IvlBBTree`, `buildIvlBBTree`,
+  `ivlNodeCount_buildIvlBBTree_rec`, `ivlNodeCount_buildIvlBBTree`, `ivlLeafCount_buildIvlBBTree`.
+- Section 4.3 (`IBB+` vs. minimum-solution-tree `BB` evaluation-count remark):
+  `ivlEvalCount_buildIvlBBTree`, `BBTreeNode`, `buildBBTree`, `bbNodeCount_buildBBTree`,
+  `bbLeafCount_buildBBTree`, `bbSkippedCount_buildBBTree`, `bbEvalCount_buildBBTree`,
+  `ivlEvalCount_eq_bbEvalCount`, `ivlLeafCount_eq_bbLeafCount`.
+- Figure 1 (`IvlBBtree.tex`) and Figure 2 (`BBtree.tex`) for `p = 5`, `k = 2`:
+  `ivlNodeCount_buildIvlBBTree_5_2`, `ivlLeafCount_buildIvlBBTree_5_2`,
+  `ivlEvalCount_buildIvlBBTree_5_2`, `ivlSkippedCount_buildIvlBBTree_5_2`,
+  `bbNodeCount_buildBBTree_5_2`, `bbLeafCount_buildBBTree_5_2`,
+  `bbEvalCount_buildBBTree_5_2`, `bbSkippedCount_buildBBTree_5_2`,
+  `preorderNodes_buildIvlBBTree_5_2`, `preorderNodes_buildBBTree_5_2`.
+
+## Formalization Notes
+
+None.
+-/
+
+@[expose] public section
+
+namespace Papers.arxiv_2504_04043
+
+/-! ### `IBB+` Search Tree and Combinatorial Counts -/
+
+section IvlBBTreeSection
+
+/-- Binary search tree generated by `IBB+` without bound-based pruning, storing the coordinate flag
+list and whether `lb f(·)` is evaluated at each node. -/
+inductive IvlBBTree : Type
+  /-- Terminal leaf box where all remaining coordinates are fixed to `.zero` or `.nonzero`. -/
+  | leaf (flags : List CoordFlag) (isEvaluated : Bool) : IvlBBTree
+  /-- Internal branch box splitting on the first `.containsZero` coordinate into `.zero` (left)
+  and `.nonzero` (right) subtrees. -/
+  | branch (flags : List CoordFlag) (isEvaluated : Bool) (left right : IvlBBTree) : IvlBBTree
+  deriving DecidableEq, Repr
+
+namespace IvlBBTree
+
+/-- Flag list stored at the root of an `IBB+` tree node. -/
+def flags : IvlBBTree → List CoordFlag
+  | .leaf fs _ => fs
+  | .branch fs _ _ _ => fs
+
+lemma flags_def (t : IvlBBTree) :
+    t.flags = match t with | .leaf fs _ => fs | .branch fs _ _ _ => fs := by cases t <;> rfl
+
+@[simp, grind =] lemma flags_leaf (fs : List CoordFlag) (ev : Bool) : (leaf fs ev).flags = fs := rfl
+@[simp, grind =] lemma flags_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
+    (branch fs ev l r).flags = fs := rfl
+
+/-- Whether `lb f(·)` is evaluated at the root of an `IBB+` tree node. -/
+def isEvaluated : IvlBBTree → Bool
+  | .leaf _ ev => ev
+  | .branch _ ev _ _ => ev
+
+lemma isEvaluated_def (t : IvlBBTree) :
+    t.isEvaluated = match t with | .leaf _ ev => ev | .branch _ ev _ _ => ev := by
+  cases t <;> rfl
+
+@[simp, grind =] lemma isEvaluated_leaf (fs : List CoordFlag) (ev : Bool) :
+    (leaf fs ev).isEvaluated = ev := rfl
+@[simp, grind =] lemma isEvaluated_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
+    (branch fs ev l r).isEvaluated = ev := rfl
+
+/-- Total number of nodes (root, internal, and leaf) in an `IBB+` tree. -/
+def nodeCount : IvlBBTree → ℕ
+  | .leaf _ _ => 1
+  | .branch _ _ l r => 1 + l.nodeCount + r.nodeCount
+
+lemma nodeCount_def (t : IvlBBTree) :
+    t.nodeCount = match t with
+      | .leaf _ _ => 1 | .branch _ _ l r => 1 + l.nodeCount + r.nodeCount := by
+  cases t <;> rfl
+
+@[simp, grind =] lemma nodeCount_leaf (fs : List CoordFlag) (ev : Bool) :
+    (leaf fs ev).nodeCount = 1 := rfl
+@[simp, grind =] lemma nodeCount_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
+    (branch fs ev l r).nodeCount = 1 + l.nodeCount + r.nodeCount := rfl
+
+/-- Number of leaf nodes in an `IBB+` tree. -/
+def leafCount : IvlBBTree → ℕ
+  | .leaf _ _ => 1
+  | .branch _ _ l r => l.leafCount + r.leafCount
+
+lemma leafCount_def (t : IvlBBTree) :
+    t.leafCount = match t with
+      | .leaf _ _ => 1 | .branch _ _ l r => l.leafCount + r.leafCount := by
+  cases t <;> rfl
+
+@[simp, grind =] lemma leafCount_leaf (fs : List CoordFlag) (ev : Bool) :
+    (leaf fs ev).leafCount = 1 := rfl
+@[simp, grind =] lemma leafCount_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
+    (branch fs ev l r).leafCount = l.leafCount + r.leafCount := rfl
+
+/-- Number of nodes in an `IBB+` tree where `lb f(·)` is evaluated (`isEvaluated = true`). -/
+def evalCount : IvlBBTree → ℕ
+  | .leaf _ ev => if ev then 1 else 0
+  | .branch _ ev l r => (if ev then 1 else 0) + l.evalCount + r.evalCount
+
+lemma evalCount_def (t : IvlBBTree) :
+    t.evalCount = match t with
+      | .leaf _ ev => if ev then 1 else 0
+      | .branch _ ev l r => (if ev then 1 else 0) + l.evalCount + r.evalCount := by
+  cases t <;> rfl
+
+@[simp, grind =] lemma evalCount_leaf (fs : List CoordFlag) (ev : Bool) :
+    (leaf fs ev).evalCount = if ev then 1 else 0 := rfl
+@[simp, grind =] lemma evalCount_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
+    (branch fs ev l r).evalCount = (if ev then 1 else 0) + l.evalCount + r.evalCount := rfl
+
+/-- Number of nodes in an `IBB+` tree whose `lb f(·)` evaluation is skipped from the parent. -/
+def skippedCount : IvlBBTree → ℕ
+  | .leaf _ ev => if ev then 0 else 1
+  | .branch _ ev l r => (if ev then 0 else 1) + l.skippedCount + r.skippedCount
+
+lemma skippedCount_def (t : IvlBBTree) :
+    t.skippedCount = match t with
+      | .leaf _ ev => if ev then 0 else 1
+      | .branch _ ev l r => (if ev then 0 else 1) + l.skippedCount + r.skippedCount := by
+  cases t <;> rfl
+
+@[simp, grind =] lemma skippedCount_leaf (fs : List CoordFlag) (ev : Bool) :
+    (leaf fs ev).skippedCount = if ev then 0 else 1 := rfl
+@[simp, grind =] lemma skippedCount_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
+    (branch fs ev l r).skippedCount =
+      (if ev then 0 else 1) + l.skippedCount + r.skippedCount := rfl
+
+/-- Preorder list of `(flags, isEvaluated)` pairs for all nodes of an `IBB+` tree. -/
+def preorderNodes : IvlBBTree → List (List CoordFlag × Bool)
+  | .leaf fs ev => [(fs, ev)]
+  | .branch fs ev l r => (fs, ev) :: (l.preorderNodes ++ r.preorderNodes)
+
+lemma preorderNodes_def (t : IvlBBTree) :
+    t.preorderNodes = match t with
+      | .leaf fs ev => [(fs, ev)]
+      | .branch fs ev l r => (fs, ev) :: (l.preorderNodes ++ r.preorderNodes) := by
+  cases t <;> rfl
+
+@[simp, grind =] lemma preorderNodes_leaf (fs : List CoordFlag) (ev : Bool) :
+    (leaf fs ev).preorderNodes = [(fs, ev)] := rfl
+@[simp, grind =] lemma preorderNodes_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
+    (branch fs ev l r).preorderNodes = (fs, ev) :: (l.preorderNodes ++ r.preorderNodes) := rfl
+
+/-- List of coordinate flag lists at all leaves of an `IBB+` tree in left-to-right order. -/
+def leafFlagLists : IvlBBTree → List (List CoordFlag)
+  | .leaf fs _ => [fs]
+  | .branch _ _ l r => l.leafFlagLists ++ r.leafFlagLists
+
+lemma leafFlagLists_def (t : IvlBBTree) :
+    t.leafFlagLists = match t with
+      | .leaf fs _ => [fs] | .branch _ _ l r => l.leafFlagLists ++ r.leafFlagLists := by
+  cases t <;> rfl
+
+@[simp, grind =] lemma leafFlagLists_leaf (fs : List CoordFlag) (ev : Bool) :
+    (leaf fs ev).leafFlagLists = [fs] := rfl
+@[simp, grind =] lemma leafFlagLists_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
+    (branch fs ev l r).leafFlagLists = l.leafFlagLists ++ r.leafFlagLists := rfl
+
+/-- Preorder list of all subtrees of an `IBB+` tree. -/
+def subtrees : IvlBBTree → List IvlBBTree
+  | t@(.leaf _ _) => [t]
+  | t@(.branch _ _ l r) => t :: (l.subtrees ++ r.subtrees)
+
+lemma subtrees_def (t : IvlBBTree) :
+    t.subtrees = match t with
+      | t@(.leaf _ _) => [t] | t@(.branch _ _ l r) => t :: (l.subtrees ++ r.subtrees) := by
+  cases t <;> rfl
+
+@[simp, grind =] lemma subtrees_leaf (fs : List CoordFlag) (ev : Bool) :
+    (leaf fs ev).subtrees = [leaf fs ev] := rfl
+@[simp, grind =] lemma subtrees_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
+    (branch fs ev l r).subtrees = branch fs ev l r :: (l.subtrees ++ r.subtrees) := rfl
+
+/-- Evaluated and skipped node counts sum to the total node count of an `IBB+` tree. -/
+theorem evalCount_add_skippedCount (t : IvlBBTree) :
+    t.evalCount + t.skippedCount = t.nodeCount := by
+  induction t with
+  | leaf fs ev => cases ev <;> simp
+  | branch fs ev l r ihl ihr => cases ev <;> simp <;> omega
+
+/-- Length of `preorderNodes` equals `nodeCount` on any `IBB+` tree. -/
+theorem preorderNodes_length (t : IvlBBTree) : t.preorderNodes.length = t.nodeCount := by
+  induction t with
+  | leaf => simp
+  | branch _ _ _ _ ihl ihr => simp [ihl, ihr]; omega
+
+/-- Number of entries in `leafFlagLists` equals `leafCount` on any `IBB+` tree. -/
+theorem leafFlagLists_length (t : IvlBBTree) : t.leafFlagLists.length = t.leafCount := by
+  induction t <;> simp [*]
+
+/-- A flag list appears in `leafFlagLists` iff it is stored at a `.leaf` subtree. -/
+theorem mem_leafFlagLists_iff_leaf (t : IvlBBTree) (fs : List CoordFlag) :
+    fs ∈ t.leafFlagLists ↔ ∃ ev, leaf fs ev ∈ t.subtrees := by
+  induction t with
+  | leaf fs' ev' =>
+      simp only [leafFlagLists_leaf, List.mem_singleton, subtrees_leaf, leaf.injEq]
+      exact ⟨fun h ↦ ⟨ev', h, rfl⟩, fun ⟨_, h, _⟩ ↦ h⟩
+  | branch fs' ev' l r ihl ihr =>
+      simp only [leafFlagLists_branch, List.mem_append, subtrees_branch, List.mem_cons,
+        reduceCtorEq, false_or, ihl, ihr]
+      exact ⟨by rintro (⟨ev, h⟩ | ⟨ev, h⟩) <;> exact ⟨ev, by simp [h]⟩,
+        fun ⟨ev, h⟩ ↦ by rcases h with h | h <;> [exact Or.inl ⟨ev, h⟩; exact Or.inr ⟨ev, h⟩]⟩
+
+end IvlBBTree
+
+/-- Total node count of an `IBB+` tree. -/
+abbrev ivlNodeCount (t : IvlBBTree) : ℕ := t.nodeCount
+
+/-- Leaf count of an `IBB+` tree. -/
+abbrev ivlLeafCount (t : IvlBBTree) : ℕ := t.leafCount
+
+/-- Number of evaluated nodes in an `IBB+` tree. -/
+abbrev ivlEvalCount (t : IvlBBTree) : ℕ := t.evalCount
+
+/-- Number of skipped nodes in an `IBB+` tree. -/
+abbrev ivlSkippedCount (t : IvlBBTree) : ℕ := t.skippedCount
+
+/-- Recursive builder for the unpruned `IBB+` search tree given branched flag prefix `pfx`,
+number of remaining `.containsZero` coordinates `rem`, remaining nonzero budget `remK`, and whether
+this node was reached as a right (`.nonzero`) branch. -/
+def buildIvlBBTreeAux (pfx : List CoordFlag) (rem remK : ℕ) (isRightBranch : Bool) : IvlBBTree :=
+  match rem with
+  | 0 => .leaf pfx true
+  | r + 1 =>
+      if remK = 0 then .leaf (pfx ++ List.replicate (r + 1) .zero) true
+      else if r + 1 ≤ remK then .leaf (pfx ++ List.replicate (r + 1) .nonzero) true
+      else
+        .branch (pfx ++ List.replicate (r + 1) .containsZero) (!isRightBranch)
+          (buildIvlBBTreeAux (pfx ++ [.zero]) r remK false)
+          (buildIvlBBTreeAux (pfx ++ [.nonzero]) r (remK - 1) true)
+
+lemma buildIvlBBTreeAux_def (pfx : List CoordFlag) (rem remK : ℕ) (isRightBranch : Bool) :
+    buildIvlBBTreeAux pfx rem remK isRightBranch =
+      if remK = 0 then .leaf (pfx ++ List.replicate rem .zero) true
+      else if rem ≤ remK then .leaf (pfx ++ List.replicate rem .nonzero) true
+      else
+        .branch (pfx ++ List.replicate rem .containsZero) (!isRightBranch)
+          (buildIvlBBTreeAux (pfx ++ [.zero]) (rem - 1) remK false)
+          (buildIvlBBTreeAux (pfx ++ [.nonzero]) (rem - 1) (remK - 1) true) := by
+  cases rem with
+  | zero => by_cases h0 : remK = 0 <;> simp [buildIvlBBTreeAux, h0]
+  | succ r => rfl
+
+/-- Canonical unpruned `IBB+` search tree for selecting `k` out of `p` predictors. -/
+def buildIvlBBTree (p k : ℕ) : IvlBBTree :=
+  buildIvlBBTreeAux [] p k false
+
+lemma buildIvlBBTree_def (p k : ℕ) : buildIvlBBTree p k = buildIvlBBTreeAux [] p k false := rfl
+
+private lemma ivlNodeCount_buildIvlBBTreeAux_indep (pfx₁ pfx₂ : List CoordFlag)
+    (rem remK : ℕ) (b₁ b₂ : Bool) :
+    (buildIvlBBTreeAux pfx₁ rem remK b₁).nodeCount =
+      (buildIvlBBTreeAux pfx₂ rem remK b₂).nodeCount := by
+  induction rem generalizing pfx₁ pfx₂ remK b₁ b₂ with
+  | zero => simp [buildIvlBBTreeAux]
+  | succ r ih =>
+      by_cases h0 : remK = 0
+      · simp [buildIvlBBTreeAux, h0]
+      · by_cases hle : r + 1 ≤ remK
+        · simp [buildIvlBBTreeAux, h0, hle]
+        · simp only [buildIvlBBTreeAux, h0, ↓reduceIte, hle, IvlBBTree.nodeCount_branch]
+          rw [ih (pfx₁ ++ [CoordFlag.zero]) (pfx₂ ++ [CoordFlag.zero]) remK false false,
+            ih (pfx₁ ++ [CoordFlag.nonzero]) (pfx₂ ++ [CoordFlag.nonzero]) (remK - 1) true true]
+
+/-- Recurrence relation for the total node count of an unpruned `IBB+` tree when `1 ≤ k < p`. -/
+theorem ivlNodeCount_buildIvlBBTree_rec {p k : ℕ} (hk1 : 1 ≤ k) (hkp : k < p) :
+    ivlNodeCount (buildIvlBBTree p k) =
+      ivlNodeCount (buildIvlBBTree (p - 1) k) +
+        ivlNodeCount (buildIvlBBTree (p - 1) (k - 1)) + 1 := by
+  change (buildIvlBBTree p k).nodeCount =
+    (buildIvlBBTree (p - 1) k).nodeCount + (buildIvlBBTree (p - 1) (k - 1)).nodeCount + 1
+  rw [buildIvlBBTree_def, buildIvlBBTreeAux_def]
+  have hk0 : k ≠ 0 := by omega
+  have hle : ¬p ≤ k := by omega
+  simp only [hk0, ↓reduceIte, hle, IvlBBTree.nodeCount_branch, List.nil_append]
+  rw [ivlNodeCount_buildIvlBBTreeAux_indep [CoordFlag.zero] [] (p - 1) k false false,
+    ivlNodeCount_buildIvlBBTreeAux_indep [CoordFlag.nonzero] [] (p - 1) (k - 1) true false]
+  simp only [buildIvlBBTree_def]
+  omega
+
+private lemma ivlLeafCount_buildIvlBBTreeAux (pfx : List CoordFlag) (rem remK : ℕ) (b : Bool)
+    (h : remK ≤ rem) :
+    (buildIvlBBTreeAux pfx rem remK b).leafCount = Nat.choose rem remK := by
+  induction rem generalizing pfx remK b with
+  | zero =>
+      have : remK = 0 := by omega
+      subst this; simp [buildIvlBBTreeAux]
+  | succ r ih =>
+      by_cases h0 : remK = 0
+      · subst h0; simp [buildIvlBBTreeAux]
+      · by_cases hle : r + 1 ≤ remK
+        · have heq : r + 1 = remK := by omega
+          subst heq; simp [buildIvlBBTreeAux]
+        · simp only [buildIvlBBTreeAux, h0, ↓reduceIte, hle, IvlBBTree.leafCount_branch]
+          rw [ih (pfx ++ [CoordFlag.zero]) remK false (by omega),
+            ih (pfx ++ [CoordFlag.nonzero]) (remK - 1) true (by omega)]
+          obtain ⟨k', rfl⟩ : ∃ k', remK = k' + 1 := ⟨remK - 1, by omega⟩
+          simp only [Nat.add_one_sub_one]
+          rw [Nat.add_comm (Nat.choose r (k' + 1)) (Nat.choose r k'), ← Nat.choose_succ_succ']
+
+/-- Exact leaf count `Nat.choose p k` of the unpruned `IBB+` tree for `k ≤ p`. -/
+theorem ivlLeafCount_buildIvlBBTree {p k : ℕ} (hkp : k ≤ p) :
+    ivlLeafCount (buildIvlBBTree p k) = Nat.choose p k :=
+  ivlLeafCount_buildIvlBBTreeAux [] p k false hkp
+
+private lemma ivlNodeCount_eq_two_mul_leafCount_sub_one (t : IvlBBTree) :
+    t.nodeCount = 2 * t.leafCount - 1 ∧ 1 ≤ t.leafCount := by
+  induction t with
+  | leaf => simp
+  | branch _ _ _ _ ihl ihr =>
+      simp only [IvlBBTree.nodeCount_branch, IvlBBTree.leafCount_branch]; omega
+
+/-- Closed-form node count `2 * Nat.choose p k - 1` of the unpruned `IBB+` tree for `k ≤ p`. -/
+theorem ivlNodeCount_buildIvlBBTree {p k : ℕ} (hkp : k ≤ p) :
+    ivlNodeCount (buildIvlBBTree p k) = 2 * Nat.choose p k - 1 := by
+  have h := (ivlNodeCount_eq_two_mul_leafCount_sub_one (buildIvlBBTree p k)).1
+  change ivlNodeCount (buildIvlBBTree p k) = 2 * ivlLeafCount (buildIvlBBTree p k) - 1 at h
+  rwa [ivlLeafCount_buildIvlBBTree hkp] at h
+
+private lemma choose_succ_sub_choose_pred_recurrence {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+    1 + (Nat.choose (n + 1) (k + 1) - Nat.choose (n - 1) (k + 1)) +
+        (Nat.choose (n + 1) k - Nat.choose (n - 1) k - 1) =
+      Nat.choose (n + 2) (k + 1) - Nat.choose n (k + 1) := by
+  have hle1 : Nat.choose (n - 1) (k + 1) ≤ Nat.choose (n + 1) (k + 1) :=
+    Nat.choose_le_choose (k + 1) (by omega)
+  have hle2 : Nat.choose (n - 1) k + 1 ≤ Nat.choose (n + 1) k := by
+    have hpos : 1 ≤ Nat.choose n (k - 1) := Nat.choose_pos (by omega)
+    have hmono : Nat.choose (n - 1) k ≤ Nat.choose n k := Nat.choose_le_choose k (by omega)
+    have hpas : Nat.choose (n + 1) k = Nat.choose n (k - 1) + Nat.choose n k :=
+      Nat.choose_succ_left n k hk
+    omega
+  have hpas1 : Nat.choose (n + 2) (k + 1) =
+      Nat.choose (n + 1) k + Nat.choose (n + 1) (k + 1) := Nat.choose_succ_succ' (n + 1) k
+  have hpas0 : Nat.choose n (k + 1) =
+      Nat.choose (n - 1) k + Nat.choose (n - 1) (k + 1) :=
+    Nat.choose_succ_right n k (by omega)
+  omega
+
+private lemma ivlEvalCount_buildIvlBBTreeAux (pfx : List CoordFlag) (rem : ℕ) :
+    (∀ remK, 1 ≤ remK → remK ≤ rem →
+      (buildIvlBBTreeAux pfx rem remK false).evalCount =
+        Nat.choose (rem + 1) (remK + 1) - Nat.choose (rem - 1) (remK + 1)) ∧
+    (∀ remK, remK < rem →
+      (buildIvlBBTreeAux pfx rem remK true).evalCount =
+        Nat.choose (rem + 1) (remK + 1) - Nat.choose (rem - 1) (remK + 1) - 1) := by
+  induction rem generalizing pfx with
+  | zero => exact ⟨fun _ _ h ↦ by omega, fun _ h ↦ by omega⟩
+  | succ n ih =>
+      constructor
+      · intro remK hk1 hkle
+        rcases eq_or_lt_of_le hkle with rfl | hklt
+        · have hc2 : Nat.choose n (n + 2) = 0 := Nat.choose_eq_zero_of_lt (by omega)
+          simp [buildIvlBBTreeAux, hc2]
+        · have hne : remK ≠ 0 := by omega
+          have hnle : ¬n + 1 ≤ remK := by omega
+          simp only [buildIvlBBTreeAux, hne, ↓reduceIte, hnle, Bool.not_false,
+            IvlBBTree.evalCount_branch]
+          rw [(ih (pfx ++ [CoordFlag.zero])).1 remK hk1 (by omega),
+            (ih (pfx ++ [CoordFlag.nonzero])).2 (remK - 1) (by omega),
+            show remK - 1 + 1 = remK by omega, Nat.add_one_sub_one]
+          exact choose_succ_sub_choose_pred_recurrence hk1 (by omega)
+      · intro remK hklt
+        by_cases hk0 : remK = 0
+        · subst hk0; simp [buildIvlBBTreeAux]; omega
+        · have hnle : ¬n + 1 ≤ remK := by omega
+          simp only [buildIvlBBTreeAux, hk0, ↓reduceIte, hnle, Bool.not_true, Bool.false_eq_true,
+            IvlBBTree.evalCount_branch, zero_add]
+          have hk1 : 1 ≤ remK := by omega
+          rw [(ih (pfx ++ [CoordFlag.zero])).1 remK hk1 (by omega),
+            (ih (pfx ++ [CoordFlag.nonzero])).2 (remK - 1) (by omega),
+            show remK - 1 + 1 = remK by omega, Nat.add_one_sub_one,
+            show n + 1 + 1 = n + 2 by rfl]
+          have hmain := choose_succ_sub_choose_pred_recurrence hk1 (by omega : remK ≤ n)
+          have hle : Nat.choose n (remK + 1) + 1 ≤ Nat.choose (n + 2) (remK + 1) := by
+            have hpas1 := Nat.choose_succ_succ' (n + 1) remK
+            have hle' : Nat.choose n (remK + 1) ≤ Nat.choose (n + 1) (remK + 1) :=
+              Nat.choose_le_choose (remK + 1) (by omega)
+            have hpos : 1 ≤ Nat.choose (n + 1) remK := Nat.choose_pos (by omega)
+            omega
+          omega
+
+/-- Exact count of `lb f(·)` evaluations in the unpruned `IBB+` tree for `1 ≤ k < p`. -/
+theorem ivlEvalCount_buildIvlBBTree {p k : ℕ} (hk1 : 1 ≤ k) (hkp : k < p) :
+    ivlEvalCount (buildIvlBBTree p k) =
+      Nat.choose (p + 1) (k + 1) - Nat.choose (p - 1) (k + 1) :=
+  (ivlEvalCount_buildIvlBBTreeAux [] p).1 k hk1 hkp.le
+
+/-- Exact count of skipped `lb f(·)` evaluations in the unpruned `IBB+` tree for `1 ≤ k < p`. -/
+theorem ivlSkippedCount_buildIvlBBTree {p k : ℕ} (hk1 : 1 ≤ k) (hkp : k < p) :
+    ivlSkippedCount (buildIvlBBTree p k) = Nat.choose (p - 1) (k - 1) - 1 := by
+  have hsum := (buildIvlBBTree p k).evalCount_add_skippedCount
+  change ivlEvalCount (buildIvlBBTree p k) + ivlSkippedCount (buildIvlBBTree p k) =
+    ivlNodeCount (buildIvlBBTree p k) at hsum
+  rw [ivlEvalCount_buildIvlBBTree hk1 hkp, ivlNodeCount_buildIvlBBTree hkp.le] at hsum
+  have hpas1 : Nat.choose (p + 1) (k + 1) = Nat.choose p k + Nat.choose p (k + 1) :=
+    Nat.choose_succ_succ' p k
+  have hpas2 : Nat.choose p (k + 1) = Nat.choose (p - 1) k + Nat.choose (p - 1) (k + 1) :=
+    Nat.choose_succ_right p k (by omega)
+  have hpas3 : Nat.choose p k = Nat.choose (p - 1) (k - 1) + Nat.choose (p - 1) k :=
+    Nat.choose_eq_choose_pred_add (by omega) hk1
+  have hpos1 : 1 ≤ Nat.choose p k := Nat.choose_pos hkp.le
+  have hpos2 : 1 ≤ Nat.choose (p - 1) (k - 1) := Nat.choose_pos (by omega)
+  omega
+
+end IvlBBTreeSection
+
+/-! ### Semantic Links to Flag Vectors, Tight Lower Bounds, and `k`-Subsets -/
+
+section SemanticLinks
+
+/-- Converts a coordinate flag list to a fixed-length vector `Fin p → CoordFlag`, padding any
+out-of-bounds indices with `.zero`. -/
+def flagsToVec (p : ℕ) (flags : List CoordFlag) (i : Fin p) : CoordFlag :=
+  if h : i.1 < flags.length then flags[i.1] else .zero
+
+lemma flagsToVec_def (p : ℕ) (flags : List CoordFlag) :
+    flagsToVec p flags = fun i : Fin p ↦
+      if h : i.1 < flags.length then flags[i.1] else .zero := rfl
+
+@[simp, grind =]
+lemma flagsToVec_apply (p : ℕ) (flags : List CoordFlag) (i : Fin p) :
+    flagsToVec p flags i = if h : i.1 < flags.length then flags[i.1] else .zero := rfl
+
+lemma flagsToVec_eq_getElem {p : ℕ} {flags : List CoordFlag} (hlen : flags.length = p)
+    (i : Fin p) : flagsToVec p flags i = flags[i.1]'(hlen ▸ i.2) := by
+  simp [flagsToVec_apply, hlen, i.2]
+
+/-- Converts `CoordFlag` to `Fin 3` (`0`, `1`, `2`), matching the three-valued integer encoding. -/
+def coordFlagToFin3 : CoordFlag → Fin 3
+  | .zero => 0
+  | .containsZero => 1
+  | .nonzero => 2
+
+lemma coordFlagToFin3_def (f : CoordFlag) :
+    coordFlagToFin3 f = match f with | .zero => 0 | .containsZero => 1 | .nonzero => 2 := by
+  cases f <;> rfl
+
+@[simp, grind =] lemma coordFlagToFin3_zero : coordFlagToFin3 .zero = 0 := rfl
+@[simp, grind =] lemma coordFlagToFin3_containsZero : coordFlagToFin3 .containsZero = 1 := rfl
+@[simp, grind =] lemma coordFlagToFin3_nonzero : coordFlagToFin3 .nonzero = 2 := rfl
+
+@[simp, grind =]
+lemma coordFlagToFin3_ne_zero_iff (f : CoordFlag) : coordFlagToFin3 f ≠ 0 ↔ f ≠ .zero := by
+  cases f <;> decide
+
+private lemma activeSet_eq_filter_coordFlagToFin3 {p : ℕ} (V : Fin p → CoordFlag) :
+    activeSet V = Finset.univ.filter fun i ↦ coordFlagToFin3 (V i) ≠ 0 := by
+  ext i; simp
+
+private lemma flags_length_of_mem_subtrees_buildIvlBBTreeAux (pfx : List CoordFlag)
+    (rem remK : ℕ) (b : Bool) {s : IvlBBTree}
+    (hs : s ∈ (buildIvlBBTreeAux pfx rem remK b).subtrees) :
+    s.flags.length = pfx.length + rem := by
+  induction rem generalizing pfx remK b with
+  | zero =>
+      simp only [buildIvlBBTreeAux, IvlBBTree.subtrees_leaf, List.mem_singleton] at hs
+      subst hs; simp
+  | succ r ih =>
+      rw [buildIvlBBTreeAux] at hs
+      split_ifs at hs with h0 hle
+      · simp only [IvlBBTree.subtrees_leaf, List.mem_singleton] at hs; subst hs; simp
+      · simp only [IvlBBTree.subtrees_leaf, List.mem_singleton] at hs; subst hs; simp
+      · simp only [IvlBBTree.subtrees_branch, List.mem_cons, List.mem_append] at hs
+        rcases hs with rfl | hsl | hsr
+        · simp
+        · have h := ih (pfx ++ [.zero]) remK false hsl
+          simp only [List.length_append, List.length_singleton] at h; omega
+        · have h := ih (pfx ++ [.nonzero]) (remK - 1) true hsr
+          simp only [List.length_append, List.length_singleton] at h; omega
+
+/-- Every subtree in `buildIvlBBTree p k` has flag list length `p`. -/
+theorem flags_length_of_mem_subtrees_buildIvlBBTree {p k : ℕ} {s : IvlBBTree}
+    (hs : s ∈ (buildIvlBBTree p k).subtrees) : s.flags.length = p := by
+  simpa using flags_length_of_mem_subtrees_buildIvlBBTreeAux [] p k false hs
+
+/-- Every leaf in `buildIvlBBTree p k` has flag list length `p`. -/
+theorem flags_length_of_mem_leafFlagLists_buildIvlBBTree {p k : ℕ} {fs : List CoordFlag}
+    (hfs : fs ∈ (buildIvlBBTree p k).leafFlagLists) : fs.length = p := by
+  obtain ⟨ev, hev⟩ := ((buildIvlBBTree p k).mem_leafFlagLists_iff_leaf fs).mp hfs
+  exact flags_length_of_mem_subtrees_buildIvlBBTree hev
+
+private lemma getElem_append_replicate {c : CoordFlag} (pfx : List CoordFlag) (rem : ℕ)
+    {i : ℕ} (hi : i < pfx.length + rem) :
+    (pfx ++ List.replicate rem c)[i]'(by simpa using hi) =
+      if h : i < pfx.length then pfx[i] else c := by
+  by_cases h : i < pfx.length
+  · simp [List.getElem_append_left, h]
+  · simp [List.getElem_append_right (Nat.le_of_not_lt h), h]
+
+private lemma right_branch_update_aux {p : ℕ} (pfx : List CoordFlag) (rem remK : ℕ) (b : Bool)
+    (hp : pfx.length + rem = p) {fs : List CoordFlag} {ev : Bool} {L R : IvlBBTree}
+    (hmem : IvlBBTree.branch fs ev L R ∈ (buildIvlBBTreeAux pfx rem remK b).subtrees)
+    (hR : R.isEvaluated = false) :
+    ∃ η : Fin p,
+      flagsToVec p fs η = .containsZero ∧
+      (fun i ↦ coordFlagToFin3 (flagsToVec p R.flags i)) =
+        Function.update (fun i ↦ coordFlagToFin3 (flagsToVec p fs i)) η 2 := by
+  induction rem generalizing pfx remK b with
+  | zero =>
+      simp only [buildIvlBBTreeAux, IvlBBTree.subtrees_leaf, List.mem_singleton,
+        reduceCtorEq] at hmem
+  | succ r ih =>
+      rw [buildIvlBBTreeAux] at hmem
+      split_ifs at hmem with h0 hle
+      · simp only [IvlBBTree.subtrees_leaf, List.mem_singleton, reduceCtorEq] at hmem
+      · simp only [IvlBBTree.subtrees_leaf, List.mem_singleton, reduceCtorEq] at hmem
+      · simp only [IvlBBTree.subtrees_branch, List.mem_cons, List.mem_append] at hmem
+        rcases hmem with hEq | hL | hRsub
+        · cases hEq
+          rw [buildIvlBBTreeAux_def] at hR
+          split_ifs at hR with h0' hle'
+          · simp at hR
+          · simp at hR
+          · have hRval : (buildIvlBBTreeAux (pfx ++ [CoordFlag.nonzero]) r
+                (remK - 1) true).flags =
+                (pfx ++ [CoordFlag.nonzero]) ++ List.replicate r CoordFlag.containsZero := by
+              rw [buildIvlBBTreeAux_def]
+              simp only [h0', ↓reduceIte, hle', IvlBBTree.flags_branch]
+            have hlenB :
+                (pfx ++ List.replicate (r + 1) CoordFlag.containsZero).length = p := by
+              simpa using hp
+            have hlenR : ((pfx ++ [CoordFlag.nonzero]) ++
+                List.replicate r CoordFlag.containsZero).length = p := by
+              simp only [List.length_append, List.length_singleton, List.length_replicate]; omega
+            have hηlt : pfx.length < p := by omega
+            refine ⟨⟨pfx.length, hηlt⟩, ?_, ?_⟩
+            · rw [flagsToVec_eq_getElem hlenB, getElem_append_replicate pfx (r + 1) (by omega)]
+              simp
+            · funext i
+              rw [hRval]
+              by_cases hi : i = ⟨pfx.length, hηlt⟩
+              · subst hi
+                simp only [Function.update_self]
+                rw [flagsToVec_eq_getElem hlenR,
+                  getElem_append_replicate (pfx ++ [CoordFlag.nonzero]) r
+                    (by simp only [List.length_append, List.length_singleton]; omega)]
+                simp
+              · have hine : i.1 ≠ pfx.length := fun heq ↦ hi (Fin.ext heq)
+                simp only [Function.update_of_ne hi]
+                rw [flagsToVec_eq_getElem hlenR, flagsToVec_eq_getElem hlenB,
+                  getElem_append_replicate (pfx ++ [CoordFlag.nonzero]) r
+                    (by simp only [List.length_append, List.length_singleton]; omega),
+                  getElem_append_replicate pfx (r + 1) (by omega)]
+                by_cases hltp : i.1 < pfx.length
+                · simp [hltp, hltp.le, List.getElem_append_left]
+                · have hnot : ¬i.1 ≤ pfx.length := by omega
+                  simp [hltp, hnot]
+        · exact ih (pfx ++ [CoordFlag.zero]) remK false (by simp; omega) hL
+        · exact ih (pfx ++ [CoordFlag.nonzero]) (remK - 1) true (by simp; omega) hRsub
+
+/-- An unevaluated right child of a branch node differs from its parent only by upgrading one
+`.containsZero` coordinate to `.nonzero`. -/
+theorem coordFlag_right_update_of_not_isEvaluated {p k : ℕ}
+    {fs : List CoordFlag} {ev : Bool} {L R : IvlBBTree}
+    (hmem : IvlBBTree.branch fs ev L R ∈ (buildIvlBBTree p k).subtrees)
+    (hR : R.isEvaluated = false) :
+    ∃ η : Fin p,
+      flagsToVec p fs η = .containsZero ∧
+      (fun i ↦ coordFlagToFin3 (flagsToVec p R.flags i)) =
+        Function.update (fun i ↦ coordFlagToFin3 (flagsToVec p fs i)) η 2 :=
+  right_branch_update_aux [] p k false (by simp) hmem hR
+
+/-- An unevaluated right child of a branch node has the same `activeSet` as its parent. -/
+theorem activeSet_right_eq_of_not_isEvaluated {p k : ℕ}
+    {fs : List CoordFlag} {ev : Bool} {L R : IvlBBTree}
+    (hmem : IvlBBTree.branch fs ev L R ∈ (buildIvlBBTree p k).subtrees)
+    (hR : R.isEvaluated = false) :
+    activeSet (flagsToVec p R.flags) = activeSet (flagsToVec p fs) := by
+  obtain ⟨η, hη, hupd⟩ := coordFlag_right_update_of_not_isEvaluated hmem hR
+  have hupd_app := congrFun hupd
+  rw [activeSet_eq_filter_coordFlagToFin3, activeSet_eq_filter_coordFlagToFin3]
+  ext i
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, hupd_app]
+  by_cases hi : i = η
+  · subst hi; simp only [Function.update_self, hη, coordFlagToFin3_containsZero]; decide
+  · simp only [Function.update_of_ne hi]
+
+/-- Tight box lower bound `lb f(·)` is unchanged on every unevaluated right child of a branch
+node in `buildIvlBBTree p k`. -/
+theorem subsetBoxMin_right_eq_of_not_isEvaluated {p k : ℕ}
+    (Q : Matrix (Fin p) (Fin p) ℝ) (q : Fin p → ℝ) (c : ℝ) (lb ub : Fin p → ℝ)
+    {fs : List CoordFlag} {ev : Bool} {L R : IvlBBTree}
+    (hmem : IvlBBTree.branch fs ev L R ∈ (buildIvlBBTree p k).subtrees)
+    (hR : R.isEvaluated = false) :
+    subsetBoxMin Q q c lb ub (activeSet (flagsToVec p R.flags)) =
+      subsetBoxMin Q q c lb ub (activeSet (flagsToVec p fs)) := by
+  obtain ⟨η, hη, hupd⟩ := coordFlag_right_update_of_not_isEvaluated hmem hR
+  have hupd_app := congrFun hupd
+  have hfiltR : activeSet (flagsToVec p R.flags) =
+      Finset.univ.filter
+        fun i ↦ Function.update (fun j ↦ coordFlagToFin3 (flagsToVec p fs j)) η 2 i ≠ 0 := by
+    rw [activeSet_eq_filter_coordFlagToFin3]
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, hupd_app]
+  rw [hfiltR, activeSet_eq_filter_coordFlagToFin3]
+  exact subsetBoxMin_flagTwo_eq_parent_of_eq_one Q q c lb ub
+    (fun i ↦ coordFlagToFin3 (flagsToVec p fs i)) (by simp only [hη, coordFlagToFin3_containsZero])
+
+private lemma oneSet_leaf_buildIvlBBTreeAux {p : ℕ} (pfx : List CoordFlag) (rem remK : ℕ)
+    (b : Bool) (hpfx : .containsZero ∉ pfx) (hp : pfx.length + rem = p)
+    {fs : List CoordFlag} (hfs : fs ∈ (buildIvlBBTreeAux pfx rem remK b).leafFlagLists) :
+    oneSet (flagsToVec p fs) = ∅ := by
+  induction rem generalizing pfx remK b with
+  | zero =>
+      simp only [buildIvlBBTreeAux, IvlBBTree.leafFlagLists_leaf, List.mem_singleton] at hfs
+      subst hfs
+      ext i
+      simp only [mem_oneSet_iff, Finset.notMem_empty, iff_false]
+      rw [flagsToVec_eq_getElem (by simpa using hp)]
+      intro heq
+      exact hpfx (heq ▸ List.getElem_mem _)
+  | succ r ih =>
+      rw [buildIvlBBTreeAux] at hfs
+      split_ifs at hfs with h0 hle
+      · simp only [IvlBBTree.leafFlagLists_leaf, List.mem_singleton] at hfs; subst hfs
+        ext i; simp only [mem_oneSet_iff, Finset.notMem_empty, iff_false]
+        rw [flagsToVec_eq_getElem (by simpa using hp),
+          getElem_append_replicate pfx (r + 1) (by omega)]
+        split_ifs with hlt
+        · intro heq; exact hpfx (heq ▸ List.getElem_mem _)
+        · decide
+      · simp only [IvlBBTree.leafFlagLists_leaf, List.mem_singleton] at hfs; subst hfs
+        ext i; simp only [mem_oneSet_iff, Finset.notMem_empty, iff_false]
+        rw [flagsToVec_eq_getElem (by simpa using hp),
+          getElem_append_replicate pfx (r + 1) (by omega)]
+        split_ifs with hlt
+        · intro heq; exact hpfx (heq ▸ List.getElem_mem _)
+        · decide
+      · simp only [IvlBBTree.leafFlagLists_branch, List.mem_append] at hfs
+        rcases hfs with hL | hR
+        · exact ih (pfx ++ [.zero]) remK false (by simp [hpfx]) (by simp; omega) hL
+        · exact ih (pfx ++ [.nonzero]) (remK - 1) true (by simp [hpfx]) (by simp; omega) hR
+
+/-- Every leaf in `buildIvlBBTree p k` has no `.containsZero` coordinates (`oneSet = ∅`). -/
+theorem oneSet_leaf_buildIvlBBTree (p k : ℕ) {fs : List CoordFlag}
+    (hfs : fs ∈ (buildIvlBBTree p k).leafFlagLists) :
+    oneSet (flagsToVec p fs) = ∅ :=
+  oneSet_leaf_buildIvlBBTreeAux [] p k false (by simp) (by simp) hfs
+
+private def pfxNonzeroSet (p : ℕ) (pfx : List CoordFlag) : Finset (Fin p) :=
+  Finset.univ.filter fun i : Fin p ↦ ∃ h : i.1 < pfx.length, pfx[i.1] = .nonzero
+
+private def tailSet (p rem : ℕ) : Finset (Fin p) :=
+  Finset.univ.filter fun i : Fin p ↦ p - rem ≤ i.1
+
+private lemma pfxNonzeroSet_append_zero {p : ℕ} (pfx : List CoordFlag) :
+    pfxNonzeroSet p (pfx ++ [.zero]) = pfxNonzeroSet p pfx := by
+  ext i
+  simp only [pfxNonzeroSet, Finset.mem_filter, Finset.mem_univ, true_and, List.length_append,
+    List.length_singleton]
+  constructor
+  · rintro ⟨hi, hval⟩
+    by_cases hlt : i.1 < pfx.length
+    · exact ⟨hlt, by simpa [List.getElem_append_left hlt] using hval⟩
+    · have heq : i.1 = pfx.length := by omega
+      simp [heq] at hval
+  · rintro ⟨hi, hval⟩; exact ⟨by omega, by simpa [List.getElem_append_left hi] using hval⟩
+
+private lemma pfxNonzeroSet_append_nonzero {p : ℕ} (pfx : List CoordFlag) (hp : pfx.length < p) :
+    pfxNonzeroSet p (pfx ++ [.nonzero]) = insert ⟨pfx.length, hp⟩ (pfxNonzeroSet p pfx) := by
+  ext i
+  simp only [pfxNonzeroSet, Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and,
+    List.length_append, List.length_singleton]
+  constructor
+  · rintro ⟨hi, hval⟩
+    by_cases heq : i.1 = pfx.length
+    · exact Or.inl (Fin.ext heq)
+    · have hlt : i.1 < pfx.length := by omega
+      exact Or.inr ⟨hlt, by simpa [List.getElem_append_left hlt] using hval⟩
+  · rintro (rfl | ⟨hi, hval⟩)
+    · exact ⟨Nat.lt_succ_self _, by simp⟩
+    · exact ⟨by omega, by simpa [List.getElem_append_left hi] using hval⟩
+
+private lemma tailSet_succ {p r : ℕ} (hr : r + 1 ≤ p) :
+    tailSet p (r + 1) = insert ⟨p - (r + 1), by omega⟩ (tailSet p r) ∧
+      (⟨p - (r + 1), by omega⟩ : Fin p) ∉ tailSet p r := by
+  refine ⟨?_, ?_⟩
+  · ext i
+    simp only [tailSet, Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and,
+      Fin.ext_iff]
+    omega
+  · simp only [tailSet, Finset.mem_filter, Finset.mem_univ, true_and]
+    omega
+
+private lemma card_tailSet {p rem : ℕ} (h : rem ≤ p) : (tailSet p rem).card = rem := by
+  induction rem with
+  | zero =>
+      have he : tailSet p 0 = ∅ := by
+        rw [Finset.eq_empty_iff_forall_notMem]
+        intro i hi
+        simp only [tailSet, Finset.mem_filter, Finset.mem_univ, true_and, Nat.sub_zero] at hi
+        have := i.2
+        omega
+      simp [he]
+  | succ r ih =>
+      obtain ⟨heq, hnot⟩ := tailSet_succ h
+      rw [heq, Finset.card_insert_of_notMem hnot, ih (by omega)]
+
+private lemma nonzeroSet_append_replicate_zero {p : ℕ} (pfx : List CoordFlag) (rem : ℕ)
+    (hp : pfx.length + rem = p) :
+    nonzeroSet (flagsToVec p (pfx ++ List.replicate rem .zero)) = pfxNonzeroSet p pfx := by
+  ext i
+  rw [mem_nonzeroSet_iff, flagsToVec_eq_getElem (by simpa using hp),
+    getElem_append_replicate pfx rem (by omega)]
+  simp only [pfxNonzeroSet, Finset.mem_filter, Finset.mem_univ, true_and]
+  split_ifs with hlt
+  · exact ⟨fun h ↦ ⟨hlt, h⟩, fun ⟨_, h⟩ ↦ h⟩
+  · exact ⟨fun h ↦ (by cases h), fun ⟨hlt', _⟩ ↦ absurd hlt' hlt⟩
+
+private lemma nonzeroSet_append_replicate_nonzero {p : ℕ} (pfx : List CoordFlag) (rem : ℕ)
+    (hp : pfx.length + rem = p) :
+    nonzeroSet (flagsToVec p (pfx ++ List.replicate rem .nonzero)) =
+      pfxNonzeroSet p pfx ∪ tailSet p rem := by
+  ext i
+  rw [mem_nonzeroSet_iff, flagsToVec_eq_getElem (by simpa using hp),
+    getElem_append_replicate pfx rem (by omega)]
+  simp only [pfxNonzeroSet, tailSet, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+  split_ifs with hlt
+  · exact ⟨fun h ↦ Or.inl ⟨hlt, h⟩, fun h ↦ by
+      rcases h with ⟨_, h⟩ | hle
+      · exact h
+      · omega⟩
+  · exact ⟨fun _ ↦ Or.inr (by omega), fun _ ↦ rfl⟩
+
+private lemma leafSupports_buildIvlBBTreeAux {p : ℕ} (pfx : List CoordFlag) (rem remK : ℕ)
+    (b : Bool) (hp : pfx.length + rem = p) (hk : remK ≤ rem) :
+    ((buildIvlBBTreeAux pfx rem remK b).leafFlagLists.map
+      fun fs ↦ nonzeroSet (flagsToVec p fs)).toFinset =
+        (Finset.powersetCard remK (tailSet p rem)).image (pfxNonzeroSet p pfx ∪ ·) := by
+  induction rem generalizing pfx remK b with
+  | zero =>
+      have : remK = 0 := by omega
+      subst this
+      have heq : pfx ++ List.replicate 0 CoordFlag.zero = pfx := by simp
+      have hnz : nonzeroSet (flagsToVec p pfx) = pfxNonzeroSet p pfx := by
+        simpa [heq] using nonzeroSet_append_replicate_zero pfx 0 hp
+      simp [buildIvlBBTreeAux, hnz]
+  | succ r ih =>
+      by_cases h0 : remK = 0
+      · subst h0
+        simp [buildIvlBBTreeAux, nonzeroSet_append_replicate_zero pfx (r + 1) hp]
+      · by_cases hle : r + 1 ≤ remK
+        · have heq : remK = r + 1 := by omega
+          subst heq
+          have hcard : (tailSet p (r + 1)).card = r + 1 := card_tailSet (by omega)
+          simp only [buildIvlBBTreeAux, h0, ↓reduceIte, le_refl, IvlBBTree.leafFlagLists_leaf,
+            List.map_cons, List.map_nil, List.toFinset_cons, List.toFinset_nil, insert_empty_eq,
+            nonzeroSet_append_replicate_nonzero pfx (r + 1) hp]
+          rw [← Finset.image_singleton, ← Finset.powersetCard_self (tailSet p (r + 1)), hcard]
+        · obtain ⟨k', rfl⟩ : ∃ k', remK = k' + 1 := ⟨remK - 1, by omega⟩
+          simp only [buildIvlBBTreeAux, h0, ↓reduceIte, hle, IvlBBTree.leafFlagLists_branch,
+            List.map_append, List.toFinset_append, Nat.add_one_sub_one]
+          rw [ih (pfx ++ [CoordFlag.zero]) (k' + 1) false (by simp; omega) (by omega),
+            ih (pfx ++ [CoordFlag.nonzero]) k' true (by simp; omega) (by omega),
+            pfxNonzeroSet_append_zero, pfxNonzeroSet_append_nonzero pfx (by omega)]
+          obtain ⟨htail, hnot⟩ := tailSet_succ (by omega : r + 1 ≤ p)
+          have hpfx_eq : pfx.length = p - (r + 1) := by omega
+          rw [htail, Finset.powersetCard_succ_insert hnot, Finset.image_union, Finset.image_image]
+          congr 1
+          ext A
+          simp only [Finset.mem_image, Function.comp_apply, hpfx_eq]
+          constructor <;> rintro ⟨T, hT, rfl⟩ <;> exact ⟨T, hT, by
+            ext x; simp [Finset.mem_union, Finset.mem_insert]⟩
+
+/-- The leaf `.nonzero` support sets of `buildIvlBBTree p k` are all `k`-subsets of `Fin p`. -/
+theorem leafSupports_buildIvlBBTree_eq_powersetCard {p k : ℕ} (hkp : k ≤ p) :
+    ((buildIvlBBTree p k).leafFlagLists.map fun fs ↦ nonzeroSet (flagsToVec p fs)).toFinset =
+      Finset.powersetCard k (Finset.univ : Finset (Fin p)) := by
+  rw [buildIvlBBTree_def, leafSupports_buildIvlBBTreeAux [] p k false (by simp) hkp]
+  have htail : tailSet p p = Finset.univ := by ext i; simp [tailSet]
+  have hnil : pfxNonzeroSet p [] = ∅ := by ext i; simp [pfxNonzeroSet]
+  rw [htail, hnil]
+  simp
+
+/-- Every leaf in `buildIvlBBTree p k` (`k ≤ p`) has exactly `k` `.nonzero` coordinates. -/
+theorem card_nonzeroSet_leaf_buildIvlBBTree {p k : ℕ} (hkp : k ≤ p) {fs : List CoordFlag}
+    (hfs : fs ∈ (buildIvlBBTree p k).leafFlagLists) :
+    (nonzeroSet (flagsToVec p fs)).card = k := by
+  have hmem : nonzeroSet (flagsToVec p fs) ∈
+      ((buildIvlBBTree p k).leafFlagLists.map fun g ↦ nonzeroSet (flagsToVec p g)).toFinset :=
+    List.mem_toFinset.mpr (List.mem_map_of_mem hfs)
+  rw [leafSupports_buildIvlBBTree_eq_powersetCard hkp, Finset.mem_powersetCard] at hmem
+  exact hmem.2
+
+end SemanticLinks
+
+/-! ### Minimum-Solution-Tree `BB` and Equivalence with `IBB+` -/
+
+section BBTreeSection
+
+/-- Branch-and-bound feature-elimination tree for Best Subset Selection with minimum-solution-tree
+pruning (`isEvaluated = false` on skipped nodes). -/
+inductive BBTreeNode : Type
+  /-- Tree node labeled by the deleted feature index `label` (`0` at the root), evaluation flag,
+  and ordered child subtrees. -/
+  | node (label : ℕ) (isEvaluated : Bool) (children : List BBTreeNode) : BBTreeNode
+  deriving Repr
+
+namespace BBTreeNode
+
+mutual
+  /-- Structural decidable equality on `BBTreeNode`. -/
+  def decEq : (a b : BBTreeNode) → Decidable (a = b)
+    | .node l₁ e₁ c₁, .node l₂ e₂ c₂ =>
+        if hl : l₁ = l₂ then
+          if he : e₁ = e₂ then
+            match listDecEq c₁ c₂ with
+            | isTrue hc => isTrue (by subst hl he hc; rfl)
+            | isFalse hc => isFalse (by intro h; cases h; exact hc rfl)
+          else isFalse (by intro h; cases h; exact he rfl)
+        else isFalse (by intro h; cases h; exact hl rfl)
+
+  /-- Structural decidable equality on lists of `BBTreeNode`. -/
+  def listDecEq : (a b : List BBTreeNode) → Decidable (a = b)
+    | [], [] => isTrue rfl
+    | [], _ :: _ => isFalse (by intro h; cases h)
+    | _ :: _, [] => isFalse (by intro h; cases h)
+    | x :: xs, y :: ys =>
+        match decEq x y, listDecEq xs ys with
+        | isTrue hx, isTrue hxs => isTrue (by subst hx hxs; rfl)
+        | isFalse hx, _ => isFalse (by intro h; cases h; exact hx rfl)
+        | _, isFalse hxs => isFalse (by intro h; cases h; exact hxs rfl)
+end
+
+/-- Decidable equality instance on `BBTreeNode`. -/
+instance : DecidableEq BBTreeNode := decEq
+
+/-- Feature label stored at the root of a `BBTreeNode` (`0` at the full-feature root). -/
+def label : BBTreeNode → ℕ
+  | .node lbl _ _ => lbl
+
+lemma label_def (t : BBTreeNode) :
+    t.label = match t with | .node lbl _ _ => lbl := by cases t; rfl
+
+@[simp, grind =] lemma label_node (lbl : ℕ) (ev : Bool) (cs : List BBTreeNode) :
+    (node lbl ev cs).label = lbl := rfl
+
+/-- Whether `lb f(·)` is evaluated at the root of a `BBTreeNode`. -/
+def isEvaluated : BBTreeNode → Bool
+  | .node _ ev _ => ev
+
+lemma isEvaluated_def (t : BBTreeNode) :
+    t.isEvaluated = match t with | .node _ ev _ => ev := by cases t; rfl
+
+@[simp, grind =] lemma isEvaluated_node (lbl : ℕ) (ev : Bool) (cs : List BBTreeNode) :
+    (node lbl ev cs).isEvaluated = ev := rfl
+
+/-- Ordered list of child subtrees of a `BBTreeNode`. -/
+def children : BBTreeNode → List BBTreeNode
+  | .node _ _ cs => cs
+
+lemma children_def (t : BBTreeNode) :
+    t.children = match t with | .node _ _ cs => cs := by cases t; rfl
+
+@[simp, grind =] lemma children_node (lbl : ℕ) (ev : Bool) (cs : List BBTreeNode) :
+    (node lbl ev cs).children = cs := rfl
+
+mutual
+  /-- Total number of nodes in a `BBTreeNode`. -/
+  def nodeCount : BBTreeNode → ℕ
+    | .node _ _ cs => 1 + listNodeCount cs
+
+  /-- Sum of `nodeCount` across a list of `BBTreeNode` siblings. -/
+  def listNodeCount : List BBTreeNode → ℕ
+    | [] => 0
+    | c :: cs => c.nodeCount + listNodeCount cs
+end
+
+@[simp, grind =] lemma listNodeCount_eq_sum (cs : List BBTreeNode) :
+    listNodeCount cs = (cs.map nodeCount).sum := by
+  induction cs with | nil => rfl | cons c cs ih => simp [listNodeCount, ih]
+
+lemma nodeCount_def (t : BBTreeNode) :
+    t.nodeCount = match t with | .node _ _ cs => 1 + (cs.map nodeCount).sum := by
+  cases t; simp [nodeCount]
+
+@[simp, grind =] lemma nodeCount_node (lbl : ℕ) (ev : Bool) (cs : List BBTreeNode) :
+    (node lbl ev cs).nodeCount = 1 + (cs.map nodeCount).sum := by simp [nodeCount]
+
+mutual
+  /-- Number of leaf nodes (`children = []`) in a `BBTreeNode`. -/
+  def leafCount : BBTreeNode → ℕ
+    | .node _ _ [] => 1
+    | .node _ _ (c :: cs) => c.leafCount + listLeafCount cs
+
+  /-- Sum of `leafCount` across a list of `BBTreeNode` siblings. -/
+  def listLeafCount : List BBTreeNode → ℕ
+    | [] => 0
+    | c :: cs => c.leafCount + listLeafCount cs
+end
+
+@[simp, grind =] lemma listLeafCount_eq_sum (cs : List BBTreeNode) :
+    listLeafCount cs = (cs.map leafCount).sum := by
+  induction cs with | nil => rfl | cons c cs ih => simp [listLeafCount, ih]
+
+lemma leafCount_def (t : BBTreeNode) :
+    t.leafCount = match t with
+      | .node _ _ [] => 1 | .node _ _ (c :: cs) => c.leafCount + (cs.map leafCount).sum := by
+  cases t with | node _ _ cs => cases cs <;> simp [leafCount]
+
+@[simp, grind =] lemma leafCount_node_nil (lbl : ℕ) (ev : Bool) :
+    (node lbl ev []).leafCount = 1 := rfl
+@[simp, grind =] lemma leafCount_node_cons (lbl : ℕ) (ev : Bool) (c : BBTreeNode)
+    (cs : List BBTreeNode) :
+    (node lbl ev (c :: cs)).leafCount = c.leafCount + (cs.map leafCount).sum := by simp [leafCount]
+
+lemma leafCount_node_of_ne_nil (lbl : ℕ) (ev : Bool) {cs : List BBTreeNode} (hcs : cs ≠ []) :
+    (node lbl ev cs).leafCount = (cs.map leafCount).sum := by
+  cases cs with | nil => exact absurd rfl hcs | cons c cs => simp
+
+mutual
+  /-- Number of evaluated nodes (`isEvaluated = true`) in a `BBTreeNode`. -/
+  def evalCount : BBTreeNode → ℕ
+    | .node _ ev cs => (if ev then 1 else 0) + listEvalCount cs
+
+  /-- Sum of `evalCount` across a list of `BBTreeNode` siblings. -/
+  def listEvalCount : List BBTreeNode → ℕ
+    | [] => 0
+    | c :: cs => c.evalCount + listEvalCount cs
+end
+
+@[simp, grind =] lemma listEvalCount_eq_sum (cs : List BBTreeNode) :
+    listEvalCount cs = (cs.map evalCount).sum := by
+  induction cs with | nil => rfl | cons c cs ih => simp [listEvalCount, ih]
+
+lemma evalCount_def (t : BBTreeNode) :
+    t.evalCount = match t with
+      | .node _ ev cs => (if ev then 1 else 0) + (cs.map evalCount).sum := by
+  cases t; simp [evalCount]
+
+@[simp, grind =] lemma evalCount_node (lbl : ℕ) (ev : Bool) (cs : List BBTreeNode) :
+    (node lbl ev cs).evalCount = (if ev then 1 else 0) + (cs.map evalCount).sum := by
+  simp [evalCount]
+
+mutual
+  /-- Number of skipped nodes (`isEvaluated = false`) in a `BBTreeNode`. -/
+  def skippedCount : BBTreeNode → ℕ
+    | .node _ ev cs => (if ev then 0 else 1) + listSkippedCount cs
+
+  /-- Sum of `skippedCount` across a list of `BBTreeNode` siblings. -/
+  def listSkippedCount : List BBTreeNode → ℕ
+    | [] => 0
+    | c :: cs => c.skippedCount + listSkippedCount cs
+end
+
+@[simp, grind =] lemma listSkippedCount_eq_sum (cs : List BBTreeNode) :
+    listSkippedCount cs = (cs.map skippedCount).sum := by
+  induction cs with | nil => rfl | cons c cs ih => simp [listSkippedCount, ih]
+
+lemma skippedCount_def (t : BBTreeNode) :
+    t.skippedCount = match t with
+      | .node _ ev cs => (if ev then 0 else 1) + (cs.map skippedCount).sum := by
+  cases t; simp [skippedCount]
+
+@[simp, grind =] lemma skippedCount_node (lbl : ℕ) (ev : Bool) (cs : List BBTreeNode) :
+    (node lbl ev cs).skippedCount = (if ev then 0 else 1) + (cs.map skippedCount).sum := by
+  simp [skippedCount]
+
+mutual
+  /-- Preorder list of `(label, isEvaluated)` pairs for all nodes in a `BBTreeNode`. -/
+  def preorderNodes : BBTreeNode → List (ℕ × Bool)
+    | .node lbl ev cs => (lbl, ev) :: listPreorderNodes cs
+
+  /-- Concatenation of `preorderNodes` across a list of `BBTreeNode` siblings. -/
+  def listPreorderNodes : List BBTreeNode → List (ℕ × Bool)
+    | [] => []
+    | c :: cs => c.preorderNodes ++ listPreorderNodes cs
+end
+
+@[simp, grind =] lemma listPreorderNodes_eq_flatten (cs : List BBTreeNode) :
+    listPreorderNodes cs = (cs.map preorderNodes).flatten := by
+  induction cs with | nil => rfl | cons c cs ih => simp [listPreorderNodes, ih]
+
+lemma preorderNodes_def (t : BBTreeNode) :
+    t.preorderNodes = match t with
+      | .node lbl ev cs => (lbl, ev) :: (cs.map preorderNodes).flatten := by
+  cases t; simp [preorderNodes]
+
+@[simp, grind =] lemma preorderNodes_node (lbl : ℕ) (ev : Bool) (cs : List BBTreeNode) :
+    (node lbl ev cs).preorderNodes = (lbl, ev) :: (cs.map preorderNodes).flatten := by
+  simp [preorderNodes]
+
+/-- Evaluated and skipped node counts sum to the total node count of a `BBTreeNode` tree. -/
+theorem evalCount_add_skippedCount (t : BBTreeNode) :
+    t.evalCount + t.skippedCount = t.nodeCount := by
+  let P1 : BBTreeNode → Prop := fun s ↦ s.evalCount + s.skippedCount = s.nodeCount
+  let P2 : List BBTreeNode → Prop := fun cs ↦
+    listEvalCount cs + listSkippedCount cs = listNodeCount cs
+  refine @BBTreeNode.rec P1 P2 ?_ ?_ ?_ t
+  · intro lbl ev cs hcs
+    dsimp only [P1, P2] at hcs ⊢
+    change (if ev then 1 else 0) + listEvalCount cs +
+      ((if ev then 0 else 1) + listSkippedCount cs) = 1 + listNodeCount cs
+    cases ev <;> simp only [↓reduceIte, Bool.false_eq_true] <;> omega
+  · rfl
+  · intro c cs hc hcs
+    dsimp only [P1, P2] at hc hcs ⊢
+    change c.evalCount + listEvalCount cs + (c.skippedCount + listSkippedCount cs) =
+      c.nodeCount + listNodeCount cs
+    omega
+
+end BBTreeNode
+
+/-- Total node count of a `BBTreeNode` tree. -/
+abbrev bbNodeCount (t : BBTreeNode) : ℕ := t.nodeCount
+
+/-- Leaf count of a `BBTreeNode` tree. -/
+abbrev bbLeafCount (t : BBTreeNode) : ℕ := t.leafCount
+
+/-- Evaluated node count of a `BBTreeNode` tree. -/
+abbrev bbEvalCount (t : BBTreeNode) : ℕ := t.evalCount
+
+/-- Skipped node count of a `BBTreeNode` tree. -/
+abbrev bbSkippedCount (t : BBTreeNode) : ℕ := t.skippedCount
+
+/-- Recursive builder for the minimum-solution-tree `BB` search tree out of `p` predictors
+with `remDrop` features remaining to eliminate and parent label `last`. -/
+def buildBBTreeAux (p remDrop last : ℕ) (isEvaluated : Bool) : BBTreeNode :=
+  match remDrop with
+  | 0 => .node last true []
+  | r + 1 =>
+      .node last isEvaluated
+        ((List.range ((p - r) - last)).map fun idx ↦
+          let j := last + 1 + idx
+          buildBBTreeAux p r j (decide (r = 0 ∨ j < p - r)))
+
+lemma buildBBTreeAux_def (p remDrop last : ℕ) (isEvaluated : Bool) :
+    buildBBTreeAux p remDrop last isEvaluated =
+      match remDrop with
+      | 0 => .node last true []
+      | r + 1 =>
+          .node last isEvaluated
+            ((List.range ((p - r) - last)).map fun idx ↦
+              let j := last + 1 + idx
+              buildBBTreeAux p r j (decide (r = 0 ∨ j < p - r))) := by
+  cases remDrop <;> rfl
+
+/-- Canonical minimum-solution-tree `BB` search tree for selecting `k` out of `p` predictors. -/
+def buildBBTree (p k : ℕ) : BBTreeNode :=
+  buildBBTreeAux p (p - k) 0 true
+
+lemma buildBBTree_def (p k : ℕ) : buildBBTree p k = buildBBTreeAux p (p - k) 0 true := rfl
+
+private lemma list_sum_map_range (n : ℕ) (f : ℕ → ℕ) :
+    ((List.range n).map f).sum = ∑ idx ∈ Finset.range n, f idx := by
+  induction n with
+  | zero => simp
+  | succ n ih => simp [List.range_succ, Finset.sum_range_succ, ih]
+
+private lemma bbNodeCount_buildBBTreeAux (p r last : ℕ) (ev : Bool)
+    (hr : r ≤ p) (hlast : last ≤ p - r) :
+    (buildBBTreeAux p r last ev).nodeCount = Nat.choose (p - last + 1) r := by
+  induction r generalizing last ev with
+  | zero => simp [buildBBTreeAux_def]
+  | succ r ih =>
+      rw [buildBBTreeAux_def]
+      dsimp only
+      simp only [BBTreeNode.nodeCount_node, List.map_map, list_sum_map_range, Function.comp_def]
+      have hcongr : (∑ idx ∈ Finset.range ((p - r) - last),
+          (buildBBTreeAux p r (last + 1 + idx)
+            (decide (r = 0 ∨ last + 1 + idx < p - r))).nodeCount) =
+          ∑ idx ∈ Finset.range ((p - r) - last), Nat.choose (p - last - idx) r := by
+        refine Finset.sum_congr rfl fun idx hidx ↦ ?_
+        rw [Finset.mem_range] at hidx
+        rw [ih (last + 1 + idx) _ (by omega) (by omega)]
+        congr 1; omega
+      rw [hcongr]
+      set m := p - last
+      have hm : r + 1 ≤ m := by omega
+      have hsub : (p - r) - last = m - r := by omega
+      rw [hsub]
+      have href : (∑ idx ∈ Finset.range (m - r), Nat.choose (m - idx) r) =
+          ∑ t ∈ Finset.range (m - r), Nat.choose (t + 1 + r) r := by
+        rw [← Finset.sum_range_reflect (fun t ↦ Nat.choose (t + 1 + r) r) (m - r)]
+        refine Finset.sum_congr rfl fun idx hidx ↦ ?_
+        rw [Finset.mem_range] at hidx; congr 1; omega
+      rw [href]
+      have hshift : 1 + ∑ t ∈ Finset.range (m - r), Nat.choose (t + 1 + r) r =
+          ∑ s ∈ Finset.range ((m - r) + 1), Nat.choose (s + r) r := by
+        rw [Finset.sum_range_succ' (fun s ↦ Nat.choose (s + r) r) (m - r)]
+        simp [Nat.add_comm]
+      rw [hshift, Nat.sum_range_add_choose (m - r) r]
+      congr 1; omega
+
+/-- Exact total node count `Nat.choose (p + 1) (k + 1)` of the `BB` search tree for `k ≤ p`. -/
+theorem bbNodeCount_buildBBTree {p k : ℕ} (hkp : k ≤ p) :
+    bbNodeCount (buildBBTree p k) = Nat.choose (p + 1) (k + 1) := by
+  rw [buildBBTree_def]
+  change (buildBBTreeAux p (p - k) 0 true).nodeCount = _
+  rw [bbNodeCount_buildBBTreeAux p (p - k) 0 true (Nat.sub_le p k) (by omega)]
+  simp only [Nat.sub_zero]
+  rw [← Nat.choose_symm (by omega : p - k ≤ p + 1)]
+  congr 1; omega
+
+private lemma bbLeafCount_buildBBTreeAux (p r last : ℕ) (ev : Bool)
+    (hr : r ≤ p) (hlast : last ≤ p - r) :
+    (buildBBTreeAux p r last ev).leafCount = Nat.choose (p - last) r := by
+  induction r generalizing last ev with
+  | zero => simp [buildBBTreeAux_def]
+  | succ r ih =>
+      rw [buildBBTreeAux_def]
+      dsimp only
+      have hne_zero : 0 < (p - r) - last := by omega
+      have hne_nil : ((List.range ((p - r) - last)).map fun idx ↦
+          buildBBTreeAux p r (last + 1 + idx)
+            (decide (r = 0 ∨ last + 1 + idx < p - r))) ≠ [] := by
+        simp only [ne_eq, List.map_eq_nil_iff, List.range_eq_nil]; omega
+      rw [BBTreeNode.leafCount_node_of_ne_nil _ _ hne_nil, List.map_map, list_sum_map_range]
+      simp only [Function.comp_def]
+      have hcongr : (∑ idx ∈ Finset.range ((p - r) - last),
+          (buildBBTreeAux p r (last + 1 + idx)
+            (decide (r = 0 ∨ last + 1 + idx < p - r))).leafCount) =
+          ∑ idx ∈ Finset.range ((p - r) - last), Nat.choose (p - last - 1 - idx) r := by
+        refine Finset.sum_congr rfl fun idx hidx ↦ ?_
+        rw [Finset.mem_range] at hidx
+        rw [ih (last + 1 + idx) _ (by omega) (by omega)]
+        congr 1; omega
+      rw [hcongr]
+      set m := p - last
+      have hm : r + 1 ≤ m := by omega
+      have hsub : (p - r) - last = m - r := by omega
+      rw [hsub]
+      have href : (∑ idx ∈ Finset.range (m - r), Nat.choose (m - 1 - idx) r) =
+          ∑ t ∈ Finset.range (m - r), Nat.choose (t + r) r := by
+        rw [← Finset.sum_range_reflect (fun t ↦ Nat.choose (t + r) r) (m - r)]
+        refine Finset.sum_congr rfl fun idx hidx ↦ ?_
+        rw [Finset.mem_range] at hidx; congr 1; omega
+      rw [href]
+      have hmr : m - r = (m - r - 1) + 1 := by omega
+      rw [hmr, Nat.sum_range_add_choose (m - r - 1) r]
+      congr 1; omega
+
+/-- Exact leaf count `Nat.choose p k` of the `BB` search tree for `k ≤ p`. -/
+theorem bbLeafCount_buildBBTree {p k : ℕ} (hkp : k ≤ p) :
+    bbLeafCount (buildBBTree p k) = Nat.choose p k := by
+  rw [buildBBTree_def]
+  change (buildBBTreeAux p (p - k) 0 true).leafCount = _
+  rw [bbLeafCount_buildBBTreeAux p (p - k) 0 true (Nat.sub_le p k) (by omega)]
+  simp only [Nat.sub_zero]
+  exact Nat.choose_symm hkp
+
+private lemma bbSkippedCount_buildBBTreeAux_one (p last : ℕ) (ev : Bool) :
+    (buildBBTreeAux p 1 last ev).skippedCount = if ev then 0 else 1 := by
+  rw [buildBBTreeAux_def]
+  dsimp only
+  simp only [BBTreeNode.skippedCount_node, List.map_map, list_sum_map_range, Function.comp_def]
+  have hzero : (∑ idx ∈ Finset.range ((p - 0) - last),
+      (buildBBTreeAux p 0 (last + 1 + idx)
+        (decide (0 = 0 ∨ last + 1 + idx < p - 0))).skippedCount) = 0 :=
+    Finset.sum_eq_zero fun _ _ ↦ by simp [buildBBTreeAux_def]
+  simp only [Nat.sub_zero] at hzero ⊢
+  rw [hzero, add_zero]
+
+private lemma bbSkippedCount_buildBBTreeAux_ge_two (p r last : ℕ) (ev : Bool)
+    (hr2 : 2 ≤ r) (hr : r ≤ p) (hlast : last ≤ p - r) :
+    (buildBBTreeAux p r last ev).skippedCount =
+      (if ev then 0 else 1) + Nat.choose (p - last - 1) (r - 2) := by
+  induction r, hr2 using Nat.le_induction generalizing last ev with
+  | base =>
+      rw [buildBBTreeAux_def]
+      dsimp only
+      simp only [BBTreeNode.skippedCount_node, List.map_map, list_sum_map_range, Function.comp_def]
+      set n := (p - 1) - last
+      have hn : 1 ≤ n := by omega
+      have hsplit : n = (n - 1) + 1 := by omega
+      have hsum : (∑ idx ∈ Finset.range n,
+          (buildBBTreeAux p 1 (last + 1 + idx)
+            (decide (1 = 0 ∨ last + 1 + idx < p - 1))).skippedCount) = 1 := by
+        rw [hsplit, Finset.sum_range_succ]
+        have hhead : (∑ idx ∈ Finset.range (n - 1),
+            (buildBBTreeAux p 1 (last + 1 + idx)
+              (decide (1 = 0 ∨ last + 1 + idx < p - 1))).skippedCount) = 0 := by
+          refine Finset.sum_eq_zero fun idx hidx ↦ ?_
+          rw [Finset.mem_range] at hidx
+          have hlt : last + 1 + idx < p - 1 := by omega
+          rw [bbSkippedCount_buildBBTreeAux_one]
+          simp [hlt]
+        have htail : decide (1 = 0 ∨ last + 1 + (n - 1) < p - 1) = false := by
+          simp only [decide_eq_false_iff_not, not_or]; omega
+        rw [hhead, zero_add, bbSkippedCount_buildBBTreeAux_one, htail]; simp
+      rw [hsum]; simp
+  | succ r hr2' ih =>
+      rw [buildBBTreeAux_def]
+      dsimp only
+      simp only [BBTreeNode.skippedCount_node, List.map_map, list_sum_map_range, Function.comp_def]
+      set m := p - last
+      have hm : r + 1 ≤ m := by omega
+      have hsub : (p - r) - last = m - r := by omega
+      rw [hsub]
+      have hsplit : m - r = (m - r - 1) + 1 := by omega
+      have hsum_head : (∑ idx ∈ Finset.range (m - r - 1),
+          (buildBBTreeAux p r (last + 1 + idx)
+            (decide (r = 0 ∨ last + 1 + idx < p - r))).skippedCount) =
+          ∑ idx ∈ Finset.range (m - r - 1), Nat.choose (m - 2 - idx) (r - 2) := by
+        refine Finset.sum_congr rfl fun idx hidx ↦ ?_
+        rw [Finset.mem_range] at hidx
+        have hlt : last + 1 + idx < p - r := by omega
+        rw [ih (last + 1 + idx) _ (by omega) (by omega)]
+        simp [hlt]; congr 1; omega
+      have htail_ev : decide (r = 0 ∨ last + 1 + (m - r - 1) < p - r) = false := by
+        simp only [decide_eq_false_iff_not, not_or]; omega
+      have htail : (buildBBTreeAux p r (last + 1 + (m - r - 1))
+            (decide (r = 0 ∨ last + 1 + (m - r - 1) < p - r))).skippedCount =
+          1 + Nat.choose (r - 1) (r - 2) := by
+        rw [ih (last + 1 + (m - r - 1)) _ (by omega) (by omega), htail_ev]
+        simp; congr 1; omega
+      rw [hsplit, Finset.sum_range_succ, hsum_head, htail]
+      have href : (∑ idx ∈ Finset.range (m - r - 1), Nat.choose (m - 2 - idx) (r - 2)) =
+          ∑ t ∈ Finset.range (m - r - 1), Nat.choose (t + 2 + (r - 2)) (r - 2) := by
+        rw [← Finset.sum_range_reflect (fun t ↦ Nat.choose (t + 2 + (r - 2)) (r - 2)) (m - r - 1)]
+        refine Finset.sum_congr rfl fun idx hidx ↦ ?_
+        rw [Finset.mem_range] at hidx; congr 1; omega
+      rw [href]
+      have hcomb : (∑ t ∈ Finset.range (m - r - 1), Nat.choose (t + 2 + (r - 2)) (r - 2)) +
+          (1 + Nat.choose (r - 1) (r - 2)) =
+          ∑ s ∈ Finset.range (m - r + 1), Nat.choose (s + (r - 2)) (r - 2) := by
+        have hm' : m - r + 1 = (m - r) + 1 := rfl
+        have hm'' : m - r = (m - r - 1) + 1 := by omega
+        conv_rhs =>
+          rw [hm', Finset.sum_range_succ' (fun s ↦ Nat.choose (s + (r - 2)) (r - 2)) (m - r)]
+          rw [hm'', Finset.sum_range_succ' (fun s ↦ Nat.choose (s + 1 + (r - 2)) (r - 2))
+            (m - r - 1)]
+        simp only [zero_add, Nat.choose_self]
+        have h1r : 1 + (r - 2) = r - 1 := by omega
+        have h2r : ∀ t : ℕ, t + 1 + 1 + (r - 2) = t + 2 + (r - 2) := fun t ↦ by omega
+        simp_rw [h1r, h2r]; omega
+      rw [hcomb, Nat.sum_range_add_choose (m - r) (r - 2),
+        show m - r + (r - 2) + 1 = m - 1 by omega, show r - 2 + 1 = r + 1 - 2 by omega]
+
+/-- Exact skipped node count `Nat.choose (p - 1) (k + 1)` in the `BB` tree for `1 ≤ k < p`. -/
+theorem bbSkippedCount_buildBBTree {p k : ℕ} (hk1 : 1 ≤ k) (hkp : k < p) :
+    bbSkippedCount (buildBBTree p k) = Nat.choose (p - 1) (k + 1) := by
+  rw [buildBBTree_def]
+  change (buildBBTreeAux p (p - k) 0 true).skippedCount = _
+  by_cases hpk1 : p - k = 1
+  · rw [hpk1, bbSkippedCount_buildBBTreeAux_one]
+    simp [Nat.choose_eq_zero_of_lt (by omega : p - 1 < k + 1)]
+  · have hr2 : 2 ≤ p - k := by omega
+    rw [bbSkippedCount_buildBBTreeAux_ge_two p (p - k) 0 true hr2 (Nat.sub_le p k) (by omega)]
+    simp only [Nat.sub_zero, ↓reduceIte, zero_add]
+    rw [← Nat.choose_symm (by omega : p - k - 2 ≤ p - 1)]
+    congr 1; omega
+
+/-- Exact evaluated node count in the minimum-solution-tree `BB` tree for `1 ≤ k < p`. -/
+theorem bbEvalCount_buildBBTree {p k : ℕ} (hk1 : 1 ≤ k) (hkp : k < p) :
+    bbEvalCount (buildBBTree p k) =
+      Nat.choose (p + 1) (k + 1) - Nat.choose (p - 1) (k + 1) := by
+  have hsum := (buildBBTree p k).evalCount_add_skippedCount
+  change bbEvalCount (buildBBTree p k) + bbSkippedCount (buildBBTree p k) =
+    bbNodeCount (buildBBTree p k) at hsum
+  rw [bbNodeCount_buildBBTree hkp.le, bbSkippedCount_buildBBTree hk1 hkp] at hsum
+  omega
+
+/-- Evaluation-count equivalence between `IBB+` and minimum-solution-tree `BB` without
+bound-based deletions. -/
+theorem ivlEvalCount_eq_bbEvalCount {p k : ℕ} (hk1 : 1 ≤ k) (hkp : k < p) :
+    ivlEvalCount (buildIvlBBTree p k) = bbEvalCount (buildBBTree p k) := by
+  rw [ivlEvalCount_buildIvlBBTree hk1 hkp, bbEvalCount_buildBBTree hk1 hkp]
+
+/-- Leaf-count equivalence between `IBB+` and minimum-solution-tree `BB`. -/
+theorem ivlLeafCount_eq_bbLeafCount {p k : ℕ} (hkp : k ≤ p) :
+    ivlLeafCount (buildIvlBBTree p k) = bbLeafCount (buildBBTree p k) := by
+  rw [ivlLeafCount_buildIvlBBTree hkp, bbLeafCount_buildBBTree hkp]
+
+end BBTreeSection
+
+/-! ### Exact `p = 5`, `k = 2` Tree Verification -/
+
+section Concrete5_2
+
+/-- Exact `IBB+` total node count `19` for `p = 5`, `k = 2`. -/
+theorem ivlNodeCount_buildIvlBBTree_5_2 : ivlNodeCount (buildIvlBBTree 5 2) = 19 := by rfl
+
+/-- Exact `IBB+` leaf count `10` for `p = 5`, `k = 2`. -/
+theorem ivlLeafCount_buildIvlBBTree_5_2 : ivlLeafCount (buildIvlBBTree 5 2) = 10 := by rfl
+
+/-- Exact `IBB+` evaluated node count `16` for `p = 5`, `k = 2`. -/
+theorem ivlEvalCount_buildIvlBBTree_5_2 : ivlEvalCount (buildIvlBBTree 5 2) = 16 := by rfl
+
+/-- Exact `IBB+` skipped node count `3` for `p = 5`, `k = 2`. -/
+theorem ivlSkippedCount_buildIvlBBTree_5_2 : ivlSkippedCount (buildIvlBBTree 5 2) = 3 := by rfl
+
+/-- Exact `BB` total node count `20` for `p = 5`, `k = 2`. -/
+theorem bbNodeCount_buildBBTree_5_2 : bbNodeCount (buildBBTree 5 2) = 20 := by rfl
+
+/-- Exact `BB` leaf count `10` for `p = 5`, `k = 2`. -/
+theorem bbLeafCount_buildBBTree_5_2 : bbLeafCount (buildBBTree 5 2) = 10 := by rfl
+
+/-- Exact `BB` evaluated node count `16` for `p = 5`, `k = 2`. -/
+theorem bbEvalCount_buildBBTree_5_2 : bbEvalCount (buildBBTree 5 2) = 16 := by rfl
+
+/-- Exact `BB` skipped node count `4` for `p = 5`, `k = 2`. -/
+theorem bbSkippedCount_buildBBTree_5_2 : bbSkippedCount (buildBBTree 5 2) = 4 := by rfl
+
+/-- Exact preorder sequence of all 19 `(flags, isEvaluated)` nodes in the `IBB+` tree for
+`p = 5`, `k = 2`. -/
+theorem preorderNodes_buildIvlBBTree_5_2 :
+    (buildIvlBBTree 5 2).preorderNodes =
+      [ ([.containsZero, .containsZero, .containsZero, .containsZero, .containsZero], true)
+      , ([.zero, .containsZero, .containsZero, .containsZero, .containsZero], true)
+      , ([.zero, .zero, .containsZero, .containsZero, .containsZero], true)
+      , ([.zero, .zero, .zero, .nonzero, .nonzero], true)
+      , ([.zero, .zero, .nonzero, .containsZero, .containsZero], false)
+      , ([.zero, .zero, .nonzero, .zero, .nonzero], true)
+      , ([.zero, .zero, .nonzero, .nonzero, .zero], true)
+      , ([.zero, .nonzero, .containsZero, .containsZero, .containsZero], false)
+      , ([.zero, .nonzero, .zero, .containsZero, .containsZero], true)
+      , ([.zero, .nonzero, .zero, .zero, .nonzero], true)
+      , ([.zero, .nonzero, .zero, .nonzero, .zero], true)
+      , ([.zero, .nonzero, .nonzero, .zero, .zero], true)
+      , ([.nonzero, .containsZero, .containsZero, .containsZero, .containsZero], false)
+      , ([.nonzero, .zero, .containsZero, .containsZero, .containsZero], true)
+      , ([.nonzero, .zero, .zero, .containsZero, .containsZero], true)
+      , ([.nonzero, .zero, .zero, .zero, .nonzero], true)
+      , ([.nonzero, .zero, .zero, .nonzero, .zero], true)
+      , ([.nonzero, .zero, .nonzero, .zero, .zero], true)
+      , ([.nonzero, .nonzero, .zero, .zero, .zero], true) ] := by
+  rfl
+
+/-- Exact preorder sequence of all 20 `(label, isEvaluated)` nodes in the minimum-solution-tree
+`BB` tree for `p = 5`, `k = 2`. -/
+theorem preorderNodes_buildBBTree_5_2 :
+    (buildBBTree 5 2).preorderNodes =
+      [ (0, true), (1, true), (2, true), (3, true), (4, true), (5, true), (3, true), (4, true)
+      , (5, true), (4, false), (5, true), (2, true), (3, true), (4, true), (5, true), (4, false)
+      , (5, true), (3, false), (4, false), (5, true) ] := by
+  rfl
+
+end Concrete5_2
+
+end Papers.arxiv_2504_04043

@@ -1,0 +1,64 @@
+# A Nodal Discontinuous Galerkin Method with Rank-Adaptive Velocity Space Representation for the Multiscale BGK Model
+
+Lean 4 formalization of the mathematical definitions, properties, discretizations, conservation laws, asymptotic-preserving proposition, and analytical identities from Andres Galindo-Olarte, Joseph Nakao, Mirjeta Pasha, Jing-Mei Qiu, and William Taitano, *A Nodal Discontinuous Galerkin Method with Rank-Adaptive Velocity Space Representation for the Multiscale BGK Model* (`arXiv:2508.16564`).
+
+## Formalization Notes
+
+The notes below record minor notation, index, and quadrature discrepancies encountered in the compiled LaTeX source of *A Nodal Discontinuous Galerkin Method with Rank-Adaptive Velocity Space Representation for the Multiscale BGK Model* (`arXiv:2508.16564`), together with machine-checked counterexamples and amended formulations in [`Papers/arxiv_2508_16564/Errata.lean`](Papers/arxiv_2508_16564/Errata.lean). All formalizations are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+### 1. Denominator node index in the local Lagrange basis (`sec_algorithm.tex:59`)
+
+- **Source statement**: For $q = 1, \dots, k + 1$, the local nodal Lagrange basis polynomial on element $I_i$ is written as
+  $$L^i_q(x) = \prod_{\substack{1 \le s \le k + 1 \\ s \neq q}} \frac{x - x^i_s}{x^i_p - x^i_s},$$
+  containing a free node index $p$ in the denominator $x^i_p - x^i_s$ instead of $q$.
+- **Counterexample**: Whenever $k \ge 1$ and $p \neq q$, the factor $s = p$ appears in the product over $s \neq q$, making the denominator $x^i_p - x^i_p = 0$ identically vanish. In [`Errata.lean`](Papers/arxiv_2508_16564/Errata.lean), `paperEq59LagrangeDenomTypo`, `paperEq59LagrangeDenomTypo_eq_zero_of_ne`, and `exists_paperEq59_zero_denominator` prove this collapse on any `UniformMesh` with $1 \le k$.
+- **Formalized statement**: Setting $p = q$ gives denominator factors $x^i_q - x^i_s \neq 0$ (since Gauss–Legendre nodes are distinct), recovering `UniformMesh.cellLagrangePoly` and its cardinal interpolation property `(m.cellLagrangePoly k i q).eval (m.cellNodes k i r) = if q = r then 1 else 0` (`paperEq59LagrangeDenomTypo_self_eq_cellLagrangePoly`).
+
+### 2. Collision inner product quadrature vs. exact $L^2(I_i)$ integral (`sec_algorithm.tex:69`)
+
+- **Source statement**: After writing the exact $L^2(I_i)$ inner-product formulas for the mass and stiffness entries $m^i_{pp}$ and $b^i_{pq}$, the text writes the equality
+  $$\Big\langle \frac{1}{\varepsilon}(M_{\mathbf{U}} - f_h), L^i_p \Big\rangle_{I_i} = \frac{h_x w_p}{\varepsilon^i_p}\big(M_{\mathbf{U}}(x^i_p, v_x, v_y, t) - C^i_p\big).$$
+- **Counterexample**: While the mass and stiffness entries have polynomial integrands of degrees $2k$ and $2k - 1$ (both $\le 2k + 1$, hence integrated exactly by $(k+1)$-point Gauss–Legendre quadrature), the right-hand side for the collision term is the $(k+1)$-point Gauss–Legendre quadrature rule rather than the exact $L^2(I_i)$ integral for general non-polynomial $M_{\mathbf{U}} / \varepsilon$. In [`Errata.lean`](Papers/arxiv_2508_16564/Errata.lean), `exists_paperEq69_exact_integral_ne` ($k = 0$, $M(x) = x^2$, $\varepsilon = 1$, exact integral $1/3 \neq 1/4$) and `exists_paperEq69_ndg2_pos_ne` ($k = 1$, strictly positive $M(x) = 1 + (x - 1/2)^4 > 0$, $\varepsilon = 1 > 0$, summed exact integrals $81/80 \neq 145/144$) demonstrate the discrepancy.
+- **Formalized statement**: We define the nodal quadrature inner product `UniformMesh.collisionQuadratureInner`, prove `UniformMesh.collisionQuadratureInner_eq` unconditionally, and prove exact equality with the $L^2(I_i)$ integral in `UniformMesh.collisionInner_eq_of_poly` and `collisionInner_repaired_exact_of_poly` whenever $(M_{\mathbf{U}} - f_h) / \varepsilon$ coincides on $I_i$ with a polynomial of degree at most $k + 1$.
+
+### 3. Fixed index $p$ vs. summation index $q$ in moment interpolant and fluxes (`sec_algorithm.tex:170, 189–206`)
+
+- **Source statement**: The cellwise moment interpolant on $I_i$ writes $\mathbf{U}_h(x \in I_i, t) = \sum_{q=1}^{k+1} U^i_p(t)\phi^i_q(x)$ (`sec_algorithm.tex:170`), and the half-moment fluxes `\label{eq: moment_fluxes}` (`sec_algorithm.tex:189–206`) define $\mathbf{F}_q^{i,+}$ and $\mathbf{F}_q^{i,-}$ using fixed subscript $p$ on $\mathbf{\Theta}^i_p, \mathbf{S}^i_p, \mathbf{\Psi}^i_p$ instead of the summation index $q$.
+- **Counterexample**: By partition of unity $\sum_q \phi^i_q(x) = 1$, the literal fixed-$p$ interpolant collapses to the constant $U^i_p$ on $I_i$ (`paperEq170MomentPolyFixedP_eval`, `exists_paperEq170_fixedP_interp_ne`). Similarly, evaluating $\mathbf{F}_q^{i,+}$ with fixed subscript $p$ collapses the spatial flux sum (`paperEq189MomentPosFluxFixedP_eq_collapsed`), breaking both kinetic-to-moment commutation (`exists_paperEq189_moment_commutation_ne`, giving $0 \neq 6/\pi$) and cellwise flux balance (`exists_paperEq189_cell_balance_ne`, giving $-(1 - \sqrt{3})/2 \neq -(1 + \sqrt{3})/2$).
+- **Formalized statement**: Indexing nodal coefficients by the summation variable $q$ recovers nodal interpolation (`UniformMesh.dgCellPoly_eval_node`), exact kinetic-to-moment flux commutation (`UniformMesh.discreteMoments_nodalUpwindPosFlux_eq`, `UniformMesh.discreteMoments_nodalUpwindNegFlux_eq`), and periodic global conservation (`UniformMesh.sum_mass_smul_momentUpwindFlux_periodic`).
+
+### 4. Kinetic temperature $2T$ vs. corrected temperature $2T_M$ in QCM basis factors (`sec_algorithm.tex:299`)
+
+- **Source statement**: In the quadrature corrected moments (QCM) construction (`sec_algorithm.tex:299`), the normalization factor uses $T_M$ (${\cal I} = n_M / (2\pi T_M)$) while the Gaussian basis exponents write ${\cal N}_{v_x}(\mathbf{v}_x; {\cal M}) = e^{-(\mathbf{v}_x - u_{x,M})^2/(2T)}$ and ${\cal N}_{v_y}(\mathbf{v}_y; {\cal M}) = e^{-(\mathbf{v}_y - u_{y,M})^2/(2T)}$ using the uncorrected kinetic temperature $T$ instead of the unknown $T_M$.
+- **Counterexample**: Holding $T$ fixed in the Gaussian exponents locks the discrete energy-to-mass ratio on the symmetric $3 \times 3$ velocity grid $\{-1, 0, 1\}^2$ with zero drift to $2 e^{-1/(2T)} / (1 + 2 e^{-1/(2T)})$ independently of $n_M \neq 0$ and $T_M \neq 0$ (`paperEq299QCMMaxwellian_energy_div_mass`). In `exists_paperEq299_qcm_failure`, the strictly positive non-equilibrium matrix $C = \begin{pmatrix} 3 & 2 & 3 \\ 2 & 12 & 2 \\ 3 & 2 & 3 \end{pmatrix}$ has $(n, u_x, u_y, E, T) = (32, 0, 0, 16, 1/2)$, yet no $(n_M, u_{x,M}, u_{y,M}, T_M)$ makes the literal $2T$-exponent QCM residual vanish (since that would require $e = 2$).
+- **Formalized statement**: Using the QCM temperature $2T_M$ in `qcmFactorX` and `qcmFactorY` (`qcmDiscreteMaxwellian`) yields a positive solution $(n_M, 0, 0, T_M)$ with $T_M = 1 / (2 \log 2) > 0$ satisfying exact `IsQCMCorrected` residual zero (`exists_paperEq299_qcm_failure`).
+
+## Source & Attribution
+
+- **Title**: *A Nodal Discontinuous Galerkin Method with Rank-Adaptive Velocity Space Representation for the Multiscale BGK Model*
+- **Author(s)**: Andres Galindo-Olarte, Joseph Nakao, Mirjeta Pasha, Jing-Mei Qiu, William Taitano
+- **Copyright**: Copyright © 2026 Andres Galindo-Olarte, Joseph Nakao, Mirjeta Pasha, Jing-Mei Qiu, William Taitano (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2508.16564 (`arXiv:2508.16564`); arXiv math.NA (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Verification Scope
+
+- All Lean 4 declarations are placed strictly inside `namespace Papers.arxiv_2508_16564`, exported via `Papers/arxiv_2508_16564.lean`, and verified with zero `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+- No external `megatheorem` axioms or conjectured hypotheses are used.
+- **Scope boundaries**: This formalization covers all analytical model properties, spatial nodal DG operators, QR-SVD low-rank addition/truncation and LRDI identities, discrete moment equations, QCM equations, minmod troubled-cell indicator and slope limiter, `ARS(2,2,2)` IMEX stage resolution and asymptotic-preserving limit `ε → 0⁺`, and the analytical formulas from Section 4 (polytropic energy consistency, variable Knudsen profile positivity, and smooth-example total moments). Empirical MATLAB simulation benchmarks, convergence/runtime tables (`Tables 1–4`), numerical simulation plots (`Figures 2–7`), iterative Newton solver convergence heuristics in Section 2.6, and the WENO reconstruction formula (cited externally without explicit formulas in the manuscript) are outside the scope of the Lean formalization.
+- Four minor index/quadrature/parameter discrepancies in the source TeX (resolved cleanly in the main modules) are documented with machine-checked counterexamples in `## Formalization Notes` and `Papers/arxiv_2508_16564/Errata.lean`.
+
+## Module Map
+
+| Module | Source Sections / Labels | Key Formalized Contents |
+|:--- |:--- |:--- |
+| [`Papers/arxiv_2508_16564/BGKModel.lean`](Papers/arxiv_2508_16564/BGKModel.lean) | `sec_model.tex` (`eq: BGK`, `eq: MU`, `eq: U`, `prop: collisional_invariants`, `prop: equilibrium`), `sec_numerics.tex` | Local Maxwellian via `MeasureTheory.globalMaxwellian` and `heatKernel`, exact moments and kinetic temperature equivalence, mass/momentum/energy collisional invariants, equilibrium characterization, 2D separability, ideal polytropic energy consistency, `varKnudsen` positivity, and smooth-example total moments `(2π, 0, 0, 2π)` |
+| [`Papers/arxiv_2508_16564/NodalDG.lean`](Papers/arxiv_2508_16564/NodalDG.lean) | `sec_algorithm.tex` §2.1 (`eq: weakform`, `eq: fimn`, `eq: Cipmn`, `eq: Cipmn_v2`, `eq: Cip_v2_fluxes`) | `UniformMesh`, broken polynomial space `IsBrokenPoly`, shifted Gauss–Legendre nodes/weights on `[-1/2, 1/2]`, nodal Lagrange basis, diagonal mass and stiffness matrix identities, weak-form integration by parts, upwind spatial fluxes, periodic conservation, and quadrature collision inner product |
+| [`Papers/arxiv_2508_16564/RankAdaptiveVelocity.lean`](Papers/arxiv_2508_16564/RankAdaptiveVelocity.lean) | `sec_algorithm.tex` §2.2 (`eq: schmidt`, `eq: Cip`, `algo: qrsvd`, `fig: integratelowrank`) | `IsSeparableRank`, rank-1 `maxwellian2D`, block-diagonal/column-augmentation factorization, QR-SVD low-rank addition (`qrSvdCombine`, `exists_qrSvdAddExact`), tolerance truncation (`qrSvdTruncate`) with Frobenius error bounds, and `lrdi` equivalence with full-grid Riemann sums |
+| [`Papers/arxiv_2508_16564/MomentsAndLimiters.lean`](Papers/arxiv_2508_16564/MomentsAndLimiters.lean) | `sec_algorithm.tex` §2.3, §2.5, §2.6 (`eq: U_iq`, `eq: momenteqns`, `eq: moment_fluxes`, `eq: minmod`, `eq: minmod_activate`, `ref: limiters`, `eqn:special_mu`, `eq: nonlinear_qcm_system`) | `discreteMoments`, `lrdiMoments`, half-moment upwind fluxes, kinetic-to-moment commutation, periodic moment conservation, rank-1 QCM Maxwellian `qcmDiscreteMaxwellian`, exact discrete collision invariance, semi-discrete moment equations, `minmodList`/`minmodThree`, `IsTroubledCell`, affine exactness, and cell-average-preserving `minmodLimiterNodal` |
+| [`Papers/arxiv_2508_16564/IMEXScheme.lean`](Papers/arxiv_2508_16564/IMEXScheme.lean) | `sec_algorithm.tex` §2.4, §2.6 (`eq: U_stage1`–`eq: C_stage2`, `eqn:numerical_solution`, `eq:C1`, `eq:C2`), `sec_numerics.tex` | `imexGamma`/`imexDelta` identification with `ars222Tableau`, CFL time step `cflTimeStep`, explicit moment stages with periodic conservation, unique solvability of implicit kinetic stages 1 and 2, substituted stage-2 formula, moment consistency, and `IsIMEXQCMFlowchartStep` |
+| [`Papers/arxiv_2508_16564/AsymptoticPreserving.lean`](Papers/arxiv_2508_16564/AsymptoticPreserving.lean) | `sec_algorithm.tex` §2.6 Proposition | Fixed-state, general bounded-auxiliary, converging-QCM-parameter, and single-step asymptotic limits `ε → 0⁺` for spatially varying Knudsen profiles `epsNode`, nodal DG polynomial convergence, and an end-to-end `NDG2` (`N_x = 4`, `k = 1`, `N_v = 2`) non-vacuity witness |
+| [`Papers/arxiv_2508_16564/Errata.lean`](Papers/arxiv_2508_16564/Errata.lean) | `sec_algorithm.tex:59, 69, 170, 189–206, 299` | Counterexamples and amended statements for the four formalization notes in `## Formalization Notes` |
+| [`Papers/arxiv_2508_16564.lean`](Papers/arxiv_2508_16564/) | — | Root module re-exporting all submodules |

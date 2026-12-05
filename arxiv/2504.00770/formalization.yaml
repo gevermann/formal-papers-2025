@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.00770"
+  description: "Lean 4 formalization of \"Coordinate projected gradient descent minimization and its application to orthogonal nonnegative matrix factorization\" (arXiv:2504.00770)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Coordinate projected gradient descent minimization and its application to orthogonal nonnegative matrix factorization"
+    authors:
+      - "Flavia Chorobura"
+      - "Daniela Lupu"
+      - "Ion Necoara"
+    id: "https://arxiv.org/abs/2504.00770"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.00770"
+    source_category: "arxiv"
+    arxiv: "2504.00770"
+    arxiv_version: "v1"
+    submitted_date: "2025-04-01"
+    updated_date: "2025-04-02"
+    doi: "10.1109/CDC51059.2022.9992996"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

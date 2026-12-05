@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.05623"
+  description: "Lean 4 formalization of \"A Quadratically-Constrained Convex Approximation for the AC Optimal Power Flow\" (arXiv:2501.05623)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Quadratically-Constrained Convex Approximation for the AC Optimal Power Flow"
+    authors:
+      - "Gonzalo E. Constante-Flores"
+      - "Can Li"
+    id: "https://arxiv.org/abs/2501.05623"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.05623"
+    source_category: "arxiv"
+    arxiv: "2501.05623"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-20"
+    updated_date: "2026-01-21"
+    note: "source_tarball_sha256=3acae2c9bf6790b57d56c0019206768816826cb0c2ee7daa95b72594ce644afc"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

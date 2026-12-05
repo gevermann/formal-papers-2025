@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.19334"
+  description: "Lean 4 formalization of \"Thermodynamics in a split Hilbert space: Quantum impurity at the edge of the Heisenberg chain\" (arXiv:2508.19334)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Thermodynamics in a split Hilbert space: Quantum impurity at the edge of the Heisenberg chain"
+    authors:
+      - "Abay Zhakenov"
+      - "Pradip Kattel"
+      - "Natan Andrei"
+    id: "https://arxiv.org/abs/2508.19334"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.19334"
+    source_category: "arxiv"
+    arxiv: "2508.19334"
+    arxiv_version: "v1"
+    submitted_date: "2025-08-26"
+    updated_date: "2025-08-28"
+    venue: "arXiv cond-mat.str-el (2025)"
+
+classification:
+  arxiv:
+    - "cond-mat.str-el"
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+    - "nlin.SI"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

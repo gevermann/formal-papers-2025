@@ -1,0 +1,45 @@
+# Continuous-Time Reinforcement Learning for Asset–Liability Management (`arXiv:2509.23280v2`)
+
+Lean 4 formalization of *Continuous-Time Reinforcement Learning for Asset–Liability Management* by Yilie Huang (`arXiv:2509.23280v2`, ICAIF 2025).
+
+## Formalization Notes
+
+- **Standing structural assumptions in Theorem 4.1**: In `arXiv:2509.23280v2`, the statement of Theorem 4.1 (Section 4) explicitly lists the Robbins–Monro step-size conditions `∑ a_n = ∞`, `∑ a_n^2 < ∞` (Equation (19)), while inheriting from Sections 2–4 the standing model and algorithmic conditions `D ≠ 0`, `T > 0`, `0 < ε ≤ U_2`, `ϕ_1^* ∈ [-U_1, U_1]`, `a_n ≥ 0`, scheduled critic temperature `γ_n = c_γ / b_n → 0`, uniform positivity and boundedness of `k_1(t; θ_n)` and `𝔼[x_n(t)^2]`, expected policy-gradient drift identities (Equation (23)), and conditional noise variance bounds (Equation (22)). All of these are wired directly into `thm_convergence` and jointly instantiated on a concrete non-degenerate probability space in `paperBenchmark_nonvacuous_convergence`.
+- **Minor typographical notes in the manuscript**: The unnumbered `K_2` display in Section 3.6 writes `K_2 = {ϕ_2 ∈ ℝ : ε ≤ |ϕ_2| ≤ U_2}`, whereas Section 3.1 requires `ϕ_2 > 0` for the Gaussian policy variance `𝓝(ϕ_1 x, ϕ_2)` and Section 3.6 projects onto the convex interval `K_2 = [ε, U_2]`. In the proof of Theorem 4.1, the intermediate display writes `-a_n U_{1,n} h_1 = 2 a_n l U_{1,n}^2`, where the factor of `2` belongs to `2 a_n U_{1,n} h_1` from the preceding conditional quadratic expansion.
+
+## Source & Attribution
+
+- **Title**: *Continuous-Time Reinforcement Learning for Asset–Liability Management*
+- **Author(s)**: Yilie Huang
+- **Copyright**: Copyright © 2025 Yilie Huang (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2509.23280 (`arXiv:2509.23280v2`); DOI: https://doi.org/10.1145/3768292.3770337; Proceedings of the 6th ACM International Conference on AI in Finance (ICAIF 2025), pp. 360-368, 2025
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Foundations
+
+Every formalizable mathematical definition, equation, algorithm component, remark, and convergence theorem in `arXiv.tex` (`arXiv:2509.23280v2`) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero `sorry`s, and zero open-conjecture hypotheses:
+
+- **Section 2 (Classical and entropy-regularized stochastic LQ formulations for ALM)**:
+  - *Section 2.1*: Controlled surplus deviation drift `A x + B u` and diffusion `C x + D u` (`classicalDrift`, `classicalDiffusion`), Riccati exponent `Λ = (B^2 + 2 B C D - 2 A D^2) / D^2` (`riccatiExponent`), closed-form Riccati solution `P^{CL}(t)` (`classicalRiccatiSol`), optimal value function `V^{CL}(t, x)` (`classicalValue`), optimal feedback policy `u^{CL}(t, x) = -(B + C D) / D^2 * x` (`classicalOptimalControl`), and full proofs of the terminal condition, Riccati ODE, global Hamiltonian maximization, and classical HJB PDE (`classicalValue_satisfies_hjb`).
+  - *Section 2.2*: Gaussian feedback policies `𝓝(ϕ₁ x, ϕ₂)` backed by Mathlib's `ProbabilityTheory.gaussianReal` and `ProbabilityTheory.gaussianPDFReal` (`gaussianPolicy`, `gaussianPolicyPDF`), central Gaussian moment identities up to fourth order, closed-form exploratory drift `b̃(x, π) = (A + B ϕ₁) x` and squared diffusion `σ̃(x, π)^2 = (C + D ϕ₁)^2 x^2 + D^2 ϕ₂` (`exploratoryDrift_eq`, `exploratoryDiffusionSq_eq`), closed-form Gaussian differential entropy `p = (1 / 2) log(2 π e ϕ₂)` (`gaussianEntropy_eq_half_log`), exploratory HJB verification (`exploratoryValue_satisfies_hjb`), and Remark 1 (`oracle_gain_eq_classical_and_exploratory`).
+- **Section 3 (Continuous-time ALM-RL algorithm, score identities, projections, and discretization)**:
+  - Quadratic value parameterization `J(t, x; θ) = -(1 / 2) k_1(t; θ) x^2 + k_3(t; θ)` (`paramValue`, `gradParamValue`), exact score derivatives `∂_{ϕ₁} log π = (u - ϕ₁ x) x / ϕ₂` and `∂_{ϕ₂^{-1}} log π = (1 / 2)(ϕ₂ - (u - ϕ₁ x)^2)` (`hasDerivAt_logGaussianPolicyPDF_mean`, `hasDerivAt_logGaussianPolicyPDF_invVar`), and entropy derivative `∂_{ϕ₂^{-1}} p = -(1 / 2) ϕ₂` (`hasDerivAt_gaussianEntropy_invVar`).
+  - Exact Gaussian policy-gradient drift identities for the Itô TD integrand (`itoTDDrift`), proving `h_1(ϕ₁, ϕ₂; θ) = -l(ϕ₁, ϕ₂; θ)(ϕ₁ - ϕ_1^*)` (`integral_actorMeanScore_mul_itoTDDrift`, `actorMeanDrift`) and `h_2(ϕ₁, ϕ₂; θ, γ) = (1 / 2) ϕ₂ (D^2 ϕ₂ ∫_0^T k_1(t; θ) dt - γ T)` (`integral_actorVarScore_mul_itoTDDrift`, `actorVarDrift`).
+  - Scheduled critic temperature `γ_n = c_γ / b_n → 0` (`criticTempSchedule`, `tendsto_criticTempSchedule_zero`), convex projections onto `K_θ`, `K_1`, `K_2` (`projClosedBall`, `projInterval`, `abs_projInterval_sub_le`), discretized Euler TD updates (`eulerTDResidual`, `discreteThetaUpdate`, `discretePhi1Update`, `discretePhi2Update`), coupled Algorithm 1 episode recursion (`almRLEpisodeStep`, `almRLRun`, `almRLRun_mem_constraints`), and Section 5.1–5.3 comparative policies and evaluation metric (`dcppiPolicy`, `dcppiMultiplierUpdate`, `acsPolicy`, `discreteEpisodeReward`).
+- **Section 4 (Almost-sure convergence results)**:
+  - Uniform coercivity lower bounds, drift upper bounds, and polynomial-exponential conditional noise variance envelope over `K_1 × K_2` (`actorMeanCoercivity_ge_pos`, `abs_actorMeanDrift_le`, `actorVarDrift_ge_pos_of_temp_le`, `abs_actorVarDrift_le`, `noiseVarUpperBound_le`).
+  - One-step conditional Lyapunov second-moment contractions (`condExp_sq_sub_mean_le`, `condExp_sq_sub_var_le`) and almost-sure convergence `ϕ_{1, n} → -(B + C D) / D^2` and `ϕ_{2, n} → ε` (`thm_convergence_phi1`, `thm_convergence_phi2`, `thm_convergence`) proved via `MeasureTheory.IsAlmostSupermartingale` and `ProbabilityTheory.IsRobbinsMonroStepSize`.
+- **Section 5.2 (Benchmark schedules and intended-domain non-vacuity)**:
+  - Verification of `IsRobbinsMonroStepSize` for `a_n = (n + 1)^{-3/4}`, vanishing critic temperature for `b_n = (n + 1)^{1/4}` (`paperBenchmark_isRobbinsMonroStepSize`, `paperBenchmark_tendsto_criticTemp`, `paperBenchmark_joint_hypotheses`), and a concrete non-degenerate Cantor product probability-space instantiation of `thm_convergence` (`paperBenchmark_nonvacuous_convergence`).
+
+## Section-to-Module Mapping
+
+| Source section | Lean module | Main declarations |
+|:--- |:--- |:--- |
+| Umbrella | [`Papers/arxiv_2509_23280.lean`](Papers/arxiv_2509_23280/) | Re-exports all modules below in `namespace Papers.arxiv_2509_23280` |
+| Section 2 (Equations (1)–(7), Remark 1) | [`Problem.lean`](Papers/arxiv_2509_23280/Problem.lean) | `classicalDrift`, `classicalDiffusion`, `riccatiExponent`, `classicalRiccatiSol`, `classicalValue`, `classicalOptimalControl`, `hasDerivAt_classicalValue`, `classicalValue_satisfies_hjb`, `gaussianPolicyPDF`, `gaussianPolicy`, `exploratoryDrift_eq`, `exploratoryDiffusionSq_eq`, `gaussianEntropy`, `gaussianEntropy_eq_half_log`, `exploratoryValue`, `exploratoryValue_satisfies_hjb`, `oracle_gain_eq_classical_and_exploratory` |
+| Section 3 (Equations (8)–(18), Algorithm 1) & Section 5.1–5.3 | [`Algorithm.lean`](Papers/arxiv_2509_23280/Algorithm.lean) | `paramValue`, `gradParamValue`, `logGaussianPolicyPDF`, `hasDerivAt_logGaussianPolicyPDF_mean`, `hasDerivAt_logGaussianPolicyPDF_invVar`, `hasDerivAt_gaussianEntropy_invVar`, `itoTDDrift`, `integral_actorMeanScore_mul_itoTDDrift`, `integral_actorVarScore_mul_itoTDDrift`, `actorMeanCoercivity`, `actorMeanDrift`, `actorVarDrift`, `criticTempSchedule`, `tendsto_criticTempSchedule_zero`, `projClosedBall`, `projInterval`, `abs_projInterval_sub_le`, `discreteThetaUpdate`, `discretePhi1Update`, `discretePhi2Update`, `almRLEpisodeStep`, `almRLRun`, `almRLRun_mem_constraints`, `dcppiPolicy`, `acsPolicy`, `discreteEpisodeReward` |
+| Section 4 (Theorem 4.1) | [`Convergence.lean`](Papers/arxiv_2509_23280/Convergence.lean) | `actorMeanCoercivity_ge_pos`, `abs_actorMeanDrift_le`, `actorVarDrift_ge_pos_of_temp_le`, `abs_actorVarDrift_le`, `noiseVarUpperBound_le`, `condExp_sq_sub_mean_le`, `condExp_sq_sub_var_le`, `ae_tendsto_of_lyapunov_condExp`, `thm_convergence_phi1`, `thm_convergence_phi2`, `thm_convergence` |
+| Section 5.2 | [`Benchmark.lean`](Papers/arxiv_2509_23280/Benchmark.lean) | `paperBenchmarkLearningRate`, `paperBenchmarkTempDenom`, `paperBenchmark_isRobbinsMonroStepSize`, `paperBenchmark_tendsto_criticTemp`, `paperBenchmark_joint_hypotheses`, `paperBenchmark_nonvacuous_convergence` |

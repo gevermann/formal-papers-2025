@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.14886"
+  description: "Lean 4 formalization of \"Chordal signed graphs and signed bigraphs\" (arXiv:2512.14886)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Chordal signed graphs and signed bigraphs"
+    authors:
+      - "Jing Huang"
+      - "Ying Ying Ye"
+    id: "https://arxiv.org/abs/2512.14886"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.14886"
+    source_category: "arxiv"
+    arxiv: "2512.14886"
+    arxiv_version: "v3"
+    updated_date: "2026-01-09"
+    venue: "arXiv math.CO (2026)"
+    note: "source_tarball_sha256=49ef50ea9f921ff8316efbae464c09069e3d22bdf7f517df60df3fdf073e96b7"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

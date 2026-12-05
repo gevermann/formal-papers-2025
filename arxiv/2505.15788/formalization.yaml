@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.15788"
+  description: "Lean 4 formalization of \"Fair Supervised Learning Through Constraints on Smooth Nonconvex Unfairness-Measure Surrogates\" (arXiv:2505.15788)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fair Supervised Learning Through Constraints on Smooth Nonconvex Unfairness-Measure Surrogates"
+    authors:
+      - "Zahra Khatti"
+      - "Daniel P. Robinson"
+      - "Frank E. Curtis"
+    id: "https://arxiv.org/abs/2505.15788"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.15788"
+    source_category: "arxiv"
+    arxiv: "2505.15788"
+    arxiv_version: "v3"
+    submitted_date: "2025-10-22"
+    updated_date: "2026-10-30"
+    doi: "10.5281/zenodo.19688444"
+    venue: "Refereed Proceedings of the 2026 INFORMS Optimization Society Conference, 2026"
+    note: "source_tarball_sha256=2870445509bb78f70c16aba5681da8907b0a256a1c89f351d184ffb454c5ab81"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

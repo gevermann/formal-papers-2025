@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.19329"
+  description: "Lean 4 formalization of \"No-go theorem for single time-reversal invariant symmetry-protected Dirac fermions in 3+1d\" (arXiv:2508.19329)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "No-go theorem for single time-reversal invariant symmetry-protected Dirac fermions in 3+1d"
+    authors:
+      - "Lei Gioia"
+      - "Anton A. Burkov"
+      - "Taylor L. Hughes"
+    id: "https://arxiv.org/abs/2508.19329"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.19329"
+    source_category: "arxiv"
+    arxiv: "2508.19329"
+    arxiv_version: "v1"
+    submitted_date: "2025-08-26"
+    updated_date: "2025-08-28"
+    venue: "arXiv cond-mat.str-el (2025)"
+
+classification:
+  arxiv:
+    - "cond-mat.str-el"
+    - "cond-mat.mes-hall"
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

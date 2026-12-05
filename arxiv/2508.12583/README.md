@@ -1,0 +1,78 @@
+# Feedback Linearization for Replicator Dynamics (`arXiv:2508.12583v1`)
+
+## Formalization Notes
+
+The notes below record three mathematical discrepancies identified in the compiled LaTeX source of Adil Faisal, *"Feedback Linearization for Replicator Dynamics: A Control Framework for Evolutionary Game Convergence"* (`arXiv:2508.12583v1`, `main.tex`), together with formal counterexamples and repairs verified in Lean 4.
+
+### 1. Pure-Strategy Fixed Points vs. Indifference Equations (Section 3, Eqs. (6)–(7), `main.tex:81–86`)
+
+- **Compiled statement**: Immediately after stating the interior equilibrium indifference conditions
+  $$\forall i \in [n]: (A y^*)_i = x^{*T} A y^*, \qquad \forall j \in [n]: (B x^*)_j = y^{*T} B x^* \quad \text{(Eqs. (6)–(7))},$$
+  the text states (`main.tex:86`): *"Pure strategies can also be fixed points in equations (6) and (7); however, those will be exploited by the other player easily and therefore are not considered to be a Nash equilibrium for the game."*
+- **Issue**: Pure strategies are stationary points of the replicator differential equations (4)–(5) (because the prefactors $x_i$ and $y_j$ vanish on non-played actions), **not** solutions of the indifference equations (6)–(7). For the penalty-shootout payoff matrix $A$ in Eq. (1), taking $x^* = y^* = e_1 = (1, 0, 0)^T$ gives $(A y^*)_2 = A_{2,1} = 0.9 \neq 0 = x^{*T} A y^*$.
+- **Formal counterexample & repair**:
+  - Counterexample: `Papers.arxiv_2508_12583.erratum_pure_strategy_not_indifference` in [`PenaltyShootout.lean`](Papers/arxiv_2508_12583/PenaltyShootout.lean) proves that `(Pi.single 0 1, Pi.single 0 1)` satisfies `bimatrixReplicatorVecField₁ = 0` and `bimatrixReplicatorVecField₂ = 0` (`bimatrixReplicatorVecField_pi_single` in [`Defs.lean`](Papers/arxiv_2508_12583/Defs.lean)) while violating Eq. (6) at index `1`.
+  - Repair: `IsInteriorEquilibrium` ([`Defs.lean`](Papers/arxiv_2508_12583/Defs.lean)) enforces Eqs. (6)–(7) on the strict interior of the product simplex, where `IsInteriorEquilibrium.isMixedNashEquilibrium` proves equivalence to `GameTheory.IsMixedNashEquilibrium`.
+
+### 2. Intermediate Expression in Proof 1 for $\dot{V}$ (Section 4, Proof 1, `main.tex:122–125`)
+
+- **Compiled statement**: In Proof 1 (`main.tex:122–124`), after simplifying
+  $$\dot{V} = -\left(\sum_{i=1}^3 x_i^*(\{Ay\}_i - x^T A y) + \sum_{j=1}^3 y_j^*(\{Bx\}_j - y^T B x)\right)$$
+  using $x^T A y + y^T B x = 0$ and $B = -A^T$, the derivation writes (`main.tex:124`):
+  $$\dot{V} = -(x^* - x)^T A (y - y^*),$$
+  and only then evaluates $\dot{V} = 0$ at $(x, y) = (x^*, y^*)$.
+- **Issue**: On the product probability simplex $\Delta_3 \times \Delta_3$ with $B = -A^T$, expanding $-\left(x^{*T} A y + y^{*T}(-A^T)x\right) + \left(x^T A y + y^T(-A^T)x\right)$ using Eq. (3) yields
+  $$\dot{V}(x, y) = -\left(x^{*T} A y + y^{*T}(-A^T) x\right) = 0$$
+  **identically** for all interior $(x, y) \in \Delta_3 \times \Delta_3$, not merely at $(x, y) = (x^*, y^*)$. By contrast, $-(x^* - x)^T A (y - y^*)$ is generically nonzero away from $(x^*, y^*)$ (for instance, at Figure 2's initial point $x = [0.51, 0.42, 0.07]$, $y = [0.42, 0.27, 0.31]$, it equals $-231/7400000 \neq 0$).
+- **Formal counterexample & repair**:
+  - Counterexample: `Papers.arxiv_2508_12583.erratum_kl_derivative_formula_mismatch` in [`PenaltyShootout.lean`](Papers/arxiv_2508_12583/PenaltyShootout.lean) proves at $x = [0.51, 0.42, 0.07]$, $y = [0.42, 0.27, 0.31]$ that the true zero-sum KL Lie derivative is `0` whereas `-dotProduct (penaltyXStar - x) (penaltyMatrix.mulVec (y - penaltyYStar)) ≠ 0`.
+  - Repair: `Papers.arxiv_2508_12583.hasDerivAt_klLyapunov_replicator` and `klLyapunov_const_along_replicator` in [`NeutralStability.lean`](Papers/arxiv_2508_12583/NeutralStability.lean) prove $\dot{V} = 0$ identically along all interior zero-sum replicator trajectories and deduce exact conservation $V(x(t), y(t)) = V(x(0), y(0))$ for all $t \ge 0$.
+
+### 3. Omitted Parentheses in Controlled Replicator Drift and Control Inputs (Section 6, Eqs. (12)–(14), `main.tex:302–366`)
+
+- **Compiled statement**: Equations (12)–(13) write the drift vector fields without parentheses as $f_i(x) = x_i \{Ay\}_i - x^T A y$ and $f_j(y) = y_j \{Bx\}_j - y^T B x$ (`main.tex:304–306, 329–331`), and Equation (14) writes the control inputs without parentheses as (`main.tex:354–356, 362–364`):
+  $$u_i = -x_i \{Ay\}_i + x^T A y - k_i (x_i - x_i^*), \qquad v_j = -y_j \{Bx\}_j + y^T B x - c_j (y_j - y_j^*).$$
+- **Issue**: In Eqs. (9)–(10) (`main.tex:279–280`), the replicator drift is $x_i(\{Ay\}_i - x^T A y) = x_i \{Ay\}_i - x_i (x^T A y)$, where the average payoff $x^T A y$ is multiplied by $x_i$. Without the factor $x_i$ on $x^T A y$, adding $u_i$ to Eq. (9) fails to cancel the replicator nonlinearity whenever $x_i \neq 1$ and $x^T A y \neq 0$, and violates the simplex tangent condition $\sum_{i=1}^3 u_i = 0$ at $x = x^*$.
+- **Formal counterexample & repair**:
+  - Counterexample: `Papers.arxiv_2508_12583.erratum_unparenthesized_fl_control_mismatch` in [`PenaltyShootout.lean`](Papers/arxiv_2508_12583/PenaltyShootout.lean) proves at $(x^*, y^*)$ with $k_i = 1/2$ that inserting `unparenthesizedFlControl₁` into `controlledReplicatorVecField₁` does not equal `closedLoopVecField₁` and has nonzero sum $807/925 \neq 0$.
+  - Repair: `flControl₁` and `flControl₂` in [`Defs.lean`](Papers/arxiv_2508_12583/Defs.lean) include the exact parenthesized replicator drift $-x_i(\{Ay\}_i - x^T A y)$ and $-y_j(\{Bx\}_j - y^T B x)$, and `controlledReplicatorVecField₁_flControl₁` / `controlledReplicatorVecField₂_flControl₂` prove exact cancellation to `closedLoopVecField₁` and `closedLoopVecField₂`.
+
+## Source & Attribution
+
+- **Title**: *Feedback Linearization for Replicator Dynamics: A Control Framework for Evolutionary Game Convergence*
+- **Author(s)**: Adil Faisal
+- **Copyright**: Copyright © 2025 Adil Faisal (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2508.12583 (`arXiv:2508.12583v1`); arXiv eess.SY (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview
+
+This directory formalizes the mathematical definitions, Lyapunov stability proofs, feedback-linearizing control design, and $3 \times 3$ penalty-shootout case study of Adil Faisal's `arXiv:2508.12583v1`. All theorems are proved unconditionally in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib` and `PaperLib` carriers (`GameTheory.simplexSet`, `Convexity.StdSimplex`, `GameTheory.IsMixedNashEquilibrium`, `IsSaddlePointOn`, `InformationTheory.discreteKLDiv`, `InformationTheory.klFun`, and `Matrix.IsHermitian.eigenvalues₀`).
+
+## Module Map
+
+- [`Papers/arxiv_2508_12583.lean`](Papers/arxiv_2508_12583/): top-level umbrella module re-exporting all submodules below.
+- [`Papers/arxiv_2508_12583/Defs.lean`](Papers/arxiv_2508_12583/Defs.lean): bimatrix and zero-sum replicator vector fields (`bimatrixReplicatorVecField₁`, `bimatrixReplicatorVecField₂`), single-population block-matrix embedding (`blockPayoffMatrix`), interior mixed equilibrium predicate (`IsInteriorEquilibrium`) and equivalence to `GameTheory.IsMixedNashEquilibrium` and `IsSaddlePointOn`, controlled replicator dynamics (`controlledReplicatorVecField₁`, `controlledReplicatorVecField₂`), feedback-linearizing control laws (`flControl₁`, `flControl₂`), decoupled closed-loop dynamics (`closedLoopVecField₁`, `closedLoopVecField₂`), and Lyapunov candidates (`klLyapunov`, `quadLyapunov`, `quadLyapunovLieDeriv`).
+- [`Papers/arxiv_2508_12583/NeutralStability.lean`](Papers/arxiv_2508_12583/NeutralStability.lean): positive-definiteness of `klLyapunov` on `GameTheory.simplexSet ι₁ × GameTheory.simplexSet ι₂` (`klLyapunov_nonneg`, `klLyapunov_eq_zero_iff`, `klLyapunov_pos_of_ne`), vanishing time derivative along interior zero-sum replicator trajectories (`hasDerivAt_klLyapunov_replicator`), conservation of `klLyapunov` (`klLyapunov_const_along_replicator`), non-convergence from non-equilibrium interior states (`not_tendsto_equilibrium_of_ne_along_replicator`), and forward simplex invariance (`replicator_mem_simplexSet_of_initial`).
+- [`Papers/arxiv_2508_12583/FeedbackLinearization.lean`](Papers/arxiv_2508_12583/FeedbackLinearization.lean): explicit closed-loop exponential solutions (`closedLoopTraj₁`, `closedLoopTraj₂`), uniqueness (`eq_closedLoopTraj₁`, `eq_closedLoopTraj₂`), positivity and uniform-gain simplex invariance (`closedLoopTraj₁_mem_simplexSet`, `closedLoopTraj₂_mem_simplexSet`), Kullback–Leibler Lie derivative analysis including uniform-gain decay (`klLyapunovLieDerivClosedLoop_nonpos_of_uniform`) and a non-uniform gain counterexample (`exists_nonuniform_klLyapunovLieDerivClosedLoop_pos`), quadratic Lyapunov exponential decay (`quadLyapunov_exp_decay_closedLoop`), global asymptotic convergence to $(x^*, y^*)$ (`tendsto_equilibrium_of_closedLoop`), and convergence of excess payoffs to zero (`tendsto_bimatrixPayoffDiff_zero_of_closedLoop`).
+- [`Papers/arxiv_2508_12583/PenaltyShootout.lean`](Papers/arxiv_2508_12583/PenaltyShootout.lean): $3 \times 3$ penalty-shootout payoff matrices (`penaltyMatrix`, `penaltyGoalMatrix`), symmetric part $A_s = \frac{1}{2}(A + A^T)$ (`penaltySymmPart`), indefiniteness (`penaltySymmPart_not_posSemidef`, `penaltySymmPart_not_negSemidef`), characteristic polynomial and rational eigenvalue brackets (`penaltySymmPart_charpoly`, `penaltySymmPart_eigenvalues₀_bounds`), exact and approximate interior mixed Nash equilibrium (`penaltyXStar`, `penaltyYStar`, `penaltyGameValue`, `penalty_isInteriorEquilibrium`, `penalty_equilibrium_approx`), uniqueness among all mixed Nash equilibria (`penalty_unique_mixedNashEquilibrium`), and formal counterexamples for the three formalization notes (`## Formalization Notes`).
+
+## Source-to-Lean Fidelity Table
+
+| Source Location (`arXiv:2508.12583v1`) | Source Claim / Formula | Lean Declaration(s) | Module | Carriers & Hypotheses | Status | Notes |
+|:--- |:--- |:--- |:--- |:--- |:--- |:--- |
+| Section 3, Eqs. (1)–(3) (`main.tex:34–60`) | Striker payoff matrix $A$, goalkeeper matrix $B = -A^T$, and $x^T A y + y^T B x = 0$ | `dotProduct_add_dotProduct_neg_transpose_eq_zero`, `penaltyMatrix`, `penaltyGoalMatrix` | `Defs.lean`, `PenaltyShootout.lean` | `Matrix ι₁ ι₂ ℝ`, `Matrix (Fin 3) (Fin 3) ℝ` | Formalized | General finite index types `ι₁, ι₂` plus explicit $3 \times 3$ penalty matrix |
+| Section 3, Eqs. (4)–(5) (`main.tex:64–67`) | Two-population replicator ODEs $\dot{x}_i = x_i(\{Ay\}_i - x^T A y)$, $\dot{y}_j = y_j(\{Bx\}_j - y^T B x)$ | `bimatrixReplicatorVecField₁`, `bimatrixReplicatorVecField₂`, `sum_bimatrixReplicatorVecField₁_of_sum_eq_one`, `replicator_mem_simplexSet_of_initial` | `Defs.lean`, `NeutralStability.lean` | `GameTheory.simplexSet ι₁ × GameTheory.simplexSet ι₂` | Formalized | Also embedded into `GameTheory.replicatorVecField` via `blockPayoffMatrix` |
+| Section 3, Eqs. (6)–(7) (`main.tex:81–86`) | Interior equilibrium indifference conditions $(Ay^*)_i = x^{*T} A y^*$ and $(Bx^*)_j = y^{*T} B x^*$ | `IsInteriorEquilibrium`, `IsInteriorEquilibrium.isMixedNashEquilibrium`, `IsInteriorEquilibrium.isSaddlePointOn_neg_matrixBilinearPayoff`, `bimatrixReplicatorVecField_pi_single` | `Defs.lean` | `Convexity.StdSimplex ℝ`, `GameTheory.IsMixedNashEquilibrium`, `IsSaddlePointOn` | Formalized | Clarifies pure strategies are replicator fixed points rather than Eq. (6)–(7) solutions (`## Formalization Notes`) |
+| Section 4, Eq. (8) & Proof 1 (`main.tex:92–126`) | KL Lyapunov candidate $V(x,y) = D_{\mathrm{KL}}(x^* \Vert x) + D_{\mathrm{KL}}(y^* \Vert y)$, $\dot{V} = 0$, neutral stability | `klLyapunov`, `klLyapunov_nonneg`, `klLyapunov_eq_zero_iff`, `hasDerivAt_klLyapunov_replicator`, `klLyapunov_const_along_replicator`, `not_tendsto_equilibrium_of_ne_along_replicator` | `Defs.lean`, `NeutralStability.lean` | `InformationTheory.discreteKLDiv`, `InformationTheory.klFun`, `GameTheory.simplexSet` | Formalized | Proves exact conservation of $V$ and non-convergence of non-equilibrium interior trajectories |
+| Section 4, $A_s$ analysis (`main.tex:132–148`) | Symmetric part $A_s = \frac{1}{2}(A + A^T)$ is indefinite with eigenvalues $\approx 1.29, -0.970, -0.320$ | `penaltySymmPart`, `penaltySymmPart_isHermitian`, `penaltySymmPart_not_posSemidef`, `penaltySymmPart_not_negSemidef`, `penaltySymmPart_charpoly`, `penaltySymmPart_eigenvalues₀_bounds` | `PenaltyShootout.lean` | `Matrix.IsHermitian.eigenvalues₀`, `Matrix.PosSemidef`, `Polynomial ℝ` | Formalized | Eigenvalues bracketed within $\pm 10^{-3}$ of $(1.29, -0.320, -0.970)$ |
+| Section 5, Tables 1–2 (`main.tex:154–186`) | Penalty shootout mixed Nash equilibrium $x^* \approx [0.503, 0.422, 0.075]$, $y^* \approx [0.416, 0.276, 0.308]$, value $\pm 0.436$ | `penaltyXStar`, `penaltyYStar`, `penaltyGameValue`, `penalty_isInteriorEquilibrium`, `penalty_isMixedNashEquilibrium`, `penalty_unique_mixedNashEquilibrium`, `penalty_equilibrium_approx` | `PenaltyShootout.lean` | `GameTheory.simplexSet (Fin 3)`, `GameTheory.IsMixedNashEquilibrium` | Formalized | Exact rational equilibrium $([93,78,14]/185, [77,51,57]/185)$, uniqueness, and $10^{-3}$ bounds |
+| Section 6, Eqs. (9)–(15) (`main.tex:278–397`) | Controlled replicator dynamics, feedback-linearizing control $(u, v)$, and closed-loop linear ODEs | `controlledReplicatorVecField₁`, `controlledReplicatorVecField₂`, `flControl₁`, `flControl₂`, `controlledReplicatorVecField₁_flControl₁`, `closedLoopTraj₁`, `closedLoopTraj₂`, `closedLoopTraj₁_mem_simplexSet` | `Defs.lean`, `FeedbackLinearization.lean` | `GameTheory.simplexSet`, `Real.exp` | Formalized | Restores omitted parentheses in Eqs. (12)–(14) (`## Formalization Notes`) and proves uniform-gain simplex invariance |
+| Section 6, Proof 2 (`main.tex:403–466`) | KL Lie derivative failure for general gains, quadratic Lyapunov $V_2$, $\dot{V}_2 < 0$, global convergence, and payoff-deviation decay | `klLyapunovLieDerivClosedLoop`, `exists_nonuniform_klLyapunovLieDerivClosedLoop_pos`, `quadLyapunov`, `quadLyapunov_exp_decay_closedLoop`, `tendsto_equilibrium_of_closedLoop`, `tendsto_bimatrixPayoffDiff_zero_of_closedLoop` | `Defs.lean`, `FeedbackLinearization.lean` | `ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul`, `Filter.Tendsto` | Formalized | Proves $V_2(t) \le V_2(0) e^{-2\alpha t}$ and convergence of strategies and excess payoffs |
+
+## Scope
+
+- Every theorem and lemma in `Papers.arxiv_2508_12583` is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- Numerical simulation trajectories and stochastic Gaussian-perturbation plots in Section 5 and Section 6 (`Figures 1–10`) are empirical visualizations rather than mathematical theorems; their underlying analytical properties (equilibrium invariance, KL conservation, exponential convergence, and payoff-deviation convergence) are formalized analytically across `NeutralStability.lean`, `FeedbackLinearization.lean`, and `PenaltyShootout.lean`.

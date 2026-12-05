@@ -1,0 +1,58 @@
+# On Coupling Constraints in Pessimistic Linear Bilevel Optimization (`arXiv:2503.01563v3`)
+
+Formalization in Lean 4 of Dorothee Henke, Henri Lefebvre, Martin Schmidt, and Johannes Thürauf, *On Coupling Constraints in Pessimistic Linear Bilevel Optimization* (`arXiv:2503.01563v3`, 2026-05-07 revision), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Formalization Notes
+
+Notes on two hypotheses for Section 3.2 (`opt-w-cc-to-opt-wo-cc.tex`, Theorem 3.4, citing Corollary 2.3 in Henke et al., *Optimization Letters* 19(3):689–697, 2025) surfaced during formalization of Dorothee Henke, Henri Lefebvre, Martin Schmidt, and Johannes Thürauf, *On Coupling Constraints in Pessimistic Linear Bilevel Optimization* (`arXiv:2503.01563v3`, 2026-05-07 revision), under standard Lean axioms. Both hypotheses hold automatically when Section 3.2 is chained after Section 3.1 (`zengCoupledOptimistic P`) on a bilevel-feasible coupled pessimistic problem satisfying Standing Assumptions (i)–(iii).
+
+### 1. Bilevel Feasibility Hypothesis for Exact Coupling-Constraint Penalization (`opt-w-cc-to-opt-wo-cc.tex`, Theorem 3.4)
+
+- **Source location**: `problem-statement.tex` lines 115–124 (Standing Assumption) and `opt-w-cc-to-opt-wo-cc.tex` lines 12–38 (Theorem 3.4, citing Corollary 2.3 in Henke et al., *Optimization Letters* 19(3):689–697, 2025).
+- **Observation**: Standing Assumptions (i)–(iii) require that for every $x \in X$, the lower-level feasible set $\{y \mid Cx + Dy \ge b\}$ is nonempty and compact, $X$ is a nonempty rational polyhedron, and upper-level objectives are bounded from below on $X$. They do not require the coupled problem to admit at least one bilevel-feasible point $(x, y)$ satisfying $Ax + By \ge a$ with $y \in S(x)$. When the coupling constraints $Ax + By \ge a$ are unsatisfiable for every $x \in X$ and $y \in S(x)$, the coupled problem has empty set of globally optimal solutions ($\emptyset$), whereas for every penalty parameter $\kappa > 0$ the penalized uncoupled problem has nonempty feasible set $X$ and nonempty set of globally optimal solutions.
+- **Counterexample and formalization**: `infeasibleCoupledWitness` in `Papers/arxiv_2503_01563/MainEquivalence.lean` ($X = \mathbb{R}$, $S(x) = \{0\}$, upper-level objective $0$, coupling constraint $0 \cdot x + 0 \cdot y \ge 1$) satisfies all Standing Assumptions (i)–(iii), yet `infeasibleCoupledWitness_counterexample` proves that its coupled global optima set is $\emptyset$ while `0` is globally optimal for the penalized uncoupled problem for every $\kappa > 0$. Adding the explicit bilevel-feasibility hypothesis `∃ x, P.toReal.IsFeasible x` (present in Corollary 2.3 of Henke et al., 2025) handles this case (`exists_poly_penalty_coupledOptimistic_eq` in `Papers/arxiv_2503_01563/OptimisticToUncoupled.lean`).
+
+### 2. Uncoupled Objective Lower Boundedness for Coupled Optimistic Exact Penalization (`problem-statement.tex` lines 35, 121; `opt-w-cc-to-opt-wo-cc.tex`, Theorem 3.4)
+
+- **Source location**: `problem-statement.tex` lines 35 and 121 (Eq. (3) and Standing Assumption (iii)) and `opt-w-cc-to-opt-wo-cc.tex` lines 12–38 (Theorem 3.4).
+- **Observation**: In `problem-statement.tex` lines 35 and 107–111, the coupled optimistic upper-level objective $F_{\mathrm{oc}}(x) = c^\top x + \min_y \{d^\top y \mid y \in S(x),\; Ax + By \ge a\}$ evaluates to $+\infty$ when $\{y \in S(x) \mid Ax + By \ge a\} = \emptyset$. Thus, Standing Assumption (iii) ("All upper-level objective functions are bounded from below on $X$") requires $F_{\mathrm{oc}}(x)$ to be bounded below on the bilevel feasible set (`BddBelow (P.toReal.objective '' {x | P.toReal.IsFeasible x})`), which does not bound $c^\top x + d^\top y$ below along bilevel-infeasible rays of $X$ where the coupling-constraint violation remains bounded.
+- **Counterexample and formalization**: `unboundedUncoupledCoupledWitness` in `Papers/arxiv_2503_01563/MainEquivalence.lean` ($X = \{(x_1, x_2) \ge 0 \mid x_2 \le 1 + x_1\}$, $S(x) = \{\max(0, 1 - x_1)\}$, coupling constraint $y \ge 1$, upper-level objective $x_1 - 2x_2$) satisfies Standing Assumptions (i)–(iii) and admits bilevel-feasible points (its unique global optimum is $(0, 1)$ with value $-2$), yet for every $\kappa > 0$, evaluating the penalized uncoupled objective at $(t, 1 + t) \in X$ ($t \ge 1$) yields $-t - 2 + \kappa \to -\infty$, so `(penalizedCoupledOptimistic P κ).toReal.globalOptima = ∅`. Adding the explicit uncoupled lower-boundedness hypothesis `∃ M : ℝ, ∀ x ∈ P.toReal.upperSet, ∀ y ∈ P.toReal.lowerArgmin x, M ≤ P.toReal.c ⬝ᵥ x + P.toReal.d ⬝ᵥ y` restores Theorem 3.4 (`exists_poly_penalty_coupledOptimistic_eq` in `Papers/arxiv_2503_01563/OptimisticToUncoupled.lean`). For the Section 3.1 reformulation `zengCoupledOptimistic P`, this uncoupled lower bound holds automatically from Standing Assumption (iii) on `P` (`c^T x` bounded below on $X$).
+
+## Source & Attribution
+
+- **Title**: *On Coupling Constraints in Pessimistic Linear Bilevel Optimization*
+- **Author(s)**: Dorothee Henke, Henri Lefebvre, Martin Schmidt, Johannes Thürauf
+- **Copyright**: Copyright © 2026 Dorothee Henke, Henri Lefebvre, Martin Schmidt, Johannes Thürauf (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2503.01563 (`arXiv:2503.01563v3`, 2026-05-07 revision); arXiv math.OC (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Mathematical Summary
+
+Every mathematical definition, auxiliary reformulation, lemma, proposition, and theorem in `arXiv:2503.01563v3` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+
+1. **Problem Formulations, Epigraph Reformulation & Standing Assumptions (`Section 2`)**:
+   - Models all four continuous linear bilevel optimization problems over arbitrary finite index types: `UncoupledOptimisticBilevel` (Eq. 1), `CoupledOptimisticBilevel` (Eq. 3), `UncoupledPessimisticBilevel` (Eqs. 4–5), and `CoupledPessimisticBilevel` (Eqs. 6a–6b), together with rational bit-encoding lengths (`ratEntryBitSize`, `bitSize`) and Standing Assumptions (i)–(iii) (`SatisfiesStandingAssumptions`).
+   - Formalizes the Stein (2025) epigraph reformulation (`steinEpigraph`) reducing coupled pessimistic problems with follower-dependent upper-level objectives to `CoupledPessimisticBilevel`, and instantiates all four models on concrete `Fin 2 × Fin 2` rational instances exhibiting genuine non-singleton follower optimal sets.
+2. **Pessimistic with Coupling Constraints to Optimistic with Coupling Constraints (`Section 3.1`)**:
+   - Formalizes componentwise pessimistic coupling characterizations (`satisfiesCouplingAt_iff_exists_zengSubproblem`, Lemma 3.1; `satisfiesAllCoupling_iff_exists_zengSubproblem`, Corollary 3.2) and the multi-follower optimistic reformulation `zengCoupledOptimistic` (Theorem 3.3), proving preservation of optimal values, `x`-projected global optima, Standing Assumptions (i)–(iii), uncoupled objective lower-boundedness, and a cubic bit-encoding size bound (`≤ 16 * P.bitSize ^ 3`).
+3. **Optimistic with Coupling Constraints to Optimistic without Coupling Constraints (`Section 3.2`)**:
+   - Proves the exact-penalty reformulation `penalizedCoupledOptimistic` (Theorem 3.4 / Corollary 2.3 of Henke et al., 2025) unconditionally from LP strong duality, basic feasible solution attainment, KKT polyhedral decomposition, and integer Cramer bounds, establishing existence of a positive rational penalty parameter `κ` of polynomial bit-encoding size (`≤ 32 * P.bitSize ^ 3 + 12`) under Standing Assumptions (i)–(iii), bilevel feasibility, and uncoupled objective lower-boundedness.
+4. **Optimistic without Coupling Constraints to Pessimistic without Coupling Constraints (`Section 3.3`)**:
+   - Formalizes the auxiliary single-coupling-constraint optimistic problem `epsilonCoupledOptimistic` (Eqs. 11–12, including explicit $\varepsilon \ge 0$ in Eq. 12; Lemma 3.5), its penalized uncoupled optimistic counterpart `epsilonUncoupledOptimistic` (Eq. 13; Lemma 3.6 proved unconditionally under Standing Assumptions (i)–(iii) alone via a fixed `(D, f, d)` integer-scaled dual bound, as well as under lower-level objective attainment `_of_attains`), equivalence with the uncoupled pessimistic formulation `epsilonUncoupledPessimistic` for every `κ` (Eq. 14; Proposition 3.7), and the combined polynomial-size reduction (`exists_poly_penalty_uncoupledOptimistic_to_pessimistic`, Theorem 3.8).
+5. **End-to-End Composition (`Section 3` / Figure 1)**:
+   - Composes Sections 3.1–3.3 in `coupledPessimistic_to_uncoupledOptimistic_poly` and `coupledPessimistic_to_uncoupledPessimistic_poly` under only `P.SatisfiesStandingAssumptions` and bilevel feasibility `∃ x, P.toReal.IsFeasible x` (with an explicit non-vacuity witness on `fin2WitnessCoupledPessimistic`). See `## Formalization Notes` for the two explicit hypotheses in Theorem 3.4.
+
+## Module Map
+
+- `Papers/arxiv_2503_01563.lean`: root module re-exporting all formalization components.
+- `Papers/arxiv_2503_01563/Defs.lean`: parametric lower-level LP, compactness/attainment lemmas, rational bit-encoding sizes, the four linear bilevel problem structures, and standing assumptions (i)–(iii).
+- `Papers/arxiv_2503_01563/Epigraph.lean`: Stein epigraph reformulation for coupled pessimistic problems with follower-dependent objectives and `Fin 2 × Fin 2` witnesses.
+- `Papers/arxiv_2503_01563/PessimisticToOptimistic.lean`: Section 3.1 reformulation from coupled pessimistic to coupled optimistic linear bilevel optimization (Lemma 3.1, Corollary 3.2, Theorem 3.3).
+- `Papers/arxiv_2503_01563/CramerVertex.lean`: basic primal feasible solutions, finiteness, and integer Cramer vertex size bounds.
+- `Papers/arxiv_2503_01563/PenalizedCoupledDef.lean`: exact-penalty uncoupled optimistic reformulation `penalizedCoupledOptimistic` and bit-size bounds.
+- `Papers/arxiv_2503_01563/PolyhedralCover.lean`: rational denominator clearing, KKT polyhedral cover, and weak-duality slack bounds.
+- `Papers/arxiv_2503_01563/OptimisticToUncoupled.lean`: Section 3.2 polynomial-sized exact penalty theorem (`exists_poly_penalty_coupledOptimistic_eq`, Theorem 3.4).
+- `Papers/arxiv_2503_01563/OptimisticToPessimistic.lean`: Section 3.3 reformulation from uncoupled optimistic to uncoupled pessimistic linear bilevel optimization (Lemma 3.5, Lemma 3.6, Proposition 3.7, Theorem 3.8).
+- `Papers/arxiv_2503_01563/MainEquivalence.lean`: end-to-end Section 3 reformulations, non-vacuity instantiation, and compiling counterexamples documented in `## Formalization Notes`.

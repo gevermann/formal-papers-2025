@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.12220"
+  description: "Lean 4 formalization of \"RELift: Learned Coarse-to-Fine Propagators for Time-Dependent PDEs with Applications to Electron Dynamics\" (arXiv:2509.12220, 2026-03-13 revision)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "RELift: Learned Coarse-to-Fine Propagators for Time-Dependent PDEs with Applications to Electron Dynamics"
+    authors:
+      - "Hardeep Bassi"
+      - "Yuanran Zhu"
+      - "Erika Ye"
+      - "Pu Ren"
+      - "Alec Dektor"
+      - "Michael W. Mahoney"
+      - "Harish S. Bhat"
+      - "Chao Yang"
+    id: "https://arxiv.org/abs/2509.12220"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2509.12220"
+    source_category: "arxiv"
+    arxiv: "2509.12220"
+    submitted_date: "2026-03-13"
+    updated_date: "2026-03-17"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): Appendix A unnumbered subgrid vorticity display omits fourth cross-scale term Pi_> B(omega_>, omega_<) (repaired in four-term identity with constructive counterexample); Appendix C CFL display omits 1/h grid-spacing factor (repaired in waveLeapfrogEnergy2D_nonneg_of_cfl with constructive counterexample waveLeapfrogEnergy2D_cfl_counterexample)."
+
+review:
+  status: "agent-reviewed"

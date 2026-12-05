@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2503_03525"
+  description: "Lean 4 formalization of Nam Anh Nguyen and Arnold Reusken, *Discretization error analysis for a radially symmetric harmonic map heat flow problem* (`arXiv:2503.03525v2`, *IMA Journal of Numerical Analysis*, DOI: `10.1093/imanum/draf078`)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Discretization error analysis for a radially symmetric harmonic map heat flow problem"
+    authors:
+      - "Nam Anh Nguyen"
+      - "Arnold Reusken"
+    id: "https://arxiv.org/abs/2503.03525"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.03525"
+    source_category: "arxiv"
+    arxiv: "2503.03525"
+    arxiv_version: "v2"
+    language: "en"
+    note: "source_tarball_sha256=a807acd6f492c1cdbe544a70b49617f5ae5184d3023961d3a11ae19287b38b6a"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, linter, and standard-axiom checks."

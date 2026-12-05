@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2501_04711"
+  description: "Complete zero-sorry, zero-megatheorem Lean 4 formalization of \"Quasi-Newton Method for Set Optimization Problems with Set-Valued Mapping Given by Finitely Many Vector-Valued Functions\" (arXiv:2501.04711), covering proper-cone set orderings, Gerstewitz scalarization, partition-induced VOP subproblems, vector BFGS updates, Algorithm 1 global convergence, local Q-superlinear convergence, Examples 6.1–6.7, a joint-hypothesis non-vacuity witness, and compiled counterexamples plus sharp repaired theorems for all source statement discrepancies."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quasi-Newton Method for Set Optimization Problems with Set-Valued Mapping Given by Finitely Many Vector-Valued Functions"
+    authors:
+      - "Debdas Ghosh"
+      - "Anshika"
+      - "Jen-Chih Yao"
+      - "Xiaopeng Zhao"
+    id: "arxiv:2501.04711"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2501.04711"
+    source_category: "arxiv"
+    arxiv: "2501.04711"
+    arxiv_version: "v1"
+    submitted_date: "2024-12-29"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified under standard Lean axioms (propext, Classical.choice, Quot.sound) with 0 sorrys and 0 megatheorems across 8 leaf modules re-exported by Papers/arxiv_2501_04711.lean, including concrete joint-hypothesis non-vacuity witness joint_headline_witness and 6 compiled counterexample/repair pairs documented in Papers/arxiv_2501_04711/README.md."

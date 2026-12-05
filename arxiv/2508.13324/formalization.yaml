@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.13324"
+  description: "Lean 4 formalization of \"Generalized Algebra Grounded on Nonadditive Entropies\" (arXiv:2508.13324)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Generalized Algebra Grounded on Nonadditive Entropies"
+    authors:
+      - "Leandro Lyra Braga Dognini"
+      - "Constantino Tsallis"
+    id: "https://arxiv.org/abs/2508.13324"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.13324v2"
+    source_category: "arxiv"
+    arxiv: "2508.13324"
+    arxiv_version: "v2"
+    submitted_date: "2025-08-18"
+    updated_date: "2025-12-18"
+    doi: "10.1063/5.0297601"
+    venue: "Journal of Mathematical Physics (2025)"
+    note: "source_tarball_sha256=372dd561105c1aa60116e20c7c773c6b557049ec8c51b2abe645f84949dfed77"
+
+classification:
+  arxiv:
+    - "cond-mat.stat-mech"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

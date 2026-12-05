@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.05801"
+  description: "Lean 4 formalization of \"Generalized capillary-rise models: existence and fast solvers in integral Hölder spaces\" (arXiv:2510.05801)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Generalized capillary-rise models: existence and fast solvers in integral Hölder spaces"
+    authors:
+      - "Josefa Caballero"
+      - "Łukasz Płociniczak"
+      - "Kishin Sadarangani"
+    id: "https://arxiv.org/abs/2510.05801"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.05801"
+    source_category: "arxiv"
+    arxiv: "2510.05801"
+    arxiv_version: "v1"
+    submitted_date: "2025-10-07"
+    updated_date: "2025-10-07"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "math.CA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

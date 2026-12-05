@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.10939"
+  description: "Lean 4 formalization of \"On connected subsets of a convergence space\" (arXiv:2506.10939)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On connected subsets of a convergence space"
+    authors:
+      - "Bryan Castro Herrejón"
+      - "Frédéric Mynard"
+    id: "https://arxiv.org/abs/2506.10939"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.10939"
+    source_category: "arxiv"
+    arxiv: "2506.10939"
+    arxiv_version: "v1"
+    submitted_date: "2025-06-12"
+    updated_date: "2025-10-01"
+    doi: "10.3390/ijt2030013"
+    venue: "Int. J. Topol. 2025, 2(3), 13"
+    note: "source_tarball_sha256=a6ae4e8650c7c32a151f8d87e885e5ebc019996af1d0b5dfb2d545606db18d76"
+
+classification:
+  arxiv:
+    - "math.GN"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.18125"
+  description: "Lean 4 formalization of \"Elastohydrodynamic instabilities of a soft robotic arm in a viscous fluid\" (arXiv:2510.18125)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Elastohydrodynamic instabilities of a soft robotic arm in a viscous fluid"
+    authors:
+      - "Mohamed Warda"
+      - "Ronojoy Adhikari"
+    id: "https://arxiv.org/abs/2510.18125"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.18125"
+    source_category: "arxiv"
+    arxiv: "2510.18125"
+    arxiv_version: "v2"
+    doi: "10.1103/c914-x8r2"
+    venue: "Phys. Rev. Research 8, 013229 (2026)"
+    note: "source_tarball_sha256=0c9521e7aafc288aff560544d5df5daa392ae7aa52155bbf1d097857e99e2c1d"
+
+classification:
+  arxiv:
+    - "cond-mat.soft"
+    - "math-ph"
+    - "math.MP"
+    - "physics.class-ph"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

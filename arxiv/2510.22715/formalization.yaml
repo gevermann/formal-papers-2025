@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.22715"
+  description: "Lean 4 formalization of \"The Iterates of Nesterov's Accelerated Algorithm Converge in The Critical Regimes\" (arXiv:2510.22715v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Iterates of Nesterov's Accelerated Algorithm Converge in The Critical Regimes"
+    authors:
+      - "Radu Ioan Boț"
+      - "Jalal Fadili"
+      - "Dang-Khoa Nguyen"
+    id: "https://arxiv.org/abs/2510.22715"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.22715"
+    source_category: "arxiv"
+    arxiv: "2510.22715"
+    arxiv_version: "v3"
+    submitted_date: "2026-09-14"
+    updated_date: "2026-09-15"
+    note: "source_tarball_sha256=bf66759d122c75f436c6557a68a10065bbe19ee9157c9e76c2bcfc15669248d4"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2511.16799"
+  description: "Lean 4 formalization of \"Labeled histories and maximally probable labeled topologies with multifurcation\" (arXiv:2511.16799)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Labeled histories and maximally probable labeled topologies with multifurcation"
+    authors:
+      - "Emily H. Dickey"
+      - "Noah A. Rosenberg"
+    id: "https://arxiv.org/abs/2511.16799"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2511.16799"
+    source_category: "arxiv"
+    arxiv: "2511.16799"
+    arxiv_version: "v1"
+    submitted_date: "2025-11-20"
+    updated_date: "2025-11-24"
+    venue: "arXiv q-bio.PE (2025)"
+
+classification:
+  arxiv:
+    - "q-bio.PE"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

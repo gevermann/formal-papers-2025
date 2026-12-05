@@ -1,0 +1,110 @@
+# Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions
+
+Lean 4 formalization of Jan Giesselmann and Hendrik Ranocha, *Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions*.
+
+## Formalization Notes
+
+The notes below record mathematical statement discrepancies identified in the compiled LaTeX source `rel_energy_hyperbolization__arXiv.tex` (`arXiv:2508.04112v2`, published in *The SMAI Journal of Computational Mathematics*, Vol. 12, 2026, pp. 75–102) during formalization in Lean 4, together with explicit compiling counterexamples and amended formulations.
+
+1. **Section 2 — Eigenvalue formula for the mixed space-time system (`rel_energy_hyperbolization__arXiv.tex`, line 314)**:
+   - **Printed statement**: The Jacobian eigenvalues of the mixed hyperbolic BBM relaxation system (Section 2, eq. `eq:mixed_hyperbolic`) are displayed as
+     `τ` and `(1 / 2) f'(q_0) ± √((f'(q_0))^2 + 4 τ⁻¹)`.
+   - **Note**: The factor `(1 / 2)` is omitted from the radical term (or equivalently `1 / 2` does not enclose the `± √(...)` term), so the displayed expression is not an eigenvalue of the `3 × 3` flux Jacobian.
+   - **Counterexample (`Papers.arxiv_2508_04112.not_eigenvalue_printed_mixed_formula`, `MixedSpaceTimeDefs.lean`)**: On `f(a) = a^2 / 2` and `τ = 1`, at `q_0 = 0` (`f'(0) = 0`) the printed formula yields `2`, for which `det(A - 2I) = -3 ≠ 0` (so `2` is not an eigenvalue).
+   - **Amended formalization**: `Papers.arxiv_2508_04112.mixedEigenval` uses `(a ± √(a^2 + 4 / τ)) / 2`, proved in `mixedFluxJacobian_mulVec_mixedEigenvec`, `linearIndependent_mixedEigenvec`, and `det_mixedFluxJacobian_sub_smul` to give three real eigenvectors forming a basis of `ℝ^3` for all `a : ℝ` and `τ > 0`.
+
+2. **Section 3.1 — Unmodified initial data and `m = 1, μ > 0` in Theorem 3.2 (`rel_energy_hyperbolization__arXiv.tex`, lines 851–867; residual system, line 746)**:
+   - **Printed statement**: Theorem 3.2 takes `q|_{t=0} = (u_0, ∂_x u_0, ..., ∂_x^{m-1} u_0)` for odd `m ∈ ℕ` and `μ ≥ 0` and asserts that the three-term error functional, whose last term is `√τ ‖σ_0 ∂_x^{m-1} u - μ ∂_x u - σ_0 q_{m-1}‖_{L^∞(0,T;L^2(Ω))}`, is `O(τ)`. In addition, the odd-order residual system (line 746) prints `- δ_{j,1} σ_0 μ q̄_1` rather than `- δ_{j,1} μ q̄_1`.
+   - **Note**: For `μ > 0` and `m ≥ 3`, the approximate state satisfies `σ_0 q̄_{m-1} = σ_0 ∂_x^{m-1} u - μ ∂_x u + O(τ)` (line 783), so unmodified initial data `q_{m-1}|_{t=0} = ∂_x^{m-1} u_0` introduces an `O(1)` mismatch `(q_{m-1} - q̄_{m-1})|_{t=0} = σ_0 μ ∂_x u_0 + O(τ)` weighted by `τ / 2` in the relative energy `η(q, q̄)|_{t=0}`. Consequently, the combined error behaves as `O(√τ)` rather than `O(τ)`. Moreover, when `m = 1` and `μ > 0`, the 1-component hyperbolic system contains no `-μ ∂_{xx} u` dissipation term, so `‖u - q_0‖_{L^∞(0,T;L^2(Ω))}` does not converge to `0` as `τ → 0⁺`. (When `μ = 0`, such as for KdV and Gardner, the initial-data discrepancy vanishes and `O(τ)` holds for all odd `m`.)
+   - **Counterexamples (`SpatialOddCounterexample.lean`)**:
+     - `Papers.arxiv_2508_04112.not_convergence_spatial_odd_unmodified_init_of_mu_pos`: Exhibits a smooth `2π`-periodic solution (`m = 3`, `μ = 1`, `σ_0 = 1`, `f = 0`, `u(t, x) = exp(-t) sin(x + t)`) and exact smooth `2π`-periodic matrix-exponential entropy solutions `q τ` with unmodified initial data `(u_0, ∂_x u_0, ∂_x^2 u_0)`, proving that the three-term error norm is bounded below by `√(π τ)` and hence is not `O(τ)`.
+     - `Papers.arxiv_2508_04112.not_convergence_spatial_odd_m_eq_one`: Exhibits a smooth `2π`-periodic solution (`m = 1`, `μ = 1`, `σ_0 = 1`, `f = 0`, `u(t, x) = exp(-t) sin(x - t)`) and exact `τ`-independent entropy solutions `q_0(t, x) = sin(x - t)` with `q_0(0) = u_0`, proving `‖u - q_0‖_{L^∞(0,1;L^2(T))} ≥ (1 - exp(-1/2)) √π > 0` for all `τ > 0`, falsifying convergence.
+   - **Amended formalization (`SpatialOdd.lean`, `SpatialOddCounterexample.lean`)**:
+     - `oddApproxJet` satisfies the odd-order hyperbolic system exactly (`evalJetPoly_oddApproxJet_aux_eq`, without the extraneous `σ_0` in line 746);
+     - `convergence_spatial_odd_wellPrepared` proves `O(τ)` convergence for `Odd m`, `3 ≤ m`, `μ ≥ 0` under `spatialOddWellPreparedInit` (where component `m - 1` is `∂_x^{m-1} u_0 - σ_0 μ ∂_x u_0`);
+     - `convergence_spatial_odd_mu_zero` proves `O(τ)` convergence for all `Odd m` when `μ = 0` with unmodified initial data;
+     - `convergence_spatial_odd_unmodified_sqrt` proves the sharp `O(√τ)` rate for `Odd m`, `3 ≤ m`, `μ ≥ 0` under unmodified initial data.
+
+3. **Section 3.2 — Unmodified initial data in Theorem 3.3 and approximate-jet primitive formulas (`rel_energy_hyperbolization__arXiv.tex`, lines 1224–1235, 1257, Theorem 3.3 at lines 1284–1294)**:
+   - **Printed statement**: Lines 1224–1235 print `Q_1 = u + τ ∂_t P_3`, `Q_4 = ∂_x^3 u - τ ∂_{txx} u - ∂_x u - τ ∂_t Q_3`, and `q̄_0 = u + τ ∂_t P_3 - τ ∂_t Q_4`, line 1257 writes `∑_{j=1}^3 (q_j - q̄_j)^2` in the relative energy, and Theorem 3.3 assumes unmodified initial data `q|_{t=0} = (u_0, ∂_x u_0, ..., ∂_x^4 u_0)` and asserts `O(τ)` convergence for `‖u - q_0‖_{L^∞ L^2} + ∑_{j=1}^3 √τ ‖∂_x^j u - q_j‖_{L^∞ L^2}`.
+   - **Note**: In the Kawahara residual system (lines 1207–1212), exact cancellation of the auxiliary residuals requires `Q_1 = u - τ ∂_t P_3`, `Q_4 = q̄_3 - q̄_1 + τ ∂_t Q_1`, and `q̄_0 = Q_1 + τ ∂_t Q_4` (so `q̄_0 = u - τ ∂_t P_3 + τ ∂_t Q_4`), and the conserved relative energy sums over `j = 1, ..., 4`. Moreover, since `q̄_4 = ∂_x^4 u - ∂_x^2 u + O(τ)` (line 1238), unmodified initial data `q_4|_{t=0} = ∂_x^4 u_0` introduces an `O(1)` mismatch `e_4(0) = ∂_x^2 u_0` whose `τ`-energy transfers via `τ ∂_t e_1 = ∂_x e_1 - ∂_x e_3 + e_4` to produce an `Ω(1)` growth in `e_1` (hence `√τ ‖∂_x u - q_1‖_{L^∞ L^2} = Ω(√τ)`) by time `t = τ`.
+   - **Counterexample (`Papers.arxiv_2508_04112.not_convergence_kawahara_unmodified_init`, `KawaharaCounterexample.lean`)**: For the nonlinear Kawahara equation (`f(u) = u^2 / 2`, constructed as a non-constant smooth `2π`-periodic steady solution `u` with non-vanishing first Fourier cosine mode in `∂_x^2 u_0`) and exact smooth `2π`-periodic entropy solutions `q τ` (constructed via Nishida–Picard analyticity on the hyperbolic Kawahara Cauchy problem in `PeriodicAnalyticPDE.lean`) initialized at the unmodified tuple `(u_0, ∂_x u_0, ∂_x^2 u_0, ∂_x^3 u_0, ∂_x^4 u_0)`, the sum `‖u - q_0‖_{L^∞ L^2} + ∑_{j=1}^3 √τ ‖∂_x^j u - q_j‖_{L^∞ L^2}` fails to be `O(τ)` as `τ → 0⁺`.
+   - **Amended formalization (`Kawahara.lean`, `KawaharaCounterexample.lean`)**: `kawaharaApproxJet` implements the corrected signs and solves all four auxiliary equations identically (`evalJetPoly_kawaharaApproxJet_eq_{one,two,three,four}`); `convergence_kawahara_wellPrepared` (and `convergence_gen_kawahara_wellPrepared`) proves `O(τ)` convergence across all five components under `kawaharaWellPreparedInit u_0` (`q_4|_{t=0} = ∂_x^4 u_0 - ∂_x^2 u_0`), while `convergence_kawahara_unmodified_sqrt` proves the sharp `O(√τ)` bound for unmodified initial data.
+
+4. **Section 3.3 — Sign discrepancies in the baseline Hamiltonian and hyperbolic skew operator (`rel_energy_hyperbolization__arXiv.tex`, lines 1455 and 1513–1519)**:
+   - **Printed statement**: Line 1455 displays the baseline generalized Kawahara Hamiltonian as
+     `H(u) = ∫ (F(u) + (1 / 2) (∂_x u)^2 - (1 / 2) (∂_x^2 u)^2) dx`,
+     and lines 1513–1519 display the hyperbolic skew-symmetric operator as
+     `J = diag(-∂_x, -τ⁻¹ ∂_x, -τ⁻¹ ∂_x, +τ⁻¹ ∂_x, +τ⁻¹ ∂_x)`.
+   - **Note**: In the baseline Hamiltonian, integrating `+(1 / 2) (∂_x u)^2` by parts gives `-∂_x^2 u` in `δH(u)`, so `-∂_x δH(u)` produces `+∂_x^3 u` rather than `-∂_x^3 u` in `∂_t u = -∂_x f(u) - ∂_x^3 u + ∂_x^5 u` (the generalized Kawahara equation). In the hyperbolic operator `J`, rows 4 and 5 require `-τ⁻¹ ∂_x` (matching rows 2 and 3) both for `J δI(q) = -∂_x q` (`δI(q)_j = τ q_j`) and to recover the hyperbolic generalized Kawahara system from `J δH(q)`.
+   - **Counterexamples (`RelativeEquilibrium.lean`)**:
+     - `Papers.arxiv_2508_04112.printedBaselineHamiltonian_sign_counterexample`: Evaluates `scalarSkewOp (printedBaselineVarDeriv σ u)` against `genKawaharaRhs σ u` on `u(x) = sin x` on `AddCircle (2π)` and proves inequality.
+     - `Papers.arxiv_2508_04112.printedHyperbolicSkewOp_sign_counterexample`: Proves on smooth `2π`-periodic mean-zero fields `q_I = (0, 0, 0, sin, sin)` and `q_H = (sin, ..., sin)` that `printedHyperbolicSkewOp` disagrees with `-∂_x q_I` in component 3 and with `hyperbolicKawaharaRhs` in components 3 and 4.
+   - **Amended formalization (`RelativeEquilibrium.lean`)**: `repairedBaselineHamiltonian` (with `-(1 / 2) (∂_x u)^2`) and `repairedHyperbolicSkewOp` (`diag(-∂_x, -τ⁻¹ ∂_x, -τ⁻¹ ∂_x, -τ⁻¹ ∂_x, -τ⁻¹ ∂_x)`) satisfy `scalarSkewOp_repairedBaselineVarDeriv`, `repairedHyperbolicSkewOp_invariantVarDeriv`, `repairedHyperbolicSkewOp_varDeriv_eq_rhs`, and exact conservation along smooth periodic solutions (`IsSmoothHyperbolicKawaharaOn.hyperbolicKawaharaInvariant_eq_init`, `IsSmoothHyperbolicKawaharaOn.hyperbolicKawaharaHamiltonian_eq_init`).
+
+5. **Section 3.5 — Energy normalization and misreferenced equations in Theorem 3.7 (`rel_energy_hyperbolization__arXiv.tex`, line 1823 and Theorem 3.7, lines 1919–1924)**:
+   - **Printed statement**: Line 1823 displays `η(q) := ∫ (q_0^2 + τ q_1^2 + τ q_2^2 + τ q_3^2) dx` (missing the `1 / 2` factor used in lines 1825, 1844, and 1893), and Theorem 3.7 states: "Let `u ∈ W^{4,∞}((0,T) × Ω)` be a solution to the odd-order spatial equation ... Let `q` be an entropy solution to the odd-order hyperbolic system with `q|_{t=0} = (u_0, ∂_x u_0, ..., ∂_x^{m-1} u_0)`."
+   - **Note**: Theorem 3.7 clearly intends the Kuramoto–Sivashinsky equation (`∂_t u + ∂_x(u^2/2) + ∂_x^2 u + ∂_x^4 u = 0`), its 4-component hyperbolic approximation, and the 4-component initial tuple `(u_0, ∂_x u_0, ∂_x^2 u_0, ∂_x^3 u_0)`. Literal solutions of the Kuramoto–Sivashinsky equation do not solve the odd-order spatial equation (`m = 3`).
+   - **Counterexample (`Papers.arxiv_2508_04112.ks_wave_not_spatial_odd_limit`, `KuramotoSivashinsky.lean`)**: Constructs a period `L > 0` and a non-constant smooth periodic steady solution of the Kuramoto–Sivashinsky equation and proves that it does not satisfy the 3rd-order odd-order spatial equation for any `σ_0 ≠ 0`.
+   - **Amended formalization (`KuramotoSivashinskyDefs.lean`, `KuramotoSivashinsky.lean`)**: Formulates the `1/2`-weighted energy `weightedQuadraticEntropy (ksWeights τ)` and proves `O(τ)` convergence (`convergence_kuramoto_sivashinsky`, `convergence_gen_ks`, `convergence_gen_ks_of_compact_range`) for the Kuramoto–Sivashinsky equation and its 4-component hyperbolic system with `q|_{t=0} = (u_0, ∂_x u_0, ∂_x^2 u_0, ∂_x^3 u_0)`.
+
+6. **Minor notational typos resolved without changing theorem conclusions**:
+   - **Remark 3.4 (line 1303)**: Prints `C |q_0 - q_0|^2` in the Taylor remainder bound instead of `C |q_0 - q̄_0|^2` (Remark 2.2 at line 450 already prints `C |q_0 - q̄_0|^2` in v2; `not_remark_printed_zero_rhs_burgersFlux` verifies that the zero RHS fails while `|q_0 - q̄_0|^2` holds with `C = 1 / 2`; `convergence_mixed_of_compact_range` and `convergence_gen_kawahara_of_compact_range` prove the intended `C^2` compact-range theorems).
+   - **Section 3.4 (lines 1631, 1656, 1695, and 1705–1706)**: Line 1631 loops `k ∈ {1, ..., m / 2}` (where step 2 at `k = m / 2 - 1` already constructs `q̄_0`), line 1656 writes `(m - 1 ± k) / k` instead of `(m - 1 ± k) / 2`, line 1695 prints `(q_{m-j-1} - q_{m-j-1})`, and lines 1705–1706 print `-σ_0 (-1)^{m/2} ∫ q_{m/2}^2 dx + τ^2 ∫ R^2 dx + η(q, q̄)` instead of `-σ_0 (-1)^{m/2} ∫ (q_{m/2} - q̄_{m/2})^2 dx` with `τ^2/2` and `‖∂_x q̄_0‖_{L^∞} η(q, q̄)`. All of these leave line 1708 and Theorem 3.5 (`convergence_spatial_even` in `SpatialEvenWitness.lean`) valid as stated.
+
+## Source & Attribution
+
+- **Title**: *Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions*
+- **Author(s)**: Jan Giesselmann, Hendrik Ranocha
+- **Copyright**: Copyright © 2026 Jan Giesselmann, Hendrik Ranocha (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2508.04112v2 (`arXiv:2508.04112v2`); DOI: https://doi.org/10.5802/jcm.144; The SMAI Journal of Computational Mathematics, Volume 12 (2026), pp. 75-102
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All declarations live in `namespace Papers.arxiv_2508_04112`, built on `Mathlib` and `TauCeti` (`AddCircle L` periodic spatial domain, `TauCeti.Wkp` periodic Sobolev spaces on the overlapping cylinder `(0, T) × (-L, 2L)`, weak derivatives, and `Grönwall` estimates). Every theorem, construction, smooth periodic witness, and counterexample is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
+
+**Formalized scope**:
+- **Section 2 (Mixed space-time dispersive PDEs)**: `IsMixedLimitSolution`, `IsBBMSolution`, `u ↦ u + 1` drift shift (`isBBMSolution_add_one_iff`), hyperbolic relaxation system `IsMixedEntropySolution`, energy conservation (`hasDerivAt_mixedEnergy_of_classical`), global flux-Jacobian diagonalizability (`linearIndependent_mixedEigenvec`, `det_mixedFluxJacobian_sub_smul`), approximate state `mixedApproxState`, `O(τ)` convergence (`convergence_mixed`, `convergence_mixed_full`, compact-range `C^2` extension `convergence_mixed_of_compact_range`), and smooth non-constant `2π`-periodic witness (`exists_nonconst_mixed_convergence_witness`).
+- **Section 3 (Purely spatial higher-order PDEs)**:
+  - **Odd leading order (Section 3.1)**: `IsSpatialOddLimitSolution` (covering `IsKdVLimitSolution`, `IsKdVBurgersLimitSolution`, `IsGardnerLimitSolution`), hyperbolic relaxation `IsSpatialOddEntropySolution`, classical energy balance (`hasDerivAt_spatialOddEnergy_of_classical`), two-step symbolic jet `oddApproxJet` for arbitrary odd `m = 2p + 1 ≥ 3`, repaired `O(τ)` convergence with well-prepared initial data (`convergence_spatial_odd_wellPrepared`), `O(τ)` convergence when `μ = 0` (`convergence_spatial_odd_mu_zero`), sharp `O(√τ)` rate under unmodified initial data (`convergence_spatial_odd_unmodified_sqrt`), compact-range `C^2` extension (`convergence_spatial_odd_of_compact_range`), counterexamples for `μ > 0` with unmodified data (`not_convergence_spatial_odd_unmodified_init_of_mu_pos`) and `m = 1` (`not_convergence_spatial_odd_m_eq_one`), and non-constant witness (`exists_nonconst_spatial_odd_convergence_witness`).
+  - **Kawahara and generalized Kawahara (Section 3.2)**: `IsKawaharaLimitSolution`, `IsGenKawaharaLimitSolution`, naive relaxation energy-rate obstructions (`hasDerivAt_kawaharaNaive1Energy_of_classical`, `hasDerivAt_kawaharaNaive2Energy_of_classical`), proposed energy-conservative 5-component relaxation `IsGenKawaharaEntropySolution`, global flux-Jacobian diagonalizability (`linearIndependent_kawaharaEigenvec`), symbolic jet `kawaharaApproxJet`, repaired `O(τ)` convergence (`convergence_kawahara_wellPrepared`, `convergence_gen_kawahara_wellPrepared`, `convergence_gen_kawahara_of_compact_range`), sharp `O(√τ)` convergence for unmodified initial data (`convergence_kawahara_unmodified_sqrt`), non-constant nonlinear steady-wave witness (`exists_nonconst_kawahara_wellPrepared_witness`), and unmodified-data `O(τ)` counterexample (`not_convergence_kawahara_unmodified_init`).
+  - **Relative equilibrium structure (Section 3.3)**: Repaired generalized Kawahara Hamiltonian (`repairedBaselineHamiltonian`), repaired 5-component skew-symmetric operator (`repairedHyperbolicSkewOp`), mean-zero periodic primitive `periodicPrimitive` and skew-adjointness, Gateaux variational derivatives (`hasDerivAt_repairedBaselineHamiltonian`, `hasDerivAt_hyperbolicKawaharaHamiltonian`, `hasDerivAt_hyperbolicKawaharaInvariant`), exact Hamiltonian and quadratic-invariant conservation along smooth periodic solutions (`IsSmoothHyperbolicKawaharaOn.hyperbolicKawaharaHamiltonian_eq_init`, `.hyperbolicKawaharaInvariant_eq_init`), and counterexamples to both sign typos (`printedBaselineHamiltonian_sign_counterexample`, `printedHyperbolicSkewOp_sign_counterexample`).
+  - **Even leading order (Section 3.4)**: `IsSpatialEvenLimitSolution` (covering `IsLinearBiharmonicLimitSolution`), dissipative hyperbolic relaxation `IsSpatialEvenEntropySolution`, classical energy dissipation (`hasDerivAt_spatialEvenEnergy_of_classical`), two-step symbolic jet `evenApproxJet` for arbitrary even `m = 2p ≥ 2`, `O(τ)` convergence (`convergence_spatial_even`, `convergence_spatial_even_of_compact_range`), and smooth non-constant `2π`-periodic bi-harmonic witness (`exists_nonconst_biharmonic_convergence_witness`).
+  - **Kuramoto–Sivashinsky (Section 3.5)**: `IsKSLimitSolution`, `IsGenKSLimitSolution`, Ketcheson–Biswas energy-rate obstruction (`hasDerivAt_ketchesonBiswasKSEnergy_of_classical`), proposed 4-component relaxation `IsGenKSEntropySolution` with exponential energy control (`ksEnergy_deriv_le_quarter_l2`), global Jacobian diagonalizability (`linearIndependent_ksEigenvec`), symbolic jet `ksApproxJet`, repaired `O(τ)` convergence (`convergence_kuramoto_sivashinsky`, `convergence_gen_ks`, `convergence_gen_ks_of_compact_range`), odd-order equation discrepancy (`ks_wave_not_spatial_odd_limit`), and smooth periodic witnesses (`exists_nonconst_steady_ks_limit_solution`, `exists_nonconst_gen_ks_convergence_witness`).
+
+**Out of formalization scope**: The numerical summation-by-parts (SBP), additive Runge–Kutta (ARK), and local discontinuous Galerkin (LDG) discretizations, Julia implementation references, and numerical convergence plots in Sections 2.3, 3.1.1–3.1.3, 3.2.1–3.2.2, 3.3 (error-growth plots and the unstated PDE stability estimates referenced from Durán–Sanz-Serna), 3.4.1, and 3.5.1.
+
+## Module Structure
+
+| Module | Role / Source Coverage |
+|:--- |:--- |
+| `Papers/arxiv-2508.04112.lean` | Root umbrella module exporting all formalized paper modules |
+| `PeriodicSobolev.lean` | Periodic covers (`spaceCover`, `spacetimeCover`), `MemPeriodicWkp`, `MemPeriodicSpaceWkp`, `MemW2InftyLoc`, weak derivatives, and `L^2` initial trace |
+| `PeriodicSpacetimeTrace.lean` | Weak partial trace calculus (`weakPartialTrace`), spacetime integration by parts, and `L^∞(0, T; L^2)` trace regularity |
+| `PeriodicSpacetimeJet.lean` | Higher-order iterated spacetime weak derivatives and initial trace compatibility |
+| `PeriodicSpacetimeCutoff.lean` | Nonnegative time cutoff mollification and weak-formulation testing on `(0, T) × AddCircle L` |
+| `RelativeEnergy.lean` | Quadratic relative-energy functionals `weightedQuadraticEntropy`, `weightedRelEntropySpatial`, `weightedRelEntropyInit`, and Dafermos entropy-solution framework |
+| `RelativeEnergySmoothTest.lean` | Weak relative-energy test-field bounds (`IsSmoothApproxTestField`, `IsBoundedSmoothApproxTestField`) and cutoff flux inequalities |
+| `RelativeEnergyMaster.lean` | Master relative-entropy Grönwall stability theorems (`weightedRelEntropy_gronwall_of_{l2,bounded,mixed}`) |
+| `CutoffTestBridge.lean` | Bridges between cutoff test fields, weak derivatives, and `L^∞(L^2)` convergence rates |
+| `FormalJetCalculus.lean` | Symbolic `τ`-power derivative-jet polynomials (`JetPoly`, `evalJetPoly`, `evalJetInit`, `dx`, `dt`, `tauDt`, `antiDx`) |
+| `MixedSpaceTimeDefs.lean` | Section 2 PDE/relaxation definitions, mixed Jacobian hyperbolicity, `mixedApproxState`, and line 314 / Remark 2.2 counterexamples |
+| `MixedSpaceTime.lean` | Section 2 convergence theorems (Theorem 2.1, Remark 2.2) and smooth `2π`-periodic witness |
+| `SpatialOdd.lean` | Section 3.1 PDE/relaxation definitions, KdV/KdV-Burgers/Gardner specializations, `oddApproxJet`, and relative-energy Grönwall bound |
+| `SpatialOddCounterexample.lean` | Section 3.1 repaired convergence theorems (Theorem 3.2), unmodified-data and `m = 1` counterexamples, and witness |
+| `KawaharaDefs.lean` | Section 3.2 PDEs, naive systems vs. proposed conservative system, and 5 × 5 Jacobian diagonalizability |
+| `Kawahara.lean` | Section 3.2 symbolic jet `kawaharaApproxJet` and repaired `O(τ)` / `O(√τ)` convergence theorems (Theorem 3.3, Remark 3.4) |
+| `PeriodicWaveWitnesses.lean`, `AnalyticWienerMode.lean`, `NishidaPicardSolver.lean`, `PeriodicAnalyticPDE.lean` | Lyapunov–Schmidt steady periodic waves for Kawahara and analytic Wiener-norm Cauchy solver for the hyperbolic Kawahara system |
+| `KawaharaCounterexample.lean` | Section 3.2 non-constant nonlinear well-prepared witness and unmodified-data `O(τ)` counterexample |
+| `RelativeEquilibrium.lean` | Section 3.3 Hamiltonian / relative-equilibrium structure, conservation laws, and sign-error counterexamples |
+| `SpatialEven.lean` | Section 3.4 even-order PDEs, dissipative relaxation, symbolic jet `evenApproxJet`, and relative-energy Grönwall bound |
+| `SpatialEvenWitness.lean` | Section 3.4 `O(τ)` convergence theorems (Theorem 3.5) and smooth linear bi-harmonic witness |
+| `KuramotoSivashinskyDefs.lean` | Section 3.5 PDEs, Ketcheson–Biswas obstruction, conservative-growth relaxation, 4 × 4 Jacobian diagonalizability, and `ksApproxJet` |
+| `KuramotoSivashinskyWitness.lean`, `KuramotoSivashinsky.lean` | Section 3.5 steady wave existence, odd-order PDE discrepancy counterexample, and repaired `O(τ)` convergence (Theorem 3.7) |
+
+## Discrepancies Found
+
+All compiled-source discrepancies and formalization repairs are documented with explicit Lean counterexamples in `## Formalization Notes`.

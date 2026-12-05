@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2511.18351"
+  description: "Lean 4 formalization of \"Explicit Formulas and Combinatorial Interpretation of Triangular Arrays\" (arXiv:2511.18351)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Explicit Formulas and Combinatorial Interpretation of Triangular Arrays"
+    authors:
+      - "Voalaza Mahavily Romuald Aubert"
+      - "Benjamin Randrianirina"
+    id: "https://arxiv.org/abs/2511.18351"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2511.18351"
+    source_category: "arxiv"
+    arxiv: "2511.18351"
+    arxiv_version: "v1"
+    submitted_date: "2026-03-21"
+    updated_date: "2026-03-24"
+    venue: "arXiv math.CO (2026)"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See ## Formalization Notes in README.md for 8 compiled-source indexing and typographical discrepancies repaired in main statements and witnessed by counterexamples."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

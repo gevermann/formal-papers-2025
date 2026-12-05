@@ -1,0 +1,58 @@
+# Distributionally Robust Safety Verification of Neural Networks via Worst-Case CVaR
+
+Formalization in Lean 4 of Masako Kishida, *"Distributionally Robust Safety Verification of Neural Networks via Worst-Case CVaR"*, `arXiv:2509.17413v1` (2025), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Source & Attribution
+
+- **Title**: *Distributionally Robust Safety Verification of Neural Networks via Worst-Case CVaR*
+- **Author(s)**: Masako Kishida
+- **Copyright**: Copyright © 2025 Masako Kishida (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2509.17413 (`arXiv:2509.17413v1`); arXiv cs.LG (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Scope
+
+This formalization covers all sound mathematical definitions, propositions, lemmas, theorems, and appendix derivations in `arXiv:2509.17413v1` (`2025TAC4.tex`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with explicit compiling counterexamples and a sound linear-margin repair for the Section IV.B classification QC discrepancy (`2025TAC4.tex:625`, Eq. (26) at lines 628–637; see `## Formalization Notes`):
+
+- **WC-CVaR over Second-Order Moment Ambiguity Sets (Section II)**: Moment ambiguity set $\mathcal{P}(\mu, \Sigma)$, augmented second-order moment matrix $\Omega(\mu, \Sigma)$ (Eq. (2)), variational $\mathrm{CVaR}$ and $\mathrm{WC\text{-}CVaR}$ (`Definition II.1`), monotonicity (`Proposition II.1`, including a strengthened measurability-only version for $\varepsilon \in (0, 1)$), and quadratic-loss semidefinite programming (SDP) reformulation (`Proposition II.2`).
+- **Compact Neural Network Representations (Section III.B & Section III.J)**: Feed-forward multilayer perceptrons on canonical `NeuralNetwork.ANN` (Eq. (6)), entry selector matrices $\mathbf{E}^k$, stacked compact representation $(\mathbf{A}, \mathbf{b}, \mathbf{B})$ (Eqs. (8)–(9)), forward equivalence, uniqueness of the stacked state, lifted dimension $\bar{n} = \sum_{k=0}^\ell n_k + 1$ (Section III.I), plus residual neural networks on canonical `NeuralNetwork.ResNet` and finite-horizon time-unrolled recurrent neural networks (`UnrolledRNN`) (Section III.J).
+- **Risk-Aware Quadratic Constraints & Sufficient Safety LMI (Section III.A, III.C–III.G, III.J & Appendix B)**: Risk-aware input and output quadratic constraints (`Definition III.1`, Eq. (4), Eq. (5) tail-probability consequence, Eq. (10), Eq. (12)) with SDP characterization, deterministic activation QCs (Eq. (11)), congruence lifting matrices $M_{\mathrm{in}}(P)$, $M_{\mathrm{mid}}(Q)$, and $M_{\mathrm{out}}(S)$, the main sufficient LMI safety condition (`Theorem III.1`, Eq. (13)), minimum-volume ellipsoidal safe-set certification, uniqueness, and tail-probability bound (Eqs. (15), (17)) using `Matrix.quadraticEllipsoid` and strict convexity via `Matrix.logDetDiv`, and safety extensions for `NeuralNetwork.ResNet` and `UnrolledRNN`.
+- **ReLU QC Multipliers (Appendix A)**: Canonical `NeuralNetwork.relu`, symmetric multiplier matrices $T$ and $Q \in \mathcal{Q}_{\mathrm{ReLU}}$ (Appendix A), exact quadratic-form expansion, and nonnegativity for coordinatewise ReLU activations.
+- **Closed-Loop Reachability, Ellipsoidal Equivalence & Classification (Section IV & Appendix C)**: Closed-loop LTI ellipsoidal reachability (Eq. (21)), exact equivalence between WC-CVaR ellipsoidal input QCs and chance-constrained `Matrix.quadraticEllipsoid` sets (`Lemma IV.1`, `Appendix C`) with threshold coincidence in Eq. (17), Section IV.A numerical parameters, concrete non-degenerate joint non-vacuity witnesses (`ANN`, `ResNet`, `UnrolledRNN`), and Section IV.B risk-aware classification via exact linear-margin QCs and Theorem III.1 certification (alongside compiling counterexamples to Eq. (26); see `## Formalization Notes`).
+
+Empirical experiments, trained network weights, and numerical sampling plots on the `scikit-learn` Digits dataset (Section IV.B, Table II, and Figures 1–2) are numerical benchmarks rather than mathematical theorems and are not part of the formal proof development.
+
+## Module Map
+
+- `Papers/arxiv_2509_17413.lean` — Top-level module importing the formalization.
+- `PaperLib/Optimization/Conic/WorstCaseCvar.lean` — Canonical second-order moment ambiguity sets, variational `cvar`/`wcCvar`, SDP duality, and two-radius extremal measure (`ProbabilityTheory.momentAmbiguitySet`, `ProbabilityTheory.augmentedMomentMatrix`, `ProbabilityTheory.wcCvar_quadForm_eq_sdp`, `ProbabilityTheory.wcCvar_inv_cov_quadForm_eq`).
+- `PaperLib/NumericalAnalysis/NeuralNetwork/{Defs,Operations,ResNet}.lean` — Canonical `NeuralNetwork.ANN`, `NeuralNetwork.relu`, and `NeuralNetwork.ResNet` carriers.
+- `PaperLib/Analysis/LogDetDivergence/Basic.lean` — Canonical `Matrix.logDetDiv` and strict convexity `Matrix.strictConvexOn_logDetDiv_left_real`.
+- `Papers/arxiv_2509_17413/Defs.lean` — Canonical carrier recalls, homogeneous augmented vectors, QC predicates (`SatisfiesRiskAwareQC`, `SatisfiesActivationQC`, `SatisfiesOutputRiskAwareQC`), and `UnrolledRNN`.
+- `Papers/arxiv_2509_17413/Preliminaries.lean` — Section II and Section III.A results (`wcCvar_monotone`, `wcCvar_mono_of_ae_le_of_lt_one`, `wcCvar_quadForm_eq_sdp`, `measureReal_pos_le_of_wcCvar_nonpos`, `satisfiesRiskAwareQC_iff_sdp`, `satisfiesOutputRiskAwareQC_of_pointwise_le_augQuadForm_of_lt_one`, `reindexActQC`).
+- `Papers/arxiv_2509_17413/FeedForwardCompact.lean` — Compact stacked representation, state uniqueness, and lifted dimensions (`card_annStackedIdx_add_one`, `card_annHiddenIdx`) on `NeuralNetwork.ANN`.
+- `Papers/arxiv_2509_17413/FeedForwardSafety.lean` — Theorem III.1 (`ANN.satisfiesOutputRiskAwareQC_of_lmi`) and Section III.G ellipsoidal safe-set certification, tail-probability bound, convexity, and optimal-ellipsoid uniqueness (`ANN.ellipsoidSafeSet_of_lmi`, `ANN.measureReal_notMem_quadraticEllipsoid_le_of_lmi`, `strictConvexOn_neg_log_det`, `ANN.convex_ellipsoidFeasibleSet_in_inv`, `ANN.eq_of_isMinOn_ellipsoidFeasibleSet`).
+- `Papers/arxiv_2509_17413/ExtensionsCompact.lean` — Section III.J compact matrix forms for `NeuralNetwork.ResNet` and `UnrolledRNN`.
+- `Papers/arxiv_2509_17413/ExtensionsSafety.lean` — Section III.J LMI safety certification theorems for `NeuralNetwork.ResNet` and `UnrolledRNN`.
+- `Papers/arxiv_2509_17413/ReluQC.lean` — Appendix A ReLU QC multipliers `reluQCMatrix` and `reluQCSet`.
+- `Papers/arxiv_2509_17413/Applications.lean` — Closed-loop LTI reachability (`ANN.ltiReachabilityEllipsoid_of_lmi`), Lemma IV.1 chance-constrained ellipsoid equivalence (`ellipsoid_riskAware_iff_chanceConstraint`, `ellipsoid_safe_set_coincides_at_threshold`), and Section IV.A parameters (`wcCvar_normSq_reachability`, `reachabilityInputP_confidence_eq_riskAware`).
+- `Papers/arxiv_2509_17413/ApplicationsWitness.lean` — Concrete non-degenerate `Fin 2` joint non-vacuity witnesses for `NeuralNetwork.ANN` and closed-loop LTI reachability safety theorems.
+- `Papers/arxiv_2509_17413/ExtensionsWitness.lean` — Concrete non-degenerate joint non-vacuity witnesses for `NeuralNetwork.ResNet` and `UnrolledRNN` safety theorems.
+- `Papers/arxiv_2509_17413/Classification.lean` — Section IV.B risk-aware classification via linear-margin QCs and Theorem III.1 (`classificationMarginSpecMatrix`, `ANN.riskAwareClassification_of_lmi`), concrete `Fin 2 → Fin 3` witness, and compiling counterexamples to Eq. (26).
+
+## Formalization Notes
+
+One formulation discrepancy in Section IV.B (`2025TAC4.tex`, line 625 and Eq. (26) at lines 628–637, `arXiv:2509.17413v1`) affects the risk-aware classification quadratic constraint:
+
+1. **Margin sign orientation (`2025TAC4.tex:625`, `arXiv:2509.17413v1`)**: The source states risk-aware classification safety for target class $c = 0$ as
+   $\sup_{\mathbb{P} \in \mathcal{P}} \mathbb{P}\text{-}\mathrm{CVaR}_{\varepsilon}[f_c(x) - f_i(x)] \leq 0$ for all $i \neq c$.
+   Under the paper's loss-oriented `WC-CVaR` convention (`Definition II.1`, Eq. (12)), safe classification ($f_c(x) > f_i(x)$) requires bounding the adversarial margin loss $f_i(x) - f_c(x) \leq 0$. In `Papers.arxiv_2509_17413.classification_margin_sign_counterexample`, for the strictly safe constant classifier `Φ_safe : NeuralNetwork.ANN` realizing $f_{\text{safe}}(x) = (10, 0)^\top$, $\mathrm{WC\text{-}CVaR}_{0.2}[f_0(x) - f_1(x)] = 10 > 0$ fails the written inequality while $\mathrm{WC\text{-}CVaR}_{0.2}[f_1(x) - f_0(x)] = -10 \leq 0$ holds.
+
+2. **Output matrix sign, even-parity invariance, and LMI failure (Eq. (26), `2025TAC4.tex:628-638`, `arXiv:2509.17413v1`)**: With $\Gamma \in \mathbb{S}^m$, $\Gamma \geq 0$ entrywise, $\Gamma_{ii} = 0$, and $S_{\text{sub}} f(x) = (0, f_0(x) - f_1(x), \dots, f_0(x) - f_{m-1}(x))^\top$, the block $+S_{\text{sub}}^\top \Gamma S_{\text{sub}}$ in `classificationSpecMatrixPaper` evaluates to $\sum_{i \neq j} \Gamma_{ij}(f_0(x) - f_i(x))(f_0(x) - f_j(x))$.
+   - **Sign inversion** (`Papers.arxiv_2509_17413.classification_spec_matrix_sign_counterexample`): For $m = 3$ and $\Gamma_{12} = \Gamma_{21} = 1$, `classificationSpecMatrixPaper Γ` fails (`WC-CVaR = 200 > 0`) on `Φ_safe.realize relu x = (10, 0, 0)ᵀ` yet passes (`WC-CVaR = -20 ≤ 0`) on the misclassifying network `Φ_unsafe.realize relu x = (0, -10, 1)ᵀ`.
+   - **Quadratic parity / insufficiency of `-S_subᵀ Γ S_sub`** (`Papers.arxiv_2509_17413.classification_spec_matrix_repaired_even_counterexample`): Negating to `-S_subᵀ Γ S_sub` (`classificationSpecMatrixRepaired`) makes the quadratic form nonpositive whenever $f_i(x) \leq f_0(x)$ for all $i \geq 1$ (`quadForm_classificationSpecMatrixRepaired_nonpos`), but because $v \mapsto -v^\top \Gamma v$ is even ($-v$ yields the same value) and vanishes identically for two classes ($m = 2$, i.e., `Fin (1 + 1)` in `classDiffMatrix`, since $\Gamma_{ii} = 0$), `classificationSpecMatrixRepaired Γ` still evaluates to `WC-CVaR = -200 ≤ 0` on the uniformly misclassifying classifier `Φ_all_wrong.realize relu x = (-10, 0, 0)ᵀ` where $f_0(x) < f_i(x)$ for all $i \neq 0$.
+   - **Full `Theorem III.1` LMI counterexample** (`Papers.arxiv_2509_17413.classification_spec_matrix_lmi_counterexample`): With $\mathrm{Cov} = I_1$, $\mu = 0$, $\varepsilon = 1/5$, $P_{\mathrm{bad}} = \mathrm{diag}(-1/5, 1)$ (`-P_bad ∈ ℋ_x`), and $Q = 0 \in \mathcal{Q}_{\mathrm{ReLU}}$, the full `Theorem III.1` LMI holds for misclassifying `NeuralNetwork.ANN` classifiers under both `classificationSpecMatrixPaper Γ` and `classificationSpecMatrixRepaired Γ`.
+
+3. **Exact repair via linear-margin output QCs (`Papers.arxiv_2509_17413.classificationMarginSpecMatrix`, `Papers.arxiv_2509_17413.ANN.riskAwareClassification_of_lmi`)**: Encoding each pairwise margin loss $f_i(x) - f_c(x)$ directly via the symmetric matrix `classificationMarginSpecMatrix` (with `0` quadratic block and `(e_i - e_c)/2` cross-term against the homogeneous `1` coordinate) gives an exact equivalence `SatisfiesOutputRiskAwareQC ℱ ε f (classificationMarginSpecMatrix n k c i) ↔ wcCvar ℱ ε (fun x ↦ f x.ofLp i - f x.ofLp c) ≤ 0`, enabling sound verification via `Theorem III.1` (`ANN.satisfiesOutputRiskAwareQC_of_lmi`).

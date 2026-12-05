@@ -1,0 +1,67 @@
+# Tensor Robust Principal Component Analysis via the Tensor Nuclear over Frobenius Norm
+
+Lean 4 formalization of Huiwen Zheng, Yifei Lou, Guoliang Tian, and Chao Wang, *Tensor robust principal component analysis via the tensor nuclear over Frobenius norm*, *Journal of Scientific Computing* (2025), DOI `10.1007/s10915-025-02944-8`, `arXiv:2505.04063v1`.
+
+All declarations live inside `namespace Papers.arxiv_2505_04063` and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Overview & Scope
+
+* **Refutation of Main Recovery Claim (Theorem 1):**
+  Theorem 1 (`arxiv_manuscript.tex:299-314`) asserts that if $\mathcal{L}_0$ has tubal rank $r$ and satisfies tensor incoherence, $\mathcal{E}_0$ has random support of cardinality $m = 2\gamma n_1 n_2 n_3$, and $\lambda$ lies in the stated interval, then $(\mathcal{L}_0, \mathcal{E}_0)$ is a local minimizer of the TNF model with high probability. We prove in `Papers.arxiv_2505_04063.theorem_1_refuted` that for any $\mathcal{L}_0$ of tubal rank $r \ge 1$, any nonzero $\mathcal{E}_0 \ne 0$, and any $\lambda$ satisfying the lower bound of Theorem 1's interval, $(\mathcal{L}_0, \mathcal{E}_0)$ is **never** a local minimizer of the TNF model: perturbing $(\mathcal{L}_0, \mathcal{E}_0)$ along a single nonzero entry of $\mathcal{E}_0$ strictly decreases the TNF objective at rate at least $\lambda - (1 + \sqrt{r}) / \|\mathcal{L}_0\|_F > 0$. We also provide an explicit $128 \times 128 \times 1$ rank-$1$ witness `Papers.arxiv_2505_04063.theorem_1_standing_nonvacuous` showing that all standing and local hypotheses of Theorem 1 are jointly inhabited alongside `¬ IsLocalMinTNF lam L₀ E₀`.
+* **Deterministic Local Optimality & Dual Certificate Infeasibility (Theorem S.1):**
+  We formalize the dual certificate system (S.14) (`Papers.arxiv_2505_04063.IsDualCertS14`), prove in `Papers.arxiv_2505_04063.dualCertS14_impossible_of_ne_zero` that (S.14) admits no solution whenever $\mathcal{E}_0 \ne 0$ and $r \ge 1$, prove in `Papers.arxiv_2505_04063.theorem_S1_ptpo` that (S.14) is sufficient for deterministic local minimality, and construct the concrete $128 \times 128 \times 1$ realization `Papers.arxiv_2505_04063.dualCertS14_nonvacuous_at_zero` at $\mathcal{E}_0 = 0$.
+* **ADMM Subproblems & Repaired Convergence Theory (Theorems 2 & 3):**
+  We formalize the exact closed-form updates (t-SVT, soft thresholding, and Cardano cubic scaling), strong-convexity gaps, and Fermat conditions for both TNF-ADMM (Algorithm 1) and TNF+-ADMM (Algorithm 2), together with repairs and explicit counterexamples for Lemmas 1, 2, 4, and 5, full proofs of Lemma 3, Theorem 2, Lemma 6, and Theorem 3, and non-vacuity witnesses (`theorem_2_nonvacuous`, `theorem_3_nonvacuous`).
+
+## Source & Attribution
+
+* **Title:** Tensor robust principal component analysis via the tensor nuclear over Frobenius norm
+* **Authors:** Huiwen Zheng, Yifei Lou, Guoliang Tian, Chao Wang
+* **Source Manuscript:** `arxiv_manuscript.tex` (`arXiv:2505.04063v1`, https://arxiv.org/abs/2505.04063)
+* **Journal Reference:** *Journal of Scientific Computing* (2025), DOI `10.1007/s10915-025-02944-8`
+* **License & Provenance:** Dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/; legalcode: https://creativecommons.org/publicdomain/zero/1.0/legalcode), provided without warranties. This repository contains an AI-authored Lean 4 formalization of the mathematical definitions, claims, repairs, and counterexamples; no endorsement by the original authors is implied.
+
+## Refuted Key Results
+
+* **Theorem 1 (`arxiv_manuscript.tex:299-314`, `arXiv:2505.04063v1`):** refuted by `Papers.arxiv_2505_04063.theorem_1_refuted` (with standing-hypothesis non-vacuity witness `Papers.arxiv_2505_04063.theorem_1_standing_nonvacuous` and dual certificate impossibility `Papers.arxiv_2505_04063.dualCertS14_impossible_of_ne_zero` in `Papers/arxiv_2505_04063/Recovery.lean`). Downstream results not formalized (depend on refuted Theorem 1): external probabilistic lemmas Lemma S.1 (`arxiv_manuscript.tex:1169-1182`), Lemma S.2 (`arxiv_manuscript.tex:1184-1190`), Lemma S.3 (`arxiv_manuscript.tex:1193-1202`), Lemma S.4 (`arxiv_manuscript.tex:1204-1210`), Lemma S.5 (`arxiv_manuscript.tex:1212-1219`), internal golfing lemmas Lemma S.8 (`arxiv_manuscript.tex:1401-1410`), Lemma S.9 (`arxiv_manuscript.tex:1478-1486`), Lemma S.10 (`arxiv_manuscript.tex:1639-1647`), and the golfing-scheme dual construction (`arxiv_manuscript.tex:1617-1830`).
+
+## Formalization Notes
+
+1. **Theorem 1 (`arxiv_manuscript.tex:299-314`, `arXiv:2505.04063v1`) and Theorem S.1 (`arxiv_manuscript.tex:1228-1251`, `arXiv:2505.04063v1`):**
+   In the TNF objective $F(\mathcal{L}, \mathcal{E}) = \|\mathcal{L}\|_* / \|\mathcal{L}\|_F + \lambda \|\mathcal{E}\|_1$, the first term is $0$-homogeneous in $\mathcal{L}$, so its directional derivative at $\mathcal{L}_0 \ne 0$ along any unit entry tensor $\pm \mathbf{e}_{ijk}$ is bounded above by $(1 + \sqrt{r}) / \|\mathcal{L}_0\|_F$ whenever $\operatorname{rank}_t(\mathcal{L}_0) \le r$. However, Theorem 1 and Theorem S.1 require $\lambda > \frac{2\sqrt{6r} n_1 n_2 n_3^2}{n_1 n_2 n_3^2 \sqrt{1 - 2\gamma} \|\mathcal{L}_0\|_F - 2\sqrt{6}} > \frac{2\sqrt{6r}}{\|\mathcal{L}_0\|_F} > \frac{1 + \sqrt{r}}{\|\mathcal{L}_0\|_F}$ (for $r \ge 1$). Consequently, whenever $\mathcal{E}_0 \ne 0$ and $r \ge 1$:
+   * Dual certificate system (S.14) (`arxiv_manuscript.tex:1237-1242`) has no solution (`Papers.arxiv_2505_04063.dualCertS14_impossible_of_ne_zero`), because on $\operatorname{supp}(\mathcal{E}_0)$ we have $\mathcal{P}_{\boldsymbol{\Omega}}(\mathcal{Y}) = \mathcal{O}$ while $|\lambda \|\mathcal{L}_0\|_F \operatorname{sgn}(\mathcal{E}_0)_{ijk}| > 2\sqrt{6r}$, contradicting the norm bounds on $\mathcal{P}_{\mathbf{T}}$ and $\mathcal{P}_{\mathbf{T}^\perp}$.
+   * $(\mathcal{L}_0, \mathcal{E}_0)$ is never a local minimizer of the TNF model (`Papers.arxiv_2505_04063.theorem_1_refuted`), even though all standing and local hypotheses are jointly satisfiable (`Papers.arxiv_2505_04063.theorem_1_standing_nonvacuous`).
+   * At $\mathcal{E}_0 = 0$, Theorem S.1 holds (`Papers.arxiv_2505_04063.theorem_S1_ptpo`) and is witnessed on a $128 \times 128 \times 1$ rank-$1$ instance (`Papers.arxiv_2505_04063.dualCertS14_nonvacuous_at_zero`).
+
+2. **Lemma 1 (eq. (17), `arxiv_manuscript.tex:436-442`, `arXiv:2505.04063v1`):**
+   * *Index shift ($k \ge 1$):* The closed-form dual identity $\mathcal{Y}^{(k)} = -(\|\mathcal{L}^{(k)}\|_* / \|\mathcal{H}^{(k)}\|_F^3) \mathcal{H}^{(k)}$ holds at $k$ only after the $k$-th $\mathcal{H}$-subproblem has been executed, i.e., for $k \ge 1$ (for an arbitrary initialization at $k = 0$, eq. (17) fails even with the sharp coefficient $8 M^2 / \delta^6$ for arbitrarily large $\mu_1, \mu_2$, as proved in `Papers.arxiv_2505_04063.lemma_1_counterexample_at_zero`).
+   * *Factor $4 \to 8$:* Applying $(a + b)^2 \le 2 a^2 + 2 b^2$ to $(2 M / \delta^3) \|\mathcal{H}^{(k+1)} - \mathcal{H}^{(k)}\|_F$ yields $8 M^2 / \delta^6$ rather than $4 M^2 / \delta^6$. `Papers.arxiv_2505_04063.lemma_1_counterexample_four_coeff` constructs an explicit $1 \times 1 \times 1$ trajectory violating the $4 M^2 / \delta^6$ bound at $k = 1$ for arbitrarily large $\mu_1, \mu_2$, and `Papers.arxiv_2505_04063.lemma_1_tnf_Y_diff_sq_le` proves the sharp bound with $8 M^2 / \delta^6$ for all $k \ge 1$.
+
+3. **Lemma 2 (eq. (18), `arxiv_manuscript.tex:444-457` & `1962`, `arXiv:2505.04063v1`):**
+   Propagating the sharp Lemma 1 bound into the dual ascent estimate gives $c_2 = \mu_1 / 2 - 3 M / \delta^3 - 8 M^2 / (\mu_1 \delta^6)$ (`Papers.arxiv_2505_04063.tnfDescentC2`) for $k \ge 1$, proved in `Papers.arxiv_2505_04063.lemma_2_tnfLagrangian_descent` together with parameter existence `Papers.arxiv_2505_04063.exists_large_params_tnfDescentPos`.
+
+4. **Lemma 4 (eqs. (27)–(28), `arxiv_manuscript.tex:609-618`, `arXiv:2505.04063v1`):**
+   Analogously to Lemma 1, eqs. (27)–(28) hold for $k \ge 1$ with sharp coefficients $8 M^2 / \delta_1^6$ and $8 \lambda^2 m^2 / \delta_2^6$, proved in `Papers.arxiv_2505_04063.lemma_4_tnfPlus_YU_diff_sq_le`.
+
+5. **Lemma 5 (`arxiv_manuscript.tex:620-633` & `2241-2243`, `arXiv:2505.04063v1`):**
+   In the proof of Lemma 5 (`arxiv_manuscript.tex:2241-2243`), $c_5, c_6, c_8$ use $\delta_1$ and $\delta_2$ ($\delta_1$ in $c_5, c_6$ and $\delta_2$ in $c_8$ rather than an unsubscripted $\delta$), $c_6$ and $c_8$ carry the factor $8$ from Lemma 4, and the $\mathcal{D}$-subproblem curvature term in $c_8$ carries the missing factor $\lambda$: $c_8 = \mu_3 / 2 - 3 \lambda m / \delta_2^3 - 8 \lambda^2 m^2 / (\mu_3 \delta_2^6)$ (alongside the penalty parameter $\mu_3$ in the $\mathcal{D}$-subproblem eq. (26) at `arxiv_manuscript.tex:558-559`). We formalize the repaired coefficients `tnfPlusDescentC5`–`tnfPlusDescentC8`, parameter existence `exists_large_params_tnfPlusDescentPos`, descent inequality `lemma_5_tnfPlusLagrangian_descent`, and an explicit counterexample `Papers.arxiv_2505_04063.lemma_5_paper_c8_missing_lambda_counterexample` refuting the missing-$\lambda$ descent inequality.
+
+6. **Algorithms & Empirical Figures:**
+   Algorithms 1 and 2 are formalized via the iterative ADMM sequence predicates `IsTNFADMMSeq` and `IsTNFPlusADMMSeq` together with their exact closed-form subproblem characterizations (`tSVT`, `tensorShrink`, `cardanoScale`) in `Papers/arxiv_2505_04063/Subproblems.lean`. The figures in Section 5 are empirical numerical plots and visual denoising/background-modeling results and are not formalized.
+
+## Modules & Source Correspondence
+
+| Module | Compiled Source Correspondence (`arxiv_manuscript.tex`) | Key Declarations |
+| :--- | :--- | :--- |
+| `Papers.arxiv_2505_04063.Defs` | §2.1–2.3 (Defs. 1–3, eq. (6)), §3.1 (eqs. (10)–(11)), §4.1 (eqs. (20), (22)–(23)), App. A–B | `Tensor3`, `Tensor3Vec`, `IsSkinnyTSVD`, `tensorNuclearNorm`, `tensorSpectralNorm`, `tensorOpNorm`, `tensorL1Norm`, `tnfNorm`, `SatisfiesIncoherence`, `projT`, `projTPerp`, `projSupport`, `tensorSupport`, `tensorSign`, `tnfObjective`, `IsLocalMinTNF`, `tnfPlusObjective`, `tnfLagrangian`, `IsTNFADMMSeq`, `tnfPlusLagrangian`, `IsTNFPlusADMMSeq` |
+| `Papers.arxiv_2505_04063.Norms` | §2.1–2.2, Table 1, App. B | `inner_toVec`, `norm_toVec`, `tensorNuclearNorm_add_le`, `tensorSpectralNorm_le_tFrobNorm`, `tFrobNorm_le_sqrt_min_mul_tensorSpectralNorm`, `tensorNuclearNorm_le_sqrt_min_mul_tFrobNorm`, `tFrobNorm_le_tensorL1Norm`, `tensorL1Norm_le_sqrt_mul_tFrobNorm`, `tInfNorm_le_tFrobNorm`, `tubalRank_tMul_le`, `tubalRank_le_min` |
+| `Papers.arxiv_2505_04063.TSVD` | App. B (tangent space & nuclear-norm subdifferential), App. C Lemma S.11 | `abs_tFrobInner_le_tensorSpectralNorm_mul_tensorNuclearNorm`, `exists_dual_witness_tensorNuclearNorm`, `projT_idem`, `projTPerp_idem`, `tFrobInner_projT_projTPerp`, `exists_isSkinnyTSVD`, `tensorNuclearNorm_eq_sum_skinnyTSVD`, `mem_frechetGrad_tensorNuclearNorm_of_dual`, `norm_inv_norm_cubed_smul_sub_le`, `inv_norm_le_linear_add_sq` |
+| `Papers.arxiv_2505_04063.Recovery` | §2.3 Theorem 1, App. B Theorem S.1, Lemma S.6, Lemma S.7 | `lemma_S6_lowerbound_l1`, `lemma_S6_lowerbound_nuclear`, `IsDualCertS14`, `lemma_S7_part_g`, `dualCertS14_impossible_of_ne_zero`, `theorem_S1_ptpo`, `dualCertS14_nonvacuous_at_zero`, `theorem_1_refuted`, `theorem_1_standing_nonvacuous` |
+| `Papers.arxiv_2505_04063.Subproblems` | §3.1 eqs. (12)–(16) (Algorithm 1), §4.1 eqs. (24)–(26) (Algorithm 2) | `tSVT`, `tSVT_proximal_le_forall_iff`, `tnfLagrangian_L_subproblem_eq_tSVT`, `tnfPlusLagrangian_L_subproblem_eq_tSVT`, `tensorShrink`, `tensorShrink_proximal_le_forall_iff`, `tnfLagrangian_E_subproblem_eq_tensorShrink`, `tnfPlusLagrangian_E_subproblem_eq_tensorShrink`, `cardanoScale`, `cardanoScale_eq_radicals`, `tnfLagrangian_H_subproblem_opt`, `tnfPlusLagrangian_D_subproblem_opt` |
+| `Papers.arxiv_2505_04063.TNFDescent` | §3.3 & App. C.1 Lemmas 1–3 | `isTNFADMMSeq_Y_eq`, `lemma_1_tnf_Y_diff_sq_le`, `tnfDescentC1`, `tnfDescentC2`, `exists_large_params_tnfDescentPos`, `lemma_2_tnfLagrangian_descent`, `lemma_3_tnfLagrangian_subgrad_bound` |
+| `Papers.arxiv_2505_04063.TNFScalarOrbit` | §3.3 & App. C.1 ($1 \times 1 \times 1$ scalar trajectory) | `scalarTensor`, `scalarVec`, `ceStep`, `ceScalarSeq`, `ceStateSeq`, `ceStep_invariant`, `ceStateSeq_isTNFADMMSeq`, `ceStateSeq_A1_A2` |
+| `Papers.arxiv_2505_04063.TNFCounterexamples` | §3.3 & App. C.1 Lemma 1 (eq. (17)) counterexamples | `lemma_1_counterexample_at_zero`, `lemma_1_counterexample_four_coeff` |
+| `Papers.arxiv_2505_04063.TNFConvergence` | §3.3 & App. C.1 Theorem 2 | `isTNFADMMSeq_L_bounded`, `theorem_2_part_i_bounded`, `theorem_2_part_ii_subseq_convergence`, `theorem_2_tnf_admm_convergence`, `theorem_2_nonvacuous` |
+| `Papers.arxiv_2505_04063.TNFPlusDescent` | §4.2 & App. C.2 Lemmas 4–5 | `isTNFPlusADMMSeq_Y_eq`, `isTNFPlusADMMSeq_U_eq`, `lemma_4_tnfPlus_YU_diff_sq_le`, `tnfPlusDescentC5`–`tnfPlusDescentC8`, `exists_large_params_tnfPlusDescentPos`, `lemma_5_tnfPlusLagrangian_descent`, `lemma_5_paper_c8_missing_lambda_counterexample` |
+| `Papers.arxiv_2505_04063.TNFPlusSubgrad` | §4.2 & App. C.2 Lemma 6 | `lemma_6_tnfPlusLagrangian_subgrad_bound` |
+| `Papers.arxiv_2505_04063.TNFPlusConvergence` | §4.2 & App. C.2 Theorem 3 | `theorem_3_part_i_bounded`, `theorem_3_part_ii_subseq_convergence`, `theorem_3_tnfPlus_admm_convergence`, `theorem_3_nonvacuous` |

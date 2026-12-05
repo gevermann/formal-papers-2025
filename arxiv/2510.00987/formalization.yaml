@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.00987"
+  description: "Lean 4 formalization of \"Joins of closed sublocales are not always a coframe\" (arXiv:2510.00987)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Joins of closed sublocales are not always a coframe"
+    authors:
+      - "Igor Arrieta"
+    id: "https://arxiv.org/abs/2510.00987"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.00987"
+    source_category: "arxiv"
+    arxiv: "2510.00987"
+    arxiv_version: "v2"
+    submitted_date: "2026-02-23"
+    updated_date: "2026-02-24"
+    doi: "10.1007/s11083-025-09725-w"
+    venue: "Order, Volume 43, article number 15, (2026)"
+    note: "source_tarball_sha256=2ad887b2ed23b457c3fd1c5ba5f6c7aef277db07cee2419de2e88c5df78323cd"
+
+classification:
+  arxiv:
+    - "math.GN"
+    - "math.CT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.01173"
+  description: "Lean 4 formalization of \"Spectrally additive maps on the positive cones of the Wiener algebra\" (arXiv:2512.01173)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Spectrally additive maps on the positive cones of the Wiener algebra"
+    authors:
+      - "Shiho Oi"
+      - "Kaito Sato"
+    id: "https://arxiv.org/abs/2512.01173"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.01173"
+    source_category: "arxiv"
+    arxiv: "2512.01173"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-18"
+    updated_date: "2026-01-21"
+    note: "source_tarball_sha256=b1e798c8fa90d356e088cb6af38233907525b9ebe931976bf7b82a9c90182ce4"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

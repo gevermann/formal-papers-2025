@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.21509"
+  description: "Lean 4 formalization of \"Irreducible Combinatorially Symmetric Sign Patterns Requiring a Unique Inertia\" (arXiv:2508.21509)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Irreducible Combinatorially Symmetric Sign Patterns Requiring a Unique Inertia"
+    authors:
+      - "Partha Rana"
+      - "Sriparna Bandopadhyay"
+    id: "https://arxiv.org/abs/2508.21509"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.21509"
+    source_category: "arxiv"
+    arxiv: "2508.21509"
+    arxiv_version: "v1"
+    submitted_date: "2025-08-29"
+    updated_date: "2025-09-01"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

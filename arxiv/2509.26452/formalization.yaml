@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.26452"
+  description: "Lean 4 formalization of \"ORACLE: A rigorous metric and method to explore all near-optimal designs for energy systems\" (arXiv:2509.26452)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "ORACLE: A rigorous metric and method to explore all near-optimal designs for energy systems"
+    authors:
+      - "E. M. Turan"
+      - "S. Moret"
+      - "A. Bardow"
+    id: "https://arxiv.org/abs/2509.26452"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.26452"
+    source_category: "arxiv"
+    arxiv: "2509.26452"
+    arxiv_version: "v2"
+    submitted_date: "2025-11-19"
+    updated_date: "2025-11-20"
+    note: "source_tarball_sha256=931cac3e21387cca633b5b276a5a933187702d0620f68ef6160076bebda71d87"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

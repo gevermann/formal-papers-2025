@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.17103"
+  description: "Lean 4 formalization of \"Clarke Differentials and the Envelope Theorem in Dynamic Programming\" (arXiv:2509.17103v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Clarke Differentials and the Envelope Theorem in Dynamic Programming"
+    authors:
+      - "Yuhki Hosoya"
+    id: "https://arxiv.org/abs/2509.17103"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.17103"
+    source_category: "arxiv"
+    arxiv: "2509.17103"
+    arxiv_version: "v1"
+    submitted_date: "2025-09-21"
+    updated_date: "2025-09-21"
+    doi: "10.23952/cot.2027.1"
+    venue: "Commun. Optim. Theory 2027 (2027) 1"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "econ.TH"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Formalization of reduced-form dynamic programming, Clarke envelope theorems, Ramsey-Cass-Koopmans economic applications, and counterexample witnesses with sharp repairs for arXiv:2509.17103v1 under standard Lean axioms."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Proves all definitions, lemmas, propositions, theorems, corollaries, and economic applications in sagara2.tex (arXiv:2509.17103v1) under standard Lean axioms, together with public standard-Lean-axioms disproof theorems and sharp repaired statements for source statement/proof discrepancies (the concave branch of Proposition 7, the multi-valued policy and boundary-closure gaps in Theorems 2 and 3 and Corollary 2, the missing upper hemicontinuity hypothesis in Lemma 1, the intermediate Step 2 product-topology continuity claim in Appendix A.8 for Proposition 8, nonsmooth concave RCK Clarke regularity, and backward Bellman policy optimality without transversality); see README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero megatheorem axioms."

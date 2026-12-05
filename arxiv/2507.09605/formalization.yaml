@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2507.09605"
+  description: "Lean 4 formalization of \"A bound for plany Kakeya sets in $\\mathbb{F}_q^4$ using the planebrush method\" (arxiv:2507.09605)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A bound for plany Kakeya sets in $\\mathbb{F}_q^4$ using the planebrush method"
+    authors:
+      - "Izabella Łaba"
+      - "Mukul Rai Choudhuri"
+      - "Joshua Zahl"
+    id: "arxiv:2507.09605"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.09605"
+    source_category: "arxiv"
+    arxiv: "2507.09605"
+    submitted_date: "2025-07-13"
+    doi: "10.1007/s40687-025-00594-8"
+    venue: "Res Math Sci 13, 13 (2026)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.07252"
+  description: "Lean 4 formalization of \"A Generalization of a Classical Geometric Extremum Problem\" (arXiv:2506.07252v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Generalization of a Classical Geometric Extremum Problem"
+    authors:
+      - "Petar Kenderov"
+      - "Oleg Mushkarov"
+      - "Nikolai Nikolov"
+    id: "https://arxiv.org/abs/2506.07252"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.07252v1"
+    source_category: "arxiv"
+    arxiv: "2506.07252"
+    arxiv_version: "v1"
+    venue: "J. Convex Anal. 34 (2027), 43-66"
+    note: "source_tarball_sha256=904cc7ec2f0d3d5d36f7fbd49d4b91ca895ff263cb7fd7fee80de17c78e7f8c6"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

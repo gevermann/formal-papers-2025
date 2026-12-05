@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2504_03560"
+  description: "Lean 4 formalization of \"Stochastic Optimization with Optimal Importance Sampling\" (arXiv:2504.03560)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Stochastic Optimization with Optimal Importance Sampling"
+    authors:
+      - "Liviu Aolaritei"
+      - "Bart P. G. Van Parys"
+      - "Henry Lam"
+      - "Michael I. Jordan"
+    id: "https://arxiv.org/abs/2504.03560"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2504.03560"
+    source_category: "arxiv"
+    arxiv: "2504.03560"
+    arxiv_version: "v2"
+    submitted_date: "2026-02-10"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization and verification on Formal Papers."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel build, standard-axiom audit, and linter."

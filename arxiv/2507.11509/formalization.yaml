@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2507.11509"
+  description: "Lean 4 formalization of \"On the Complexity of the Optimal Correlated Equilibria in Extensive-Form Games\" (arxiv:2507.11509)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Complexity of the Optimal Correlated Equilibria in Extensive-Form Games"
+    authors:
+      - "Vincent Cheval"
+      - "Florian Horn"
+      - "Soumyajit Paul"
+      - "Mahsa Shirmohammadi"
+    id: "arxiv:2507.11509"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2507.11509"
+    source_category: "arxiv"
+    arxiv: "2507.11509"
+    submitted_date: "2026-07-29"
+    updated_date: "2026-07-30"
+
+classification:
+  arxiv:
+    - "cs.GT"
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

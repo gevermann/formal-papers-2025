@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.25391"
+  description: "Lean 4 formalization of \"Symmetry Approach to Integration of Ordinary Differential Equations with Retarded Argument\" (arXiv:2510.25391)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Symmetry Approach to Integration of Ordinary Differential Equations with Retarded Argument"
+    authors:
+      - "Vladimir Dorodnitsyn"
+      - "Roman Kozlov"
+      - "Sergey Meleshko"
+    id: "https://arxiv.org/abs/2510.25391"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.25391"
+    source_category: "arxiv"
+    arxiv: "2510.25391"
+    arxiv_version: "v3"
+    submitted_date: "2025-11-06"
+    updated_date: "2025-11-12"
+    doi: "10.46298/ocnmp.16819"
+    venue: "Open Communications in Nonlinear Mathematical Physics, Special Issue in honour of George W Bluman (November 7, 2025) ocnmp:16819"
+    note: "source_tarball_sha256=74726998558efa39573bbf0c73fe69c18e3809ae81b75ddf6f81120b9e07bb61"
+
+classification:
+  arxiv:
+    - "nlin.SI"
+    - "math-ph"
+    - "math.CA"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

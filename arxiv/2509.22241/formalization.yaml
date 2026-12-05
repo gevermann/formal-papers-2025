@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.22241"
+  description: "Lean 4 formalization of \"Antiferromagnetic domain walls under spin-orbit torque\" (arXiv:2509.22241)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Antiferromagnetic domain walls under spin-orbit torque"
+    authors:
+      - "George Theodorou"
+      - "Stavros Komineas"
+    id: "https://arxiv.org/abs/2509.22241"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2509.22241"
+    source_category: "arxiv"
+    arxiv: "2509.22241"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-30"
+    updated_date: "2026-02-02"
+    note: "source_tarball_sha256=9d732bb0097a2c7ca5ab333c52367f5abc210af070de700d00048a2803391901"
+
+classification:
+  arxiv:
+    - "cond-mat.mtrl-sci"
+    - "cond-mat.mes-hall"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

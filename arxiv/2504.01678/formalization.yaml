@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.01678"
+  description: "Lean 4 formalization of \"Second-order cone programming for distributionally robust compliance optimization of trusses considering input distribution uncertainty\" (arXiv:2504.01678v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Second-order cone programming for distributionally robust compliance optimization of trusses considering input distribution uncertainty"
+    authors:
+      - "Takumi Fujiyama"
+      - "Yoshihiro Kanno"
+    id: "https://arxiv.org/abs/2504.01678"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.01678"
+    source_category: "arxiv"
+    arxiv: "2504.01678"
+    arxiv_version: "v2"
+    submitted_date: "2025-09-10"
+    doi: "10.1007/s11081-025-10049-2"
+    venue: "Optimization and Engineering 27 (2026) 1265-1301"
+    note: "source_tarball_sha256=5e94219fcb55155bc416b3da7a453e5e83cd28ce70f5f3275798e2a27535e096"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

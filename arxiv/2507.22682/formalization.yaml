@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.22682"
+  description: "Lean 4 formalization of \"Conjecture on Maximal Sublattices of Finite Semidistributive Lattices and Beyond\" (arXiv:2507.22682)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Conjecture on Maximal Sublattices of Finite Semidistributive Lattices and Beyond"
+    authors:
+      - "K. Adaricheva"
+      - "A. Mata"
+      - "S. Silberger"
+      - "A. Zamojska-Dzienio"
+    id: "https://arxiv.org/abs/2507.22682"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2507.22682"
+    source_category: "arxiv"
+    arxiv: "2507.22682"
+    arxiv_version: "v3"
+    submitted_date: "2026-07-21"
+    updated_date: "2026-08-05"
+    doi: "10.46298/dmtcs.16374"
+    venue: "Discrete Mathematics & Theoretical Computer Science, vol. 28:2, Combinatorics (July 23, 2026) dmtcs:16374"
+    note: "source_tarball_sha256=e7d592da5b92b3923fe43e07b73caa17dfba7a131ddfe77c09657b4a1b53e86e"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

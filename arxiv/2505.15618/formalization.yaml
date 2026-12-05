@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.15618"
+  description: "Lean 4 formalization of \"Lecture notes on large deviations in non-equilibrium diffusive systems\" (arXiv:2505.15618)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lecture notes on large deviations in non-equilibrium diffusive systems"
+    authors:
+      - "Bernard Derrida"
+    id: "https://arxiv.org/abs/2505.15618"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.15618"
+    source_category: "arxiv"
+    arxiv: "2505.15618"
+    arxiv_version: "v1"
+    updated_date: "2025-10-29"
+    doi: "10.21468/SciPostPhysLectNotes.106"
+    venue: "SciPost Phys. Lect. Notes 106 (2025)"
+    note: "source_tarball_sha256=548cc9c038ee63a61d4b501c3d7446b2a0812885ee65094ad53409209928bbde"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

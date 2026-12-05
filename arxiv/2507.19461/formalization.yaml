@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2507_19461"
+  description: "Lean 4 formalization of \"Existence of 2-EFX Allocations of Chores\" (arXiv:2507.19461v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Existence of 2-EFX Allocations of Chores"
+    authors:
+      - "Jugal Garg"
+      - "Aniket Murhekar"
+    id: "arxiv:2507.19461"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.19461v1"
+    source_category: "arxiv"
+    arxiv: "2507.19461"
+    arxiv_version: "v1"
+    language: "en"
+    note: "arXiv preprint 2507.19461v1 (July 2025), open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Lean 4 formalization code is licensed under Apache-2.0 with CC-BY-4.0 source attribution."
+
+classification:
+  arxiv:
+    - "cs.GT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

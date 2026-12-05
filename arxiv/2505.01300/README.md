@@ -1,0 +1,42 @@
+# Differentiation Theorems for BV Functions of Several Variables, and Applications
+
+Formalization in Lean 4 (`v4.36.0`, `module` system) of multivariate differentiation theorems for Hardy–Krause bounded variation, jointly monotone, and jointly absolutely continuous functions on closed rectangles `[a, b] ⊆ ℝⁿ`.
+
+## Source & Attribution
+
+- **Title**: *Differentiation theorems for BV functions of several variables, and applications*
+- **Author**: Xianrui Zhang (Department of Mathematics, Sun Yat-sen University)
+- **Copyright**: Copyright © 2025 Xianrui Zhang (retained under the Creative Commons Attribution 4.0 International License)
+- **Source**: [arXiv:2505.01300v1](https://arxiv.org/abs/2505.01300v1) (`arXiv:2505.01300v1`, May 2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), full legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>)
+- **Disclaimer of Warranties**: The source work and this adapted formalization are provided as-is without warranties of any kind (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
+- **Modifications / Adaptation Notice**: This Lean 4 formalization, together with `README.md`, is an AI-generated adaptation translated from the compiled LaTeX preprint (`main.tex`). All theorem statements, definitions, and proofs were translated into Lean 4 using canonical Mathlib types (`Fin n → ℝ`, `MeasureTheory.volume`, `MeasureTheory.IntegrableOn`, `BoxIntegral.Prepartition`). No endorsement by or affiliation with the original author is implied.
+
+## Mathematical Scope
+
+- **Coverage**: Formalizes every definition, theorem, proposition, lemma, and corollary from the compiled preprint (`main.tex`, Sections 1–2 and Appendix A), without unformalized sections or omitted hypotheses.
+- **Axioms**: Every theorem in `Papers.arxiv_2505_01300` is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Zero external axioms or unproven conjectures are assumed.
+- **Generalities & Conventions**: Definitions (`Papers.arxiv_2505_01300.jointIncrement`, `Papers.arxiv_2505_01300.IsJointMonotoneOn`, `Papers.arxiv_2505_01300.HasJointDerivAt`, `Papers.arxiv_2505_01300.eTotalVariation`, `Papers.arxiv_2505_01300.IsJointBVOn`, `Papers.arxiv_2505_01300.IsJointAbsContinuousOn`) are formulated uniformly for arbitrary finite dimension `n : ℕ` on `Fin n → ℝ` with standard Lebesgue product volume `MeasureTheory.volume`. Real-valued `totalVariation f a b` is derived from extended `ℝ≥0∞`-valued `eTotalVariation f a b`, and degenerate rectangles (`¬∀ i, a i < b i`) evaluate cleanly to `0`.
+
+## Module Mapping
+
+| Module | Source Coverage | Main Declarations |
+|:--- |:--- |:--- |
+| `Papers/arxiv_2505_01300/JointIncrement.lean` | Section 1 (Defs 1.1, 1.3; Remark lines 53–58) | `jointIncrement`, `jointIncrement_fin_one`, `jointIncrement_succ`, `jointIncrement_eq_sum_zero_one`, `jointIncrement_split_coord`, `jointIncrement_jointIncrement_left`, `IsJointMonotoneOn`, `jointIncrementBoxMap`, `sum_jointIncrement_partition`, `jointIncrement_eq_sum_grid` |
+| `Papers/arxiv_2505_01300/ComponentwiseMeasurability.lean` | Section 2.1 (Def 2.1, Remark lines 207–210, Lemmas 2.1–2.2) | `monotoneOn_iff_forall_coord`, `isJointMonotoneOn_jointIncrement_left`, `monotoneOn_jointIncrement_left`, `monotoneOn_aemeasurable_Icc`, `antitoneOn_aemeasurable_Icc`, `monotoneOn_aestronglyMeasurable_Icc` |
+| `Papers/arxiv_2505_01300/JointDerivative.lean` | Section 1 (Def 1.2, quadrant rectangle convention) | `quadrantLower`, `quadrantUpper`, `HasJointDerivAt`, `JointDifferentiableAt`, `jointDeriv`, `HasJointDerivAt.nonneg_of_isJointMonotoneOn`, `HasJointDerivAt.congr_of_eqOn` |
+| `Papers/arxiv_2505_01300/QuadrantDerivative.lean` | Section 1 (Def 1.6), Section 2.2 (reflection bridge) | `quadrantReflect`, `quadrantSign`, `measurePreserving_quadrantReflect`, `jointIncrement_comp_quadrantReflect`, `HasQuadrantJointDerivAt`, `QuadrantJointDifferentiableAt`, `quadrantJointDeriv`, `quadrantJointDeriv_eq_jointDeriv` |
+| `Papers/arxiv_2505_01300/QuadrantVitali.lean` | Vitali covering for quadrant cubes (Sections 2.1–2.2, App. A.2) | `volume_quadrantCube`, `volume_Icc_sdiff_interior`, `ae_restrict_interior_Icc`, `exists_finset_disjoint_quadrantCube_covering` |
+| `Papers/arxiv_2505_01300/QuadrantDini.lean` | Section 2.1–2.2 (Dini derivatives & Vitali comparison) | `eUpperQuadrantDini`, `eLowerQuadrantDini`, `hasQuadrantJointDerivAt_of_eDini_eq`, `volume_null_of_eLowerQuadrantDini_lt_eUpperQuadrantDini`, `ae_eUpperQuadrantDini_le_eLowerQuadrantDini` |
+| `Papers/arxiv_2505_01300/LebesgueDifferentiation.lean` | Section 1 (Theorem 1.1, Prop 1.2), Sections 2.1–2.2 | `clampRect`, `isJointMonotoneOn_comp_clampRect`, `IsJointMonotoneOn.ae_jointDifferentiableAt`, `IsJointMonotoneOn.integrableOn_jointDeriv`, `IsJointMonotoneOn.integral_jointDeriv_le`, `IsJointMonotoneOn.ae_quadrantJointDifferentiableAt`, `IsJointMonotoneOn.ae_quadrantJointDeriv_eq` |
+| `Papers/arxiv_2505_01300/TotalVariation.lean` | Section 1 (Def 1.4) | `eTotalVariation`, `IsJointBVOn`, `totalVariation`, `jointIncrement_abs_le_totalVariation`, `eTotalVariation_eq_iSup_prepartition`, `eTotalVariation_eq_iSup_partition` |
+| `Papers/arxiv_2505_01300/VariationProperties.lean` | Section 1 (Def 1.4 properties) & coordinatewise splitting | `sum_eTotalVariation_le_of_pairwiseDisjoint_interior`, `eTotalVariation_eq_iSup_pairwiseDisjoint_interior`, `IsJointBVOn.add`, `IsJointBVOn.sub`, `IsJointBVOn.smul`, `IsJointMonotoneOn.totalVariation_eq`, `eTotalVariation_split_coord`, `totalVariation_split_coord` |
+| `Papers/arxiv_2505_01300/JordanDecomposition.lean` | Section 1 (Theorem 1.4), Section 2.4 (Lemma 2.3) | `eTotalVariation_split_point`, `isJointBVOn_split_point_iff`, `totalVariation_split_point`, `jointIncrement_totalVariation_left`, `isJointMonotoneOn_totalVariation_left`, `isJointMonotoneOn_totalVariation_sub`, `isJointBVOn_iff_exists_isJointMonotoneOn_sub` |
+| `Papers/arxiv_2505_01300/FubiniDifferentiation.lean` | Section 1 (Theorem 1.7), Section 2.7 (Lemma 2.5) | `IsJointMonotoneOn.ae_summable_jointDeriv`, `IsJointMonotoneOn.ae_tendsto_jointDeriv_zero`, `IsJointMonotoneOn.ae_hasJointDerivAt_of_tendsto_sum`, `IsJointMonotoneOn.ae_jointDeriv_of_tendsto_sum`, `IsJointMonotoneOn.ae_jointDeriv_tsum` |
+| `Papers/arxiv_2505_01300/BoundedVariationDiff.lean` | Section 1 (Theorem 1.5, Remark line 158), Section 2.5 | `IsJointBVOn.ae_jointDifferentiableAt`, `IsJointBVOn.integrableOn_jointDeriv`, `IsJointBVOn.ae_abs_jointDeriv_le`, `IsJointBVOn.integral_abs_jointDeriv_le_totalVariation`, `IsJointBVOn.ae_quadrantJointDeriv_eq`, `jointIncrement_setIntegral_Icc_of_integrableOn` |
+| `Papers/arxiv_2505_01300/CubeAverageDiff.lean` | Section 1 (Corollary 1.8), Appendix A.1 (Lemma A.1) | `cubeAvg`, `integrableOn_cubeAvg`, `tendsto_integral_abs_cubeAvg_sub`, `tendsto_integral_abs_cubeAvg_indicator_sub`, `ae_hasJointDerivAt_integral`, `ae_jointDeriv_integral_eq` |
+| `Papers/arxiv_2505_01300/JointAbsContinuity.lean` | Section 1 (Def 1.5), indefinite-integral absolute continuity | `IsJointAbsContinuousOn`, `measure_iUnion_Icc_eq_sum`, `measureReal_iUnion_Icc_eq_sum`, `IsJointAbsContinuousOn.mono_rect`, `IsJointAbsContinuousOn.sub`, `isJointAbsContinuousOn_setIntegral_Icc` |
+| `Papers/arxiv_2505_01300/FundamentalTheorem.lean` | Section 1 (Corollary 1.9), Appendix A.2 (Lemmas A.2–A.3) | `IsJointAbsContinuousOn.isJointBVOn`, `IsJointAbsContinuousOn.jointIncrement_eq_zero_of_ae_jointDeriv_eq_zero`, `IsJointAbsContinuousOn.integral_jointDeriv_eq` |
+| `Papers/arxiv_2505_01300/AbsoluteContinuity.lean` | Section 1 (Corollaries 1.3, 1.6), Sections 2.3 & 2.6 (Lemma 2.4) | `IsJointMonotoneOn.integral_jointDeriv_eq_of_sub_rect`, `IsJointMonotoneOn.isJointAbsContinuousOn_iff_integral_jointDeriv_eq`, `isJointAbsContinuousOn_iff_eTotalVariation`, `IsJointAbsContinuousOn.totalVariation_left`, `IsJointBVOn.isJointAbsContinuousOn_iff_totalVariation_left`, `IsJointBVOn.isJointAbsContinuousOn_iff_integral_abs_jointDeriv_eq` |
+| `Papers/arxiv_2505_01300/Examples.lean` | Non-vacuity and sharpness checks on `[0, 1]²` | `exZero`, `exOne`, `exBilin`, `exStep`, `exDiff`, `exSeries`, `hasQuadrantJointDerivAt_exBilin`, `not_isJointAbsContinuousOn_exStep`, `totalVariation_exDiff`, `ae_jointDeriv_tsum_exSeries` |
+| `Papers/arxiv_2505_01300.lean` | Umbrella re-export | Publicly re-exports all 17 submodules |

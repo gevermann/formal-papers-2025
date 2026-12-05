@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.02958"
+  description: "Lean 4 formalization of \"Generalized Zykov's Theorem\" (arXiv:2512.02958)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Generalized Zykov's Theorem"
+    authors:
+      - "Rajat Adak"
+      - "L. Sunil Chandran"
+    id: "https://arxiv.org/abs/2512.02958"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2512.02958"
+    source_category: "arxiv"
+    arxiv: "2512.02958"
+    arxiv_version: "v3"
+    submitted_date: "2026-09-13"
+    updated_date: "2026-09-15"
+    note: "source_tarball_sha256=00bc5826d4fe442c25db0478d4df807dfa14c19100bef6ee731be0edd56e9e49"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes (Section 2.1.2 isolated-vertex remark at main.tex:275, Theorem 1.2 r < t equality boundary at main.tex:86-90, and Theorem 1.4 edgeless-graph equality convention at main.tex:110-115)."
+
+review:
+  status: "agent-reviewed"

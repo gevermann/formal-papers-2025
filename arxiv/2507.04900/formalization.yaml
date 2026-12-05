@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.04900"
+  description: "Lean 4 formalization of \"Combinatorial results for zero-divisors regarding right zero elements of order-preserving transformations\" (arXiv:2507.04900)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Combinatorial results for zero-divisors regarding right zero elements of order-preserving transformations"
+    authors:
+      - "Emrah Korkmaz"
+      - "Hayrullah Ayık"
+    id: "https://arxiv.org/abs/2507.04900"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.04900"
+    source_category: "arxiv"
+    arxiv: "2507.04900"
+    arxiv_version: "v2"
+    submitted_date: "2025-11-06"
+    updated_date: "2025-11-07"
+    note: "source_tarball_sha256=7b6cc37bc541bfe45998f18d55cc7617c8d26762d46ea8f9dc44429adcd4b13c"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.05539"
+  description: "Lean 4 formalization of \"Ideal Observer for Segmentation of Dead Leaves Images\" (arXiv:2512.05539)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Ideal Observer for Segmentation of Dead Leaves Images"
+    authors:
+      - "Swantje Mahncke"
+      - "Malte Ott"
+      - "Lars C. Reining"
+      - "Thomas S. A. Wallis"
+    id: "https://arxiv.org/abs/2512.05539"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2512.05539"
+    source_category: "arxiv"
+    arxiv: "2512.05539"
+    arxiv_version: "v3"
+    submitted_date: "2025-12-05"
+    updated_date: "2026-03-01"
+    venue: "arXiv cs.CV (2026)"
+    note: "source_tarball_sha256=f26324c147f366fc8ea3bb3394d41bb34aa6b1e0449b8798c23ecbd3d33acb9a"
+
+classification:
+  arxiv:
+    - "cs.CV"
+    - "math.ST"
+    - "stat.ME"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

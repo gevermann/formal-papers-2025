@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.19910"
+  description: "Lean 4 formalization of \"Understanding the ratio of the partition sum to its Bethe approximation via double covers\" (arXiv:2509.19910)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Understanding the ratio of the partition sum to its Bethe approximation via double covers"
+    authors:
+      - "Pascal O. Vontobel"
+    id: "https://arxiv.org/abs/2509.19910"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.19910"
+    source_category: "arxiv"
+    arxiv: "2509.19910"
+    arxiv_version: "v1"
+    submitted_date: "2025-09-24"
+    updated_date: "2025-09-25"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.CO"
+    - "math.IT"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

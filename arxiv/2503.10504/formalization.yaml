@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.10504"
+  description: "Lean 4 formalization of \"Myrvold's Results on Orthogonal Triples of $10 \\times 10$ Latin Squares: A SAT Investigation\" (arXiv:2503.10504)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Myrvold's Results on Orthogonal Triples of $10 \\times 10$ Latin Squares: A SAT Investigation"
+    authors:
+      - "Curtis Bright"
+      - "Amadou Keita"
+      - "Brett Stevens"
+    id: "https://arxiv.org/abs/2503.10504"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.10504"
+    source_category: "arxiv"
+    arxiv: "2503.10504"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-21"
+    updated_date: "2026-07-14"
+    doi: "10.37236/13960"
+    venue: "The Electronic Journal of Combinatorics, Volume 33, Issue 1, #P1.30 (2026)"
+    note: "source_tarball_sha256=bfc173a07057fe0766bc8859dd54715d4d7895b566c28ac2a9c844fe29653fa3"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.DM"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

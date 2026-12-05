@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.15102"
+  description: "Lean 4 formalization of \"Determinant-Based Error Bounds for CUR Matrix Approximation: Oversampling and Volume Sampling\" (arXiv:2512.15102)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Determinant-Based Error Bounds for CUR Matrix Approximation: Oversampling and Volume Sampling"
+    authors:
+      - "Frank de Hoog"
+      - "Markus Hegland"
+    id: "https://arxiv.org/abs/2512.15102"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.15102"
+    source_category: "arxiv"
+    arxiv: "2512.15102"
+    arxiv_version: "v2"
+    updated_date: "2026-03-05"
+    venue: "arXiv math.NA (2026)"
+    note: "source_tarball_sha256=d22a396d04d6abea1de705be34c4db2734c97fefc8840952c48ca39f919bd054"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

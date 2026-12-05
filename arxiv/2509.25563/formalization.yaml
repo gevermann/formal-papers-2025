@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.25563"
+  description: "Lean 4 formalization of \"Inverse Optimal Feedback and Gain Margins for Unicycle Stabilization\" (arXiv:2509.25563)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Inverse Optimal Feedback and Gain Margins for Unicycle Stabilization"
+    authors:
+      - "Kwang Hak Kim"
+      - "Velimir Todorovski"
+      - "Miroslav Krstić"
+    id: "https://arxiv.org/abs/2509.25563"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.25563"
+    source_category: "arxiv"
+    arxiv: "2509.25563"
+    arxiv_version: "v1"
+    submitted_date: "2025-09-29"
+    updated_date: "2025-10-01"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.SY"
+    - "eess.SY"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Four minor statement discrepancies in root.tex (k_2 = 1 in Eq. (3a), Example 4 derivative vs. antiderivative, Theorem 2 Eq. (32) constants M, m, and n'(V) > 0 for Theorem 2 convergence) are documented with compiling counterexamples and repaired proofs in README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

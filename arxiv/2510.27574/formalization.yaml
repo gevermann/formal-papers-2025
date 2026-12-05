@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2510.27574"
+  description: "Lean 4 formalization of \"Lucky Cars in Fubini Rankings and Unit Fubini Rankings\" (arxiv:2510.27574)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lucky Cars in Fubini Rankings and Unit Fubini Rankings"
+    authors:
+      - "Camilo Barreto"
+      - "Melissa Beerbower"
+      - "Jennifer Elder"
+      - "Pamela E. Harris"
+      - "Lucy Martinez"
+      - "José L. Ramírez"
+      - "Samuel Ramírez"
+      - "Grant Shirley"
+      - "Julio C. Vásquez"
+    id: "arxiv:2510.27574"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.27574"
+    source_category: "arxiv"
+    arxiv: "2510.27574"
+    submitted_date: "2025-10-31"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

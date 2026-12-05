@@ -1,0 +1,37 @@
+# New Complementarity Formulations for Root-Finding and Optimization of Piecewise-Affine Functions in Abs-Normal Form
+
+## Formalization Notes
+
+1. **Global-minimum attainment hypothesis in Corollary 4.1 (`main.tex`, Section 4.1, lines 652–668, `arXiv:2501.18503v1`)**:
+   - **Note**: Corollary 4.1 states that for an abs-normal form with $m = 1$ and a constant $\mu > 0$ such that every solution $(x^\dagger, w^\dagger)$ of the LPCC satisfies $w^\dagger \le \mu e$ and $\tilde{c} + \tilde{Z}x^\dagger + \tilde{L}w^\dagger \le \mu e$, a point $x^\ast \in \mathbb{R}^n$ is a global minimum of $f$ if and only if there exist $w^\ast$ and $y^\ast$ such that $(x^\ast, w^\ast, y^\ast)$ solves the big-M MILP. When $f$ has no global minimum on $\mathbb{R}^n$, the LPCC solution set is empty, so the universal bound on LPCC solutions holds vacuously, whereas the MILP feasible set is still bounded and can admit an optimal solution whose $x$-component is not a global minimum of $f$. (In Section 5 of the paper, the authors apply Corollary 4.2 first to certify that a global minimum exists.)
+   - **Formalized counterexample**: In [`Papers/arxiv_2501_18503/Optimization.lean`](Papers/arxiv_2501_18503/Optimization.lean), `negAbsANF` constructs the 1D abs-normal form (`n = 1, m = 1, s = 1`) for $f(x) = -|x|$ (`c = ![0]`, `b = ![0]`, `Z = !![1]`, `L = 0`, `J = 0`, `Y = !![-1]`) with $\mu = 1 > 0$. `negAbsANF_no_global_min` proves $f$ has no global minimum on $\mathbb{R}$, `negAbsANF_no_isLPCCSolution` proves the LPCC has no optimal solutions (so the $\mu$-bound holds vacuously), and `negAbsANF_isMILPSolution` proves that $(x^\ast, w^\ast, y^\ast) = (-1, 1, 1)$ solves the MILP even though $x^\ast = -1$ is not a global minimum of $f$.
+   - **Formalized statement**: [`AbsNormalForm.isMinOn_iff_exists_isMILPSolution_of_exists_min`](Papers/arxiv_2501_18503/Optimization.lean) proves the equivalence under the additional hypothesis `∃ x₀ : Fin n → ℝ, IsMinOn (fun x ↦ A.f x 0) Set.univ x₀`. (The minor dimension typo $e \in \mathbb{R}^m$ on line 655 of `main.tex`, where $e \in \mathbb{R}^s$ is intended, is also corrected silently in `AbsNormalForm.IsMILPFeasible`.)
+
+## Source & Attribution
+
+- **Title**: *New complementarity formulations for root-finding and optimization of piecewise-affine functions in abs-normal form*
+- **Author(s)**: Yulan Zhang, Kamil A. Khan
+- **Copyright**: Copyright © 2025 Yulan Zhang, Kamil A. Khan (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2501.18503 (`arXiv:2501.18503v1`); arXiv math.OC (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Scope
+
+This formalization covers the mathematical definitions, complementarity reformulations, horizon-function criteria, and worked algebraic examples of Yulan Zhang and Kamil A. Khan, *"New complementarity formulations for root-finding and optimization of piecewise-affine functions in abs-normal form"* (`arXiv:2501.18503v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+
+- **Abs-normal form & auxiliary matrices (Section 2)**: Recursive evaluation and uniqueness of the switching vector `z(x)`, polyhedral-chamber piecewise affineness (`TauCeti.IsPiecewiseAffineOn`), `AbsNormalForm`, invertibility of `I - L`, the auxiliary vectors and matrices `c̃`, `b̃`, `L̃`, `Ỹ`, `Z̃`, `J̃`, `č`, `Š`, and the bijection between switching vectors `z` and nonnegative complementary pairs `(u, w)` (`Complementarity.IsNCPSolution`).
+- **Root-finding formulations (Section 3)**: Classical MLCP and LCP formulations (`prop:oldRoot`), the new MLCP and LCP formulations (`thm:newMLCP`), Q-matrix existence and P-matrix uniqueness via `Matrix.IsQMatrix`, `Matrix.IsPMatrix`, and `Complementarity.eq_of_isLCPSolution_of_isPMatrix` (Corollary 3.1), and the simply switched specialization `L = 0` (Corollary 3.2).
+- **Global optimization via LPCC and big-M MILP (Section 4.1)**: Equivalence between unconstrained global minimization and the LPCC formulation (`thm:LPCC`), the forward implication and attainment-conditioned equivalence for the big-M MILP reformulation (Corollary 4.1), and a 1D counterexample (`negAbsANF`) when no global minimum exists (see `## Formalization Notes`).
+- **Horizon-function global-minimum existence criteria (Section 4.2)**: The Rockafellar–Wets horizon function `horizonFun` (`EReal`), positive homogeneity, global Lipschitz continuity of `TauCeti.IsPiecewiseAffineOn` functions, Minkowski–Weyl polyhedral decomposition (`TauCeti.IsConvexPolyhedron`, `Set.recessionCone`, `PointedCone.fg_iff_dualFG`), global-minimum existence characterizations (`lem:infHF`, `lem:existOfmin`), the abs-normal formula `f^∞(ξ) = f_0(ξ)` (`lem:absHF`), and the auxiliary MLCP infeasibility criterion (Corollary 4.2).
+- **Worked examples (Sections 2.2, 3, 4.2, and 5)**: Exact verification of Examples 2.1, 3.1, 5.1, 5.2, and 5.5 and Equation (4.3) (Figure 1). Empirical solver benchmarks and timing experiments in Section 5 (Examples 5.3–5.5 runtime tables) are outside the scope of this formalization.
+
+## Module Structure
+
+- [`Papers/arxiv_2501_18503.lean`](Papers/arxiv_2501_18503/): Top-level barrel module re-exporting all submodules.
+- [`Papers/arxiv_2501_18503/Defs.lean`](Papers/arxiv_2501_18503/Defs.lean): Strictly lower triangular matrices, `evalSwitching`, `isPiecewiseAffineOn_of_absNormalForm`, `AbsNormalForm`, `tildeC`/`tildeB`/`tildeL`/`tildeY`/`tildeZ`/`tildeJ`/`checkC`/`checkS`, and `exists_unique_w_newMLCP`.
+- [`Papers/arxiv_2501_18503/RootFinding.lean`](Papers/arxiv_2501_18503/RootFinding.lean): Proposition 2.1 (`exists_eq_zero_iff_oldMLCP`, `exists_eq_zero_iff_oldLCP`), Theorem 3.1 (`eq_zero_iff_newMLCP`, `eq_zero_iff_newLCP`), Corollary 3.1 (`exists_eq_zero_of_isQMatrix`, `existsUnique_eq_zero_of_isPMatrix`), and Corollary 3.2 (`eq_zero_iff_simplySwitched_MLCP`).
+- [`Papers/arxiv_2501_18503/Optimization.lean`](Papers/arxiv_2501_18503/Optimization.lean): Theorem 4.1 (`AbsNormalForm.isMinOn_iff_isLPCCSolution`), Corollary 4.1 (`AbsNormalForm.exists_isMILPSolution_of_isMinOn`, `AbsNormalForm.isMinOn_iff_exists_isMILPSolution_of_exists_min`), and counterexample `negAbsANF`.
+- [`Papers/arxiv_2501_18503/Horizon.lean`](Papers/arxiv_2501_18503/Horizon.lean): `horizonFun`, `horizonFun_smul_pos`, `isPiecewiseAffineOn_lipschitzWith`, `exists_compact_add_recessionCone_of_isConvexPolyhedron`, Lemma 4.1 (`exists_isMinOn_iff_sInf_horizonFun_eq_zero`), Lemma 4.2 (`exists_isMinOn_iff_not_exists_horizonFun_add_one_eq_zero`), Lemma 4.3 (`AbsNormalForm.horizonFun_eq_horizonANF`), and Corollary 4.2 (`AbsNormalForm.exists_isMinOn_iff_not_exists_auxMLCP`).
+- [`Papers/arxiv_2501_18503/Examples.lean`](Papers/arxiv_2501_18503/Examples.lean): Worked examples `exConstructionANF` (Examples 2.1 & 3.1), `horizonIllustrationANF` (Equation (4.3)), `exRootFindingANF` (Example 5.1), `exOptimizationANF` (Example 5.2), and `scalableOptANF` (Example 5.5).

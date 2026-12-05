@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.19781"
+  description: "Lean 4 formalization of \"Non-reflexivity of the Banach space $ΛBV^{(p)}$\" (arXiv:2504.19781)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Non-reflexivity of the Banach space $ΛBV^{(p)}$"
+    authors:
+      - "Batoul S. Mortazavi-Samarin"
+      - "Mehdi Rostami"
+    id: "https://arxiv.org/abs/2504.19781"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.19781"
+    source_category: "arxiv"
+    arxiv: "2504.19781"
+    arxiv_version: "v4"
+    note: "source_tarball_sha256=bed4bc87b421fa65ac8a0df750034b2df26b88249628d89c0136f26b8c8721d5"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

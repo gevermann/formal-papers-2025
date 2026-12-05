@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2510_09617"
+  description: "Lean 4 formalization of \"ChipmunkRing: A Practical Post-Quantum Ring Signature Scheme for Blockchain Applications\" (arxiv:2510.09617)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "ChipmunkRing: A Practical Post-Quantum Ring Signature Scheme for Blockchain Applications"
+    authors:
+      - "Dmitrii A. Gerasimov"
+    id: "arxiv:2510.09617"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.09617v1"
+    source_category: "arxiv"
+    arxiv: "2510.09617"
+    arxiv_version: "v1"
+    language: "en"
+    note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+classification:
+  arxiv:
+    - "cs.CR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

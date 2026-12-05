@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.19560"
+  description: "Lean 4 formalization of \"Time-optimal synchronisation to self-sustained oscillations under bounded control\" (arXiv:2507.19560)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Time-optimal synchronisation to self-sustained oscillations under bounded control"
+    authors:
+      - "C. Ríos-Monje"
+      - "C. A. Plata"
+      - "D. Guéry-Odelin"
+      - "A. Prados"
+    id: "https://arxiv.org/abs/2507.19560"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.19560"
+    source_category: "arxiv"
+    arxiv: "2507.19560"
+    arxiv_version: "v2"
+    submitted_date: "2025-10-16"
+    updated_date: "2025-12-29"
+    doi: "10.1103/ydzs-l1zd"
+    venue: "Phys. Rev. Research 7, 043187 (2025)"
+    note: "source_tarball_sha256=b38076590b38b25a7533df8a02fbd5c975df508b88eebe5e2445fe95d84d89ec"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

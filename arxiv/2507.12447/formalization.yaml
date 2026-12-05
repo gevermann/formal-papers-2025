@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.12447"
+  description: "Lean 4 formalization of \"Compatibility and Exclusivity of Loss Functions under Statistical Optimality\" (arXiv:2507.12447)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Compatibility and Exclusivity of Loss Functions under Statistical Optimality"
+    authors:
+      - "Stanisław M. S. Halkiewicz"
+    id: "https://arxiv.org/abs/2507.12447"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.12447"
+    source_category: "arxiv"
+    arxiv: "2507.12447"
+    arxiv_version: "v5"
+    note: "source_tarball_sha256=bec5991825712d2575aef62f18bf6c80e7a0a4a5240096be74ca92b20f2a8231"
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel strictly under standard Lean axioms (zero megatheorems)."

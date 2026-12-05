@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2503_02566"
+  description: "Lean 4 formalization of \"Hierarchy of Hub Covering Problems\" (arXiv:2503.02566v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Hierarchy of Hub Covering Problems"
+    authors:
+      - "Niklas Jost"
+    id: "arxiv:2503.02566"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.02566v1"
+    source_category: "arxiv"
+    arxiv: "2503.02566"
+    arxiv_version: "v1"
+    language: "en"
+    note: "Formalized against arXiv:2503.02566v1 (2025, titled 'Hierarchy of Hub Covering Problems' by Niklas Jost; later arXiv revision retitled 'Approximation guarantees for Hub Covering Problems' by Florian Jaehn and Niklas Jost). arXiv open-access under CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

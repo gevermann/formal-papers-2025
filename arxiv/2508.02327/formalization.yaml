@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.02327"
+  description: "Lean 4 formalization of \"Some inequalities for the beta function and its ratios\" (arXiv:2508.02327v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Some inequalities for the beta function and its ratios"
+    authors:
+      - "Jean-Marcel T. Dje"
+      - "Eyram A. K. Schwinger"
+      - "Benoit F. Sehba"
+    id: "https://arxiv.org/abs/2508.02327"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.02327v1"
+    source_category: "arxiv"
+    arxiv: "2508.02327"
+    arxiv_version: "v1"
+    submitted_date: "2026-04-23"
+    updated_date: "2026-04-27"
+    venue: "arXiv math.CA (2026)"
+
+classification:
+  arxiv:
+    - "math.CA"
+  msc2020:
+    - "26A48"
+    - "33B15"
+    - "26D07"
+    - "33C47"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "All theorems, lemmas, propositions, corollaries, and analytical bound comparisons in Sections 2 and 4 of arXiv:2508.02327v1, together with formal counterexamples and repaired formulations for five source statement discrepancies documented in README.md#formalization-notes."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Five source statement discrepancies documented in README.md#formalization-notes and witnessed in ErrataCounterexamples.lean, ExponentialBounds.lean, and BoundComparisons.lean: (1) added sharp endpoint convergence hypotheses 0 < x + k - l and -1 < y - h to generating_lemma (Lemma 2.1); (2) split Lemma 2.3(c) into 0 < y <= 2 and 2 < y under 0 <= f'(b) since y/(y-2) divides by zero at y = 2 and f'(y/(y-2)) < 0 for y > 2; (3) corrected the exponent on (b+y)/(a+y) from y to 1 in Theorem 2.12 (while also proving the unedited exponent-y bound for 1 <= y); (4) noted that equation (50) has the tighter upper bound as well as lower bound in Remark 2.16 after Theorem 2.15; (5) refuted the Section 4 remark claiming Guo-Qi's digamma upper bound is everywhere below Alzer's."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero megatheorem axioms."

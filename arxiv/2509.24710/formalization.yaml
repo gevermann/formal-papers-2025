@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.24710"
+  description: "Lean 4 formalization of \"MAD: Manifold Attracted Diffusion\" (arXiv:2509.24710)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "MAD: Manifold Attracted Diffusion"
+    authors:
+      - "Dennis Elbrächter"
+      - "Giovanni S. Alberti"
+      - "Matteo Santacesaria"
+    id: "https://arxiv.org/abs/2509.24710"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.24710"
+    source_category: "arxiv"
+    arxiv: "2509.24710"
+    arxiv_version: "v2"
+    submitted_date: "2026-06-12"
+    updated_date: "2026-06-15"
+    venue: "Forty-third International Conference on Machine Learning, 2026"
+    note: "source_tarball_sha256=7ee5fc43f6d54920e4a00f2b8f2044938f91bcd5722b2a2d6605341472b9bbb2"
+
+classification:
+  arxiv:
+    - "stat.ML"
+    - "cs.LG"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): small-time exponent o(t_i^{-2}) vs. o(t_i^2) in Section 4 (sec:implementation, eq:correction_factor, arxiv-v2.tex)"
+
+review:
+  status: "agent-reviewed"

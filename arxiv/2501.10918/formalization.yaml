@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.10918"
+  description: "Lean 4 formalization of \"A Min-Max Relation on Dicuts and Dijoins in Weighted Chordal Digraphs\" (arXiv:2501.10918v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Min-Max Relation on Dicuts and Dijoins in Weighted Chordal Digraphs"
+    authors:
+      - "Gérard Cornuéjols"
+      - "Siyue Liu"
+      - "R. Ravi"
+    id: "https://arxiv.org/abs/2501.10918"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.10918"
+    source_category: "arxiv"
+    arxiv: "2501.10918"
+    arxiv_version: "v2"
+    note: "source_tarball_sha256=5853f1a1aa653937b2116686d86cd580667a3f0b56fc91b0754db754ae5da75f"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.DS"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Formalization Notes in README.md"
+
+review:
+  status: "agent-reviewed"

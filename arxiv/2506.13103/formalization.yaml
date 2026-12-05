@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.13103"
+  description: "Lean 4 formalization of \"Descriptions of Cantor Sets: A Set-Theoretic Survey and Open Problems\" (arXiv:2506.13103v4)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Descriptions of Cantor Sets: A Set-Theoretic Survey and Open Problems"
+    authors:
+      - "Mohsen Soltanifar"
+    id: "https://arxiv.org/abs/2506.13103"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.13103v4"
+    source_category: "arxiv"
+    arxiv: "2506.13103"
+    arxiv_version: "v4"
+    doi: "10.69882/adba.chf.2026071"
+    venue: "Chaos and Fractals, adbascientific 2026"
+    note: "source_tarball_sha256=c488821cdba09bccf5d6f27f105dc9115bc63f32bfb59f04e7b1f2412f16a214"
+
+classification:
+  arxiv:
+    - "math.CA"
+    - "math.HO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

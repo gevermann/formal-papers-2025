@@ -1,0 +1,91 @@
+# Jackknife Variance Estimation for Hájek-Dominated Generalized U-Statistics (`arXiv:2509.12356v1`)
+
+Lean 4 formalization of Jakob R. Juergens, *"Jackknife Variance Estimation for Hájek-Dominated Generalized U-Statistics"* (`arXiv:2509.12356v1`, 2025).
+
+## Source & Attribution
+
+- **Title:** Jackknife Variance Estimation for Hájek-Dominated Generalized U-Statistics
+- **Author:** Jakob R. Juergens
+- **Copyright:** Original paper copyright © 2025 Jakob R. Juergens
+- **Source:** [arXiv:2509.12356v1](https://arxiv.org/abs/2509.12356v1)
+- **License:** Creative Commons Attribution 4.0 International (`CC BY 4.0`, [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), [legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
+- **Disclaimer & Adaptation Notice:** Per §5 of `CC BY 4.0`, the original material is provided as-is without warranties of any kind. This directory contains an AI-authored Lean 4 formalization adapting and translating the mathematical definitions, theorem statements, and proofs from `arXiv:2509.12356v1`; no endorsement by the original author is implied.
+
+## Formalization Notes
+
+None.
+
+## Shared Infrastructure Reused
+
+Rather than duplicating general probability and statistics machinery locally, the formalization builds directly on canonical `Mathlib`, `TauCeti`, and `PaperLib` declarations:
+
+- `PaperLib.Statistics.Asymptotic.UStatisticMoment` (`UStat.orderEmbCount_eq_choose`, `UStat.card_orderEmbedding_fin`, Hoeffding combinatorial identities)
+- `PaperLib.Statistics.Asymptotic.UStatisticConcentration` (incomplete $U$-statistic concentration helpers)
+- `PaperLib.Probability.Concentration.MultiplicativeChernoff` (`TauCeti` / `PaperLib` multiplicative Chernoff bounds for Bernoulli subsampling counts)
+- `PaperLib.Probability.Martingale.VonBahrEsseen` (von Bahr–Esseen moment bounds for first-projection $L^r$ square-LLN)
+- `PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky` (`ProbabilityTheory.tendstoInDistribution_div_gaussianReal_std` for studentized asymptotic normality)
+- `PaperLib.Probability.Copula.Measure` (`unitUniformMeasure` and probability-integral transform coupling)
+- `PaperLib.Statistics.Dependence.Correlation` and `PaperLib.Statistics.Nonparametric.NearestNeighbors` (`knnWeight`, `knnEstimator`)
+- `TauCeti.MeasureTheory.Constructions.Pi`, `TauCeti.Probability.Distributions.{Bernoulli,Binomial}.Basic`, `TauCeti.Probability.Cdf`, `TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz`
+
+## Module Architecture
+
+Root export barrel: [`Papers.arxiv_2509_12356`](Papers/arxiv_2509_12356/). All declarations in `Papers/arxiv-2509.12356/` live inside `namespace Papers.arxiv_2509_12356`.
+
+- [`GenUStatDefs.lean`](Papers/arxiv_2509_12356/GenUStatDefs.lean) — Generalized $U$-statistics (`completeGenUStat`, `genUStat`, `htGenUStat`), delete-$d$ counterparts (`completeGenUStatDel`, `genUStatDel`, `htGenUStatDel`), overlap strata (`overlapCard`, `overlapStratum`, `avoidingTuples`, `hittingTuples`), jackknife variance estimators (`jkdVarEst`, `completeJkdVarEst`, `jkVarEst`), and i.i.d. / Bernoulli-subsampled design predicates (`IsCompleteGenUStatDesign`, `IsGenUStatDesign`) with base design witness `exists_isGenUStatDesign_witness`.
+- [`HoeffdingDecomp.lean`](Papers/arxiv_2509_12356/HoeffdingDecomp.lean) — Generalized Hoeffding decomposition (`genKernelMean`, `hoeffdingCondProj`, `hoeffdingKernel`, `hoeffdingTopKernel`, `hoeffdingProjStat`, `hoeffdingTopStat`), variance and overlap covariances (`zetaFullVar`, `zetaOverlapCov`, `hoeffdingProjVar`, `hoeffdingTopVar`), and delete-$d$ grouped stratum decompositions (`completeGenUStat_eq_sum_hoeffding`, `completeGenUStatDel_eq_sum_hoeffding`, `completeGenUStatDeleteDiff_eq_sum`).
+- [`HoeffdingOrthogonality.lean`](Papers/arxiv_2509_12356/HoeffdingOrthogonality.lean) — $L^2$ orthogonality of generalized Hoeffding kernels across distinct orders, tuples, and auxiliary weights `W`.
+- [`HoeffdingVariance.lean`](Papers/arxiv_2509_12356/HoeffdingVariance.lean) — Exact variance decomposition (`variance_completeGenUStat_eq_decomp`, `zetaFullVar_eq_sum_hoeffdingProjVar`, `zetaOverlapCov_one_eq_hoeffdingProjVar`), delete-difference $L^2$ orthogonality, and Horvitz–Thompson augmented-kernel representations (`htKernel`).
+- [`BinomialCountBounds.lean`](Papers/arxiv_2509_12356/BinomialCountBounds.lean) — Inverse-binomial moment bounds (`lem_reciprocal_binomial_good_count`) and zero-count centering transfer (`incomplZeroCountVarCenteringTransfer`, `incomplZeroCountCenteringTransfer`).
+- [`GenUStatAssumptions.lean`](Papers/arxiv_2509_12356/GenUStatAssumptions.lean) — Convergence-in-probability calculus (`TendstoInProbAtTop`), asymptotic Hájek dominance (`IsAsymptoticHajekDominance`), variance dominance (`eventually_variance_completeGenUStat_bounds`, `tendsto_variance_completeGenUStat_div`), row-wise $L^r$ square-LLN condition (`IsRowLrCondition`, `isRowLrCondition_of_standardized_moment_bound`), asymptotically sufficient sampling (`IsAsymptoticallySufficientSampling`), quadratic remainder convergence (`tendstoInProbAtTop_sum_add_sq`), and first-projection square-LLN (`firstProjSquareLLN`).
+- [`CompleteJackknife.lean`](Papers/arxiv_2509_12356/CompleteJackknife.lean) — Combinatorial delete-difference bounds (`delDiff_higherOrder_bound`), higher-order remainder vanishing (`tendsto_sum_completeDelDiffRem_sq_zero`), first-projection jackknife square consistency (`sum_normalized_A_sq_tendstoInProbAtTop`), and delete-$d$/delete-$1$ ratio consistency for complete generalized $U$-statistics (`completeJkdVarEst_ratio_consistency`, `completeJkVarEst_ratio_consistency`).
+- [`IncompleteNormBounds.lean`](Papers/arxiv_2509_12356/IncompleteNormBounds.lean) — Avoiding/total binomial ratio bounds (`avoidChoose_div_choose_le`, `tendsto_avoidChoose_div_choose_one`) and realized subsample count concentration (`countOn`).
+- [`IncompleteJackknifeNorm.lean`](Papers/arxiv_2509_12356/IncompleteJackknifeNorm.lean) — Normalized Horvitz–Thompson delete-difference remainder (`incomplHtRem`), $L^2$ variance bounds (`integral_incomplHtRem_sq_le`), and remainder vanishing (`tendsto_sum_incomplHtRem_sq_zero`).
+- [`IncompleteJackknifeHT.lean`](Papers/arxiv_2509_12356/IncompleteJackknifeHT.lean) — Horvitz–Thompson variance convergence (`tendsto_variance_htGenUStat_div_of_centered`), Horvitz–Thompson jackknife consistency (`htJkdVarEst_scaled_tendstoInProbAtTop_of_centered`), and centered incomplete consistency (`incomplJkdVarEst_scaled_tendstoInProbAtTop_of_centered`, `tendsto_variance_genUStat_div_of_centered`).
+- [`IncompleteJackknife.lean`](Papers/arxiv_2509_12356/IncompleteJackknife.lean) — Uncentered variance convergence (`tendsto_variance_genUStat_div`), scaled convergence (`incomplJkdVarEst_scaled_tendstoInProbAtTop`), and delete-$d$/delete-$1$ ratio consistency for incomplete generalized $U$-statistics (`incomplJkdVarEst_ratio_consistency`, `incomplJkVarEst_ratio_consistency`).
+- [`TDNNDefs.lean`](Papers/arxiv_2509_12356/TDNNDefs.lean) — Nonparametric regression model (`IsNprModel`), TDNN variance-design and smoothness conditions (`IsTdnnVarianceDesign`, `IsTdnnCltSmoothness`, `IsResponseMomentCondition`, `IsKernelOrderRatio`), single-scale DNN and two-scale TDNN kernels/weights/estimators (`dnnSelector`, `dnnKernel`, `dnnEst`, `tdnnWeight1`, `tdnnWeight2`, `embeddedDnnKernel`, `tdnnKernel`, `tdnnEst`), selector profiles (`dnnSelectorProfile`, `tdnnEffLocalizer`), and design witness `exists_tdnnDesign_witness`.
+- [`DNNKernelCoupling.lean`](Papers/arxiv_2509_12356/DNNKernelCoupling.lean) — Shared-coordinate sample coupling (`sharedLeftEmb`, `sharedRightEmb`, `coupledLeftSample`, `coupledRightSample`), probability-integral-transform uniformity (`IsNprModel.map_measureReal_closedBall_dist`), a.e. tie-free distances (`IsNprModel.ae_injective_dist_of_isNprModel`), and single-scale nearest-neighbor local expectation limits (`tendsto_integral_mul_dnnSelector_of_tendsto`).
+- [`DNNKernelProducts.lean`](Papers/arxiv_2509_12356/DNNKernelProducts.lean) — Conditional product kernels (`condProdKernelA`, `condProdKernelB`, `condProdKernelC`) and exact conditional/unconditional expectations of coupled DNN selector products (`integral_mul_dnnSelector_mul_{same,mixed,disjoint}`, `condExp_dnnSelector_mul_{same,mixed,disjoint}_ae_eq`).
+- [`DNNKernelAsymptotics.lean`](Papers/arxiv_2509_12356/DNNKernelAsymptotics.lean) — Exact Beta-type evaluations (`integral_condProdKernel{A,B,C}_eq_*`), coupled exponential-order remainder bounds (`integral_dnnSelector_coupled_mul_{same,mixed,disjoint}_bounds`), and coupled Dirac convergence (`tendsto_integral_mul_condExp_dnnSelector_coupled_*`, `tendsto_integral_Y_sq_mul_dnnSelector_coupled_same`, `tendsto_integral_Y_mul_Y_mul_dnnSelector_coupled_{mixed,disjoint}`).
+- [`DNNHajekDominance.lean`](Papers/arxiv_2509_12356/DNNHajekDominance.lean) — Single-scale DNN kernel expectation (`integral_dnnKernel_eq`, `tendsto_integral_dnnKernel`), variance (`integral_dnnKernel_sq_eq`, `tendsto_integral_dnnKernel_sq`), and $O(1)$ full-kernel variance bound (`zetaFullVar_dnnKernel_le`).
+- [`DNNCovariances.lean`](Papers/arxiv_2509_12356/DNNCovariances.lean) — Single-scale overlap covariance (`dnnKernelOverlapVar`), exact coupled representation (`integral_dnnKernel_coupled_eq`), and uniform $o(1)$ overlap bound (`forall_dnnKernelOverlapVar_le`).
+- [`DNNFirstProjection.lean`](Papers/arxiv_2509_12356/DNNFirstProjection.lean) — Exact Beta selector profile moments (`integral_dnnSelectorProfile_rpow`, `integral_dnnSelectorProfile_mul_rpow`), first-projection bias (`dnnFirstProjBias`), first-order Hoeffding kernel identity (`hoeffdingKernel_one_dnnKernel_eq`), and orthogonal variance decomposition (`hoeffdingProjVar_one_dnnKernel_eq`).
+- [`DNNSelectorAndLr.lean`](Papers/arxiv_2509_12356/DNNSelectorAndLr.lean) — Pointwise and $L^2$ bias bounds (`abs_dnnFirstProjBias_le`, `integral_dnnFirstProjBias_sq_le`), two-sided $O(s^{-1})$ first-projection variance bounds (`hoeffdingProjVar_one_dnnKernel_bounds`), single-scale Hájek dominance (`dnn_hajek_dominance`), and single-scale $L^r$ verification (`dnn_row_Lr`).
+- [`TDNNHajekDominance.lean`](Papers/arxiv_2509_12356/TDNNHajekDominance.lean) — Embedded DNN Jensen second-moment bound (`integral_embeddedDnnKernel_sq_le`), $O(1)$ full-kernel variance bound (`zetaFullVar_tdnnKernel_le`), and TDNN first-order Hoeffding kernel identities (`hoeffdingKernel_one_embeddedDnnKernel_eq`, `hoeffdingKernel_one_tdnnKernel_eq_linear`, `hoeffdingKernel_one_tdnnKernel_eq`).
+- [`TDNNProjectionAndLr.lean`](Papers/arxiv_2509_12356/TDNNProjectionAndLr.lean) — Two-scale selector profile/bias (`tdnnFirstProjProfile`, `tdnnFirstProjBias`), uniform non-cancellation (`tdnn_selector_non_cancellation`), $O(s_2(n)^{-1})$ first-projection variance bounds (`hoeffdingProjVar_one_tdnnKernel_bounds`), two-scale $L^r$ verification (`tdnn_row_Lr`), and TDNN asymptotic Hájek dominance (`tdnn_hajek_dominance`).
+- [`TDNNMain.lean`](Papers/arxiv_2509_12356/TDNNMain.lean) — Eventual positivity and $O(s_2(n)/n)$ variance scaling (`tdnnEst_variance_pos_and_scale`), delete-$d_n$ and delete-$1$ jackknife ratio consistency (`tdnnJkdVarEst_ratio_consistency`, `tdnnJkVarEst_ratio_consistency`), and studentized pointwise asymptotic normality (`tdnnJkd_studentized_tendstoInDistribution`, `tdnnJk_studentized_tendstoInDistribution`).
+- [`NonVacuityWitnesses.lean`](Papers/arxiv_2509_12356/NonVacuityWitnesses.lean) — Unconditional non-degenerate joint witnesses for both the general $U$-statistic jackknife consistency theorems (`exists_jackknife_consistency_joint_witness`) and the two-scale TDNN jackknife consistency and variance-scaling theorems (`exists_tdnn_consistency_joint_witness`).
+
+## TeX-to-Lean Correspondence
+
+| Paper Item | Source (`arXiv:2509.12356v1`) | Lean Declaration(s) |
+| --- | --- | --- |
+| Generalized $U$-Statistic (`def:gen_ustat`, `eq:genUStat`) | `Parts/Main_GenUStat.tex:8-24` | `completeGenUStat`, `genUStat` |
+| Generalized Hoeffding Decomposition (`def:gen_HDecomp`) | `Parts/Main_GenUStat.tex:47-81` | `genKernelMean`, `hoeffdingCondProj`, `hoeffdingKernel`, `hoeffdingTopKernel`, `completeGenUStat_eq_sum_hoeffding` |
+| Asymptotic Hájek Dominance (`asm:hajek_dominance`) | `Parts/Main_GenUStat.tex:140-147` | `IsAsymptoticHajekDominance` |
+| Dominance of Hájek Projection Variance (`lem:Hajek_Dominance`) | `Parts/Main_GenUStat.tex:151-159` | `eventually_variance_completeGenUStat_bounds`, `tendsto_variance_completeGenUStat_div`, `tendsto_variance_completeGenUStat_div_zetaOverlapCov` |
+| Row-wise $L^r$ Square-LLN (`asm:row_Lr`) | `Parts/Main_GenUStat.tex:164-177` | `IsRowLrCondition`, `isRowLrCondition_of_standardized_moment_bound` |
+| Asymptotically-Sufficient Sampling (`asm:AS_Sampling`) | `Parts/Main_GenUStat.tex:198-205` | `IsAsymptoticallySufficientSampling` |
+| Jackknife Variance Estimators (`def:jk_var_estimators`, `eq:JK_Var_Est`, `eq:JKD_Var_Est`) | `Parts/Main_GenUStat.tex:223-260` | `jkVarEst`, `jkdVarEst`, `completeJkdVarEst`, `jkdVarEst_one_eq_jkVarEst` |
+| Complete Jackknife Consistency (`thm:JK_Consistency_compl`) | `Parts/Main_GenUStat.tex:264-275` | `completeJkdVarEst_ratio_consistency`, `completeJkVarEst_ratio_consistency` |
+| Incomplete Jackknife Consistency (`thm:JK_Consistency_incompl`) | `Parts/Main_GenUStat.tex:287-299` | `incomplJkdVarEst_ratio_consistency`, `incomplJkVarEst_ratio_consistency`, `tendsto_variance_genUStat_div` |
+| Nonparametric Regression DGP (`asm:npr_dgp`) | `Parts/Main_TDNN.tex:8-22` | `IsNprModel` |
+| TDNN Variance-Design Conditions (`asm:tdnn_variance_design`) | `Parts/Main_TDNN.tex:46-77` | `IsTdnnVarianceDesign` |
+| TDNN Smoothness Inputs (`asm:tdnn_clt_smoothness`) | `Parts/Main_TDNN.tex:79-91` | `IsTdnnCltSmoothness` |
+| Bounded Ratio of Kernel-Orders (`asm:kernel_order_ratio`) | `Parts/Main_TDNN.tex:148-153` | `IsKernelOrderRatio` |
+| TDNN Asymptotic Hájek Dominance (`thm:TDNN_Hajek_Dominance`) | `Parts/Main_TDNN.tex:167-171` | `tdnn_hajek_dominance` |
+| Response Moment Condition (`asm:response_moment`) | `Parts/Main_TDNN.tex:181-188` | `IsResponseMomentCondition` |
+| TDNN Jackknife Variance Consistency (`thm:JK_Consistency_TDNN`) | `Parts/Main_TDNN.tex:195-205` | `tdnnEst_variance_pos_and_scale`, `tdnnJkdVarEst_ratio_consistency`, `tdnnJkVarEst_ratio_consistency` |
+| TDNN Studentized Inference (`thm:Inference_TDNN`) | `Parts/Main_TDNN.tex:215-229` | `tdnnJkd_studentized_tendstoInDistribution`, `tdnnJk_studentized_tendstoInDistribution` |
+| Quadratic Sum Convergence (`lem:peng1`) | `Parts/Supp_VarEst_Prelim.tex:3-19` | `tendstoInProbAtTop_sum_add_sq`, `tendstoInProbAtTop_sum_add_sq_of_integral_sum` |
+| Square-LLN for First Projection (`lem:first_proj_square_lln`) | `Parts/Supp_VarEst_Prelim.tex:52-59` | `firstProjSquareLLN`, `firstProjSquareLLN_zetaOverlapCov` |
+| Reciprocal Binomial Good-Count Bounds (`lem:reciprocal_binomial_good_count`) | `Parts/Supp_VarEst_incompl.tex:1-28` | `lem_reciprocal_binomial_good_count` |
+| Zero-Count Centering Transfer (`lem:incompl_zero_count_centering_transfer`) | `Parts/Supp_VarEst_incompl.tex:55-96` | `incomplZeroCountVarCenteringTransfer`, `incomplZeroCountCenteringTransfer` |
+| Nearest-Neighbor Indicator & Continuity Lemmas (`lem:dem12`, `lem:dem13`) | `Parts/Supp_TDNN_KernelResults.tex:10-28` | `ae_injective_dist_of_isNprModel`, `ae_sum_dnnSelector_eq_one`, `tendsto_integral_mul_dnnSelector_of_tendsto` |
+| Coupled Selector Product Expectations (`lem:expec_kernel_prod`, `lem:cond_expec_kernel_prod`) | `Parts/Supp_TDNN_KernelResults.tex:31-158` | `integral_mul_dnnSelector_mul_{same,mixed,disjoint}`, `condExp_dnnSelector_mul_{same,mixed,disjoint}_ae_eq` |
+| Coupled Product Dirac Convergence & Bounds (`lem:kernel_prod_dirac_convergence`, `lem:expec_kernel_prod_bound`) | `Parts/Supp_TDNN_KernelResults.tex:318-643` | `tendsto_integral_mul_condExp_dnnSelector_coupled_{same,mixed,disjoint}`, `integral_dnnSelector_coupled_mul_{same,mixed,disjoint}_bounds` |
+| DNN Kernel & Hájek Expectations (`lem:DNN_k_exp`, `lem:psi_s_1`) | `Parts/Supp_TDNN_Expectations.tex:5-45` | `integral_dnnKernel_eq`, `tendsto_integral_dnnKernel`, `hoeffdingKernel_one_dnnKernel_eq`, `hoeffdingProjVar_one_dnnKernel_eq` |
+| DNN Kernel Variances & Overlap Covariances (`lem:omega_s`, `lem:omega_sc`) | `Parts/Supp_DNN_Covariances.tex:6-69` | `integral_dnnKernel_sq_eq`, `tendsto_integral_dnnKernel_sq`, `integral_dnnKernel_coupled_eq`, `forall_dnnKernelOverlapVar_le` |
+| Single-Scale DNN Selector Profile, Hájek Dominance, & $L^r$ (`lem:dnn_selector_profile`, `lem:dnn_hajek_input`, `lem:dnn_row_Lr`) | `Parts/Supp_DNN_HajekDominance.tex:5-125` | `integral_dnnSelectorProfile_rpow`, `integral_dnnSelectorProfile_mul_rpow`, `hoeffdingProjVar_one_dnnKernel_bounds`, `dnn_hajek_dominance`, `dnn_row_Lr` |
+| TDNN Embedded Second Moment & First Projection (`eq:embedded_second_moment_bound`, `eq:tdnn_full_kernel_strategy`, `eq:embedded_first_projection_identity`, `eq:tdnn_first_projection_qb`) | `Parts/Supp_TDNN_HajekDominance.tex:1-174` | `integral_embeddedDnnKernel_sq_le`, `zetaFullVar_tdnnKernel_le`, `hoeffdingKernel_one_embeddedDnnKernel_eq`, `hoeffdingKernel_one_tdnnKernel_eq` |
+| TDNN Selector Non-Cancellation & $L^r$ (`lem:tdnn_selector_non_cancellation`, `lem:tdnn_row_Lr`) | `Parts/Supp_TDNN_HajekDominance.tex:175-363` | `tdnn_selector_non_cancellation`, `hoeffdingProjVar_one_tdnnKernel_bounds`, `tdnn_row_Lr` |

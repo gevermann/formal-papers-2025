@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2507_10144"
+  description: "Lean 4 formalization of 'A structural bound for cluster robustness of randomized small-block Lanczos' (arXiv:2507.10144) in PaperLib."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A structural bound for cluster robustness of randomized small-block Lanczos"
+    authors:
+      - "Nian Shao"
+    id: "https://arxiv.org/abs/2507.10144"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.10144"
+    source_category: "arxiv"
+    arxiv: "2507.10144"
+    arxiv_version: "v2"
+    updated_date: "2026-06-02"
+    language: "en"
+    note: "source_tarball_sha256=09936298f835d542c62598acb51e22590403853fcca716f55733076640179755"
+
+classification:
+  arxiv:
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Kernel-verified (0 sorry) and audited against upstream TeX source and PaperLib static quality gates."

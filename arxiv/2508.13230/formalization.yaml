@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.13230"
+  description: "Lean 4 formalization of \"The vanishing viscosity process for an eikonal equation in the radially symmetric setting\" (arXiv:2508.13230)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The vanishing viscosity process for an eikonal equation in the radially symmetric setting"
+    authors:
+      - "Fanchen Meng"
+    id: "https://arxiv.org/abs/2508.13230"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.13230"
+    source_category: "arxiv"
+    arxiv: "2508.13230"
+    arxiv_version: "v1"
+    submitted_date: "2025-08-17"
+    updated_date: "2025-08-20"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Theorem 4.1 in arXiv:2508.13230v1 is formalized on (0, eps_0] for any eps_0 in (0, 1) (plus a stronger O(eps) bound for all eps > 0), with formal counterexamples to the uncutoff (0, 1] and (0, 1) ranges; see README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.23423"
+  description: "Lean 4 formalization of \"Biobjective optimization with M-convex functions\" (arXiv:2507.23423v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Biobjective optimization with M-convex functions"
+    authors:
+      - "Ellen H. Fukuda"
+      - "Satoru Iwata"
+      - "Itsuki Nakagawa"
+    id: "https://arxiv.org/abs/2507.23423"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.23423"
+    source_category: "arxiv"
+    arxiv: "2507.23423"
+    arxiv_version: "v2"
+    submitted_date: "2026-02-19"
+    updated_date: "2026-02-20"
+    note: "source_tarball_sha256=0eaf30cd19b97adaf0917d3c5c6e188b60efc70bf7ff68261cc9aba61b19a803"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

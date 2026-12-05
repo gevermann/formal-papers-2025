@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.06099"
+  description: "Lean 4 formalization of \"Packing chromatic number of unitary Cayley graphs of $\\Bbb Z_n$ and algorithmic approaches to it\" (arXiv:2505.06099)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Packing chromatic number of unitary Cayley graphs of $\\Bbb Z_n$ and algorithmic approaches to it"
+    authors:
+      - "Zahra Hamed-Labbafian"
+      - "Mostafa Tavakoli"
+      - "Mojgan Afkhami"
+      - "Sandi Klavžar"
+    id: "https://arxiv.org/abs/2505.06099"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.06099"
+    source_category: "arxiv"
+    arxiv: "2505.06099"
+    arxiv_version: "v1"
+    submitted_date: "2025-05-09"
+    updated_date: "2025-05-12"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

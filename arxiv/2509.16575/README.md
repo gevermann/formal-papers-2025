@@ -1,0 +1,29 @@
+# Quantum Sobolev Spaces Consisting of Hilbert–Schmidt Operators (`arXiv:2509.16575`)
+
+## Source & Attribution
+
+* **Authors**: Anaté K. Lakmon, Yaogan Mensah
+* **Title**: *On quantum Sobolev spaces consisting of Hilbert-Schmidt operators*
+* **Source**: [`arXiv:2509.16575`](https://arxiv.org/abs/2509.16575) (`LM_qSobolev.tex`, posted 2025-11-23)
+* **License & Attribution**: Original paper copyright © 2025 the author(s), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). This Lean 4 formalization is an AI-generated adapted work translating the mathematical definitions, statements, and proofs into Lean 4; no endorsement by the original authors is implied.
+* **Axioms**: Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
+
+## Scope
+
+This formalization covers all definitions, theorems, and proofs of `arXiv:2509.16575` (Sections 2–4 of `LM_qSobolev.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+
+* **Quantum harmonic analysis prerequisites** (Section 2 of `LM_qSobolev.tex`, following Fulsche–Galke, *J. Fourier Anal. Appl.* 31, paper 13, 2025): unitary projective representations, Heisenberg multipliers, Plancherel measure $\nu_U$ on $\widehat{G}$, the quantum Fourier transform $\mathcal{F}_U(T)(\xi) = \operatorname{tr}(T U_\xi^*)$, the Riemann–Lebesgue lemma $\mathcal{F}_U : S_1(H) \to C_0(\widehat{G})$, Fourier reconstruction, the unitary operator Plancherel theorem $\mathcal{F}_U : S_2(H) \simeqₗᵢ[\mathbb{C}] L^2(\widehat{G}, \nu_U)$, and the forward and reverse operator Hausdorff–Young inequalities $\mathcal{F}_U : S_p(H) \toL[\mathbb{C}] L^q(\widehat{G}, \nu_U)$ and $\mathcal{F}_U^{-1} : L^p(\widehat{G}, \nu_U) \toL[\mathbb{C}] S_q(H)$ for $1 < p \le 2$, $1/p + 1/q = 1$, formalized in `PaperLib/Analysis/Fourier/QuantumHarmonic/`.
+* **Quantum Sobolev spaces and continuous embeddings** (Section 3 of `LM_qSobolev.tex`): the spectral Bessel-type weights $(1 + \gamma(\xi)^2)^{s/2}$, the carrier space $\mathfrak{H}^s_\gamma(G, H) \subset S_2(H)$ (Definition 3.1), its isometric isomorphism onto $L^2(\widehat{G}, \nu_U)$ and complex Hilbert space structure (Theorem 3.3), monotone smoothness embeddings $\mathfrak{H}^{s_2}_\gamma(G, H) \hookrightarrow \mathfrak{H}^{s_1}_\gamma(G, H)$ for $s_2 \ge s_1 > 0$ (Theorem 3.4), continuous embedding $\mathfrak{H}^s_\gamma(G, H) \hookrightarrow S_2(H)$ (Theorem 3.5), bounded-operator embedding $\mathfrak{H}^s_\gamma(G, H) \hookrightarrow \mathcal{B}(H)$ when $(1 + \gamma(\cdot)^2)^{-s/2} \in L^2(\widehat{G}, \nu_U)$ (Theorem 3.6), and Schatten-class embedding $\mathfrak{H}^s_\gamma(G, H) \hookrightarrow S_{\alpha^*}(H)$ for $\alpha > s > 0$, $\alpha^* = \frac{2\alpha}{\alpha - s}$ when $(1 + \gamma(\cdot)^2)^{-1} \in L^\alpha(\widehat{G}, \nu_U)$ (Theorem 3.7).
+* **Applications to operator partial differential equations** (Section 4 of `LM_qSobolev.tex`): unique solvability and isometric norm identities in $D(\mathscr{L}_0) = \mathfrak{H}^2_\gamma(G, H)$ and $D(\mathscr{L}_c) = \mathfrak{H}^\infty_{c, \gamma}(G, H)$ ($c > 0$) for the quantum Poisson-type equation $\mathscr{L}_0 T = \mathcal{F}_U^{-1}[(1 + \gamma(\cdot)^2)\mathcal{F}_U(T)] = S$ (Theorem 4.1) and the quantum generalized bosonic string equation $\mathscr{L}_c T = -\mathcal{F}_U^{-1}[(1 + \gamma(\cdot)^2 e^{c\gamma(\cdot)^2})\mathcal{F}_U(T)] = S$ (Theorem 4.2).
+* **Concrete infinite-dimensional Weyl instantiation**: explicit realization on the discrete-torus phase space $G = \mathbb{Z} \times \mathbb{T}$ and separable infinite-dimensional Hilbert space $H = \ell^2(\mathbb{Z}, \mathbb{C})$.
+
+## Module Map
+
+| Source Section (`LM_qSobolev.tex`) | Lean Module | Key Declarations (`Papers.arxiv_2509_16575.*`) |
+|:--- |:--- |:--- |
+| Section 2 (Preliminaries: quantum Fourier transform, Plancherel, Hausdorff–Young) | `PaperLib/Analysis/Fourier/QuantumHarmonic/{Basic,Moyal,FourierTransform,Plancherel,HausdorffYoung,ReverseHausdorffYoung,WeylModels}.lean` | `QuantumHarmonic.quantumFourierOfTraceClass`, `QuantumHarmonic.quantumFourierC0`, `QuantumHarmonic.quantumFourierPlancherel`, `QuantumHarmonic.quantumFourierLp`, `QuantumHarmonic.invQuantumFourierLp` |
+| Section 3, Def. 3.1, Rem. 3.2, Thms. 3.3–3.5 | [`Papers/arxiv_2509_16575/QuantumSobolev.lean`](Papers/arxiv_2509_16575/QuantumSobolev.lean) | `sobolevWeight`, `IsInQuantumSobolev`, `QuantumSobolevSpace`, `weightedPlancherelIso`, `completeSpace_quantumSobolevSpace`, `quantumSobolevSpace_inner_eq`, `ContinuouslyEmbeds`, `sobolevEmbeddingOfLe`, `toHilbertSchmidtCLM` |
+| Section 3, Thms. 3.6–3.7 | [`Papers/arxiv_2509_16575/Embeddings.lean`](Papers/arxiv_2509_16575/Embeddings.lean) | `sobolevToBoundedCLM`, `norm_sobolevToBounded_le`, `continuouslyEmbeds_sobolevToBoundedCLM`, `sobolevSchattenExponent`, `sobolevInterpExponent`, `sobolevToSchattenCLM`, `norm_sobolevToSchatten_le`, `continuouslyEmbeds_sobolevToSchattenCLM` |
+| Section 4, Subsections 4.1–4.2, Thms. 4.1–4.2 | [`Papers/arxiv_2509_16575/Applications.lean`](Papers/arxiv_2509_16575/Applications.lean) | `quantumPoissonTransformer`, `quantumPoissonSolution`, `existsUnique_quantumPoisson_solution`, `norm_quantumPoissonSolution_eq`, `QuantumBosonicSobolevSpace`, `quantumBosonicStringTransformer`, `quantumBosonicStringSolution`, `existsUnique_quantumBosonicString_solution`, `norm_quantumBosonicStringSolution_eq` |
+| Concrete infinite-dimensional model | [`Papers/arxiv_2509_16575/Examples.lean`](Papers/arxiv_2509_16575/Examples.lean) | `discreteTorusSpectralWeight`, `discreteTorusSobolevSpace`, `discreteTorusPoissonSolution`, `discreteTorusBosonicSolution`, `exists_nondegenerate_quantumSobolev_and_pde_solutions` |
+| Root export | [`Papers/arxiv_2509_16575.lean`](Papers/arxiv_2509_16575/) | Re-exports all modules in `Papers.arxiv_2509_16575` |

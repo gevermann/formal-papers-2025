@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.11276"
+  description: "Lean 4 formalization of \"Information-theoretic analysis of temporal dependence in discrete stochastic processes: Application to precipitation predictability\" (arXiv:2510.11276)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Information-theoretic analysis of temporal dependence in discrete stochastic processes: Application to precipitation predictability"
+    authors:
+      - "Juan De Gregorio"
+      - "David Sánchez"
+      - "Raúl Toral"
+    id: "https://arxiv.org/abs/2510.11276"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.11276"
+    source_category: "arxiv"
+    arxiv: "2510.11276"
+    arxiv_version: "v1"
+    submitted_date: "2026-03-13"
+    updated_date: "2026-03-16"
+    doi: "10.1063/5.0307092"
+    venue: "Chaos 36, 033124 (1-14) (2026)"
+    note: "source_tarball_sha256=e80dc2873c65ae6ed6e60e40bf7041213d080e4802a72439d394f9355de11c3b"
+
+classification:
+  arxiv:
+    - "physics.data-an"
+    - "cs.IT"
+    - "math.IT"
+    - "physics.app-ph"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

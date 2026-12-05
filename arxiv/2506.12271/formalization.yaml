@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2506_12271"
+  description: "Lean 4 formalization of \"Oriented hypergraphs and generalizing the Harary-Sachs theorem to integer matrices\" (arXiv:2506.12271v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Oriented hypergraphs and generalizing the Harary-Sachs theorem to integer matrices"
+    authors:
+      - "Blake Dvarishkis"
+      - "Josephine Reynes"
+      - "Lucas J. Rusnak"
+    id: "arxiv:2506.12271"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.12271v2"
+    source_category: "arxiv"
+    arxiv: "2506.12271"
+    arxiv_version: "v2"
+    submitted_date: "2025-08-26"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

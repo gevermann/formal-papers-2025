@@ -1,0 +1,63 @@
+# A Power Transform (`arXiv:2502.10647v1`)
+
+Complete, `sorry`-free Lean 4 formalization of Jonathan T. Barron, *A Power Transform* (`main.tex`, `arXiv:2502.10647v1`).
+
+## Overview
+
+Barron introduces a symmetric single-parameter power transform $f(x, \lambda)$ indexed by $\lambda \in [-\infty, +\infty]$ that satisfies $f^{-1}(x, \lambda) = f(x, -\lambda)$, $f(0, \lambda) = 0$, $\partial_x f(0, \lambda) = 1$, and $\partial_x^2 f(0, \lambda) = \operatorname{sign}(\lambda)$, and unifies families of robust loss functions $\rho(x, \lambda, c)$, stationary kernels and iteratively reweighted least squares (IRLS) weights $k(x, \lambda, c)$, normalized probability densities $P(x, \lambda, c)$, compactly supported $C^\infty$ bump functions $b(x, \lambda)$, signed neural-network activation functions $f_\pm(x, \lambda_+, \lambda_-)$, and normalized Box-Cox transforms $\hat{h}(x, \lambda)$, together with a numerically stable $\operatorname{expm1}$/$\operatorname{log1p}$ formulation.
+
+All declarations in this formalization are isolated inside `namespace Papers.arxiv_2502_10647` and built on canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (including `Real.sign`, `Statistics.boxCox`, `MeasureTheory.epanechnikovKernel`, `ProbabilityTheory.gaussianPDFReal`, `ProbabilityTheory.cauchyPDFReal`, `TauCeti.Probability.laplacePDFReal`, `TauCeti.Probability.studentTPDFReal`, `Real.besselK`, `Optimization.gemanMcClure1D`, `RadialBasis.unnormalizedMultiquadric`, `RadialBasis.inverseMultiquadric`, `Real.elu`, `Real.softplus`, `Real.sigmoid`, `Real.tanh`, `Real.relu`, `expNegInvGlue`, and `NeuralNetwork.ANN` / `NeuralNetwork.ANNChain`).
+
+## Modules
+
+- [`Papers/arxiv_2502_10647.lean`](Papers/arxiv_2502_10647/): Top-level re-export umbrella (`Papers.arxiv_2502_10647`).
+- [`Papers/arxiv_2502_10647/Defs.lean`](Papers/arxiv_2502_10647/Defs.lean): Core definitions (`powerTransform`, `powerTransformRoot`, `powerTransformStable`, `powerTransformStableRoot`, `powerTransformDeriv`, `nonnegUpperBound`, `maxDomain`, `MemNonnegDom`, `MemDomain`, `powerLoss`, `powerKernel`, `powerUnnormDensity`, `powerNormConst`, `powerProbDensity`, `powerBump`, `classicBump`, `signedPowerTransform`, `boxCoxOfPower`, `normBoxCox`) and unfolding/simp APIs.
+- [`Papers/arxiv_2502_10647/PowerTransform.lean`](Papers/arxiv_2502_10647/PowerTransform.lean): Section 1 root-form equivalence, eight closed-form parameter cases ($\lambda \in \{\pm 3, \pm 2, \pm 3/2, \pm 1/2\}$), derivatives on `MemDomain`, strict monotonicity in $x$, strict convexity ($\lambda > 0$) and concavity ($\lambda < 0$), self-inverse bijections ($f^{-1}(x, \lambda) = f(x, -\lambda)$), and zero-point derivatives (including the counterexample and corrected formula for $\partial_x^2 f^{-1}(0, \lambda)$).
+- [`Papers/arxiv_2502_10647/PowerTransformLimits.lean`](Papers/arxiv_2502_10647/PowerTransformLimits.lean): Section 1 monotonicity in $\lambda$ for $x \ge 0$ (and non-monotonicity for $x < 0$), removable-singularity and asymptotic limits ($\lambda \to 1, 0, -1, \pm\infty$ and domain boundary blowups), and Section 8 equivalences between `powerTransform`, `powerTransformStable`, and `powerTransformStableRoot`.
+- [`Papers/arxiv_2502_10647/LossAndKernel.lean`](Papers/arxiv_2502_10647/LossAndKernel.lean): Section 2 robust loss functions (all 7 piecewise branches, L2/Quadratic, Cauchy/Lorentzian, Welsch/Leclerc, Charbonnier, Geman–McClure via `Optimization.gemanMcClure1D`, parameter monotonicity, boundedness for $\lambda < -1$, and redescending outlier gradient decay for $\lambda < -1/2$) and Section 3 stationary kernels (derivative identity $k(x, \lambda, c) = \frac{c^2}{x}\partial_x \rho(x, \lambda, c)$, all 7 piecewise branches, Quadratic, Multiquadric, Inverse Multiquadric, Student's t-distribution equivalence for $\lambda < -1/2$, and IRLS quadratic surrogate stationarity).
+- [`Papers/arxiv_2502_10647/Probability.lean`](Papers/arxiv_2502_10647/Probability.lean): Section 4 normalized probability distributions (Epanechnikov, Normal, Smooth Laplace and its $c \to 0^+$ limit to Laplace, Cauchy), partition function integrability threshold ($\lambda \ge -1$), compact support $(-c\sqrt{2\lambda/(\lambda - 1)}, c\sqrt{2\lambda/(\lambda - 1)})$ for $\lambda > 1$, intersection with Student's t-distributions, and Section 9 JAX `x_max` truncation level and Simpson warped quadrature grid identity.
+- [`Papers/arxiv_2502_10647/Bump.lean`](Papers/arxiv_2502_10647/Bump.lean): Section 5 compactly supported $C^\infty$ bump function family $b(x, \lambda)$ for $\lambda \in (1, \infty)$, relation $b(x, 2) = (e \cdot b_{\text{classic}}(x))^2$ via `expNegInvGlue`, Dirac-delta convergence as $\lambda \to 1^+$, and convergence to the Epanechnikov kernel as $\lambda \to +\infty$.
+- [`Papers/arxiv_2502_10647/SignedTransform.lean`](Papers/arxiv_2502_10647/SignedTransform.lean): Section 6 two-parameter signed power transform $f_\pm(x, \lambda_+, \lambda_-)$, diagonal and anti-diagonal symmetries, $C^1$ and $C^2$ regularity at $0$, Yeo–Johnson second-derivative blowup comparison, exact identities for `softplus`, `sigmoid`, `tanh`, and `elu`, and counterexamples and sharp domain/clamping repairs for `relu`.
+- [`Papers/arxiv_2502_10647/ActivationNetwork.lean`](Papers/arxiv_2502_10647/ActivationNetwork.lean): Section 6 neural network (`ANN` and `ANNChain`) layerwise and uniform-activation realization equivalence using only `powerTransform` or `signedPowerTransform`.
+- [`Papers/arxiv_2502_10647/BoxCoxRelation.lean`](Papers/arxiv_2502_10647/BoxCoxRelation.lean): Section 7 relations to the Box-Cox transform $h(x, \lambda)$ (`Statistics.boxCox`) and Zip-NeRF normalized Box-Cox transform $\hat{h}(x, \lambda)$, characterization and attainment of the unattainable yellow region, counterexamples and sharp repairs for Eq. (25), and scaled negative-exponent Box-Cox reduction for $\lambda > 1$.
+
+## Formalization Notes
+
+During formalization, five minor boundary, sign, or domain-guard discrepancies were found in `main.tex` (`arXiv:2502.10647v1`). Each is formalized with an explicit counterexample theorem and a sharp repaired theorem under standard Lean axioms:
+
+1. **Monotonicity in $\lambda$ for negative $x$ (`main.tex:100`, `arXiv:2502.10647v1`)**:
+   - The prose states *"This transform is monotonic with regards to both $x$ and $\lambda$"*. While $f(x, \lambda)$ is strictly increasing in $\lambda$ on the nonnegative domain $x \ge 0$ (`Papers.arxiv_2502_10647.powerTransform_strictMono_param_of_pos`, `powerTransform_mono_param_of_nonneg`), monotonicity in $\lambda$ fails for negative inputs inside the domain: e.g. at $x = -2$ we have $f(-2, 1) = e^{-2} - 1 > -\log 3 = f(-2, +\infty)$ (`Papers.arxiv_2502_10647.not_mono_param_of_neg`).
+2. **Second derivative of the inverse transform at $x = 0$ (`main.tex:101`, `arXiv:2502.10647v1`)**:
+   - The prose states *"At $x=0$ its derivative is 1 and its second derivative is equal to $\operatorname{sign}(\lambda)$, and the same is true for its inverse."* Differentiating $f^{-1}(x, \lambda) = f(x, -\lambda)$ gives $\partial_x f^{-1}(0, \lambda) = 1$ (`Papers.arxiv_2502_10647.deriv_inverse_zero_eq_one`), whereas $\partial_x^2 f^{-1}(0, \lambda) = \operatorname{sign}(-\lambda) = -\operatorname{sign}(\lambda)$ (`Papers.arxiv_2502_10647.secondDeriv_inverse_zero_eq_neg_sign`), which disagrees with $\operatorname{sign}(\lambda)$ whenever $\lambda \neq 0$ (`Papers.arxiv_2502_10647.not_secondDeriv_inverse_eq_sign`).
+3. **Domain restriction on the ReLU identity (`main.tex:313–317`, `arXiv:2502.10647v1`)**:
+   - Equation (22) and the following sentence assert $\operatorname{relu}(x) = 2 - f_\pm(f_\pm(2 - x, 2, \lambda_-), -2, -\lambda_-) = 2 - f(f(2 - x, 2), -2)$ *"for any value of $\lambda_-$"*. For $x \le 0$, $2 - x \ge 2$ falls outside the inverse domain $(-\infty, 2)$ of $f(\cdot, 2)$, giving counterexamples such as $x = -1$ (`Papers.arxiv_2502_10647.not_relu_eq_signedPowerTransform`, `not_relu_eq_powerTransform`). Even for $x > 0$, if $x > 2$ and $x - 2 \notin \mathrm{Dom}(\lambda_-)$ the middle-column identity fails, e.g. at $x = 5, \lambda_- = 2$ (`Papers.arxiv_2502_10647.not_relu_eq_signedPowerTransform_of_pos`). The identity holds for all $x > 0$ when $x \le 2$ or $x - 2 \in \mathrm{Dom}(\lambda_-)$ (in particular for all $\lambda_- \le 1$, and unconditionally on $x > 0$ for the right column), and clamping $\min(2 - x, c)$ recovers $\operatorname{relu}(x)$ for all $x \in \mathbb{R}$ as $c \to 2^-$ (`Papers.arxiv_2502_10647.relu_eq_signedPowerTransform_of_pos`, `relu_eq_signedPowerTransform_of_pos_of_le_one`, `relu_eq_powerTransform_of_pos`, `tendsto_clamped_relu_eq`).
+4. **Case guards in the Box-Cox bijection (`main.tex:352–361`, `arXiv:2502.10647v1`)**:
+   - In Equation (25), the left formula's $\lambda > 0$ branch $\frac{\lambda}{1 - \lambda} h(\frac{1-\lambda}{\lambda}x, \frac{1}{1-\lambda})$ vanishes/divides by zero at $\lambda = 1$ (`Papers.arxiv_2502_10647.not_powerTransform_eq_boxCox_at_one`), while $f(x, 1) = e^x - 1$; separating $\lambda = 1$ gives the exact identity (`Papers.arxiv_2502_10647.powerTransform_eq_boxCoxOfPower`). In the right formula, the guards $\lambda < 0$, $\lambda = 1$, $\lambda > 0$ omit $\lambda = 0$ (`Papers.arxiv_2502_10647.not_boxCoxOfPower_eq_right_at_zero`) and misassign $0 < \lambda < 1$ to the $\lambda > 1$ branch (`Papers.arxiv_2502_10647.not_boxCoxOfPower_eq_of_Ioo`); using thresholds $\lambda < 1$, $\lambda = 1$, $\lambda > 1$ yields the exact bijection (`Papers.arxiv_2502_10647.boxCoxOfPower_eq_powerTransform`).
+5. **Exponent range in the scaled Box-Cox reduction (`main.tex:363`, `arXiv:2502.10647v1`)**:
+   - The text states that for $\lambda > 1$, $q = \frac{1}{1 - \lambda}$ lies in $[-1, 0)$, whereas $q \in (-\infty, 0)$ in general and $q \in [-1, 0) \iff \lambda \ge 2$; e.g. $\lambda = 3/2$ gives $q = -2 \notin [-1, 0)$ (`Papers.arxiv_2502_10647.not_boxCox_exponent_in_Ico_neg_one_zero`, `boxCox_exponent_mem_Ico_iff`, `powerTransform_gt_one_eq_scaled_boxCox`).
+
+## Source Correspondence
+
+| Source Section (`main.tex`) | Formalized Module(s) |
+| --- | --- |
+| §1 Power Transforms (`L63–116`) | `Defs.lean`, `PowerTransform.lean`, `PowerTransformLimits.lean` |
+| §2 Loss Functions (`L118–149`) | `Defs.lean`, `LossAndKernel.lean` |
+| §3 Kernel Functions and IRLS (`L150–190`) | `Defs.lean`, `LossAndKernel.lean` |
+| §4 Probability Distributions (`L191–219`) | `Defs.lean`, `Probability.lean` |
+| §5 Bump Functions (`L246–281`) | `Defs.lean`, `Bump.lean` |
+| §6 Negative Inputs & Activation Functions (`L282–318`) | `Defs.lean`, `SignedTransform.lean`, `ActivationNetwork.lean` |
+| §7 Relationship to the Box-Cox Transform (`L319–364`) | `Defs.lean`, `BoxCoxRelation.lean` |
+| §8 Numerical Stability (`L366–397`) | `Defs.lean`, `PowerTransformLimits.lean` |
+| §9 Implementation (`L400–459`) | `Defs.lean`, `Probability.lean`, `Bump.lean`, `SignedTransform.lean` |
+
+Note: Section 9 (`sec:implementation`, `L400–459`) presents a reference JAX/SciPy floating-point implementation and Section 8 (`stable.pdf`, `L392–397`) includes empirical `float32` error plots; the mathematical specifications underlying those routines (stable `expm1`/`log1p` identities, upper domain boundary, JAX `x_max` truncation threshold, bump inverse-transform identity, and signed transform formula) are formalized, while floating-point IEEE-754 rounding behavior is outside the real-analytic scope.
+
+## Source & Attribution
+
+- **Title**: *A Power Transform*
+- **Author(s)**: Jonathan T. Barron
+- **Copyright**: Copyright © 2025 Jonathan T. Barron (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2502.10647 (`arXiv:2502.10647v1`); arXiv cs.LG (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

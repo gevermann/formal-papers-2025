@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.17697"
+  description: "Lean 4 formalization of \"Frequentist Asymptotics of Variational Laplace\" (arXiv:2507.17697v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Frequentist Asymptotics of Variational Laplace"
+    authors:
+      - "Janis Keck"
+    id: "https://arxiv.org/abs/2507.17697v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.17697v1"
+    source_category: "arxiv"
+    arxiv: "2507.17697"
+    arxiv_version: "v1"
+    venue: "arXiv math.ST"
+    note: "Pinned to arXiv:2507.17697v1 (thesis.tex). Auxiliary Appendix C textbook theorems (Theorems C.1–C.6: Continuous Mapping, Slutsky, SLLN, CLT, M-estimator, Z-estimator from van der Vaart 2000 / Etemadi 1981) are provided by Mathlib, TauCeti, and PaperLib (MEstimator, UniformSLLN, MultivariateDelta, PolyaSlutsky) rather than re-proved inside Papers/arxiv_2507_17697."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes (repaired Lemma A.2 and Theorem 7.1 Part 2 with explicit counterexamples, repaired proof of Proposition 2, Appendix C textbook citations scoped to Mathlib/TauCeti/PaperLib, and Section 8 simulation plots)."
+
+review:
+  status: "agent-reviewed"

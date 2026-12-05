@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.15863"
+  description: "Lean 4 formalization of \"On p-summability in weighted Banach spaces of holomorphic functions\" (arXiv:2501.15863)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On p-summability in weighted Banach spaces of holomorphic functions"
+    authors:
+      - "M. G. Cabrera-Padilla"
+      - "A. Jiménez-Vargas"
+      - "A. Keten Çopur"
+    id: "https://arxiv.org/abs/2501.15863"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.15863"
+    source_category: "arxiv"
+    arxiv: "2501.15863"
+    arxiv_version: "v5"
+    updated_date: "2026-03-31"
+    venue: "arXiv math.FA (2026)"
+    note: "source_tarball_sha256=0be21c1429b4b18c51265ca4fb9ac44b3fe9c552c469dbea8ab735f35c0e9848"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

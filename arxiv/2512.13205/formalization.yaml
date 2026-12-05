@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.13205"
+  description: "Lean 4 formalization of \"Scaling laws for stationary Navier-Stokes-Fourier flows and the unreasonable effectiveness of hydrodynamics at the molecular level\" (arXiv:2512.13205)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Scaling laws for stationary Navier-Stokes-Fourier flows and the unreasonable effectiveness of hydrodynamics at the molecular level"
+    authors:
+      - "P. I. Hurtado"
+      - "J. J. del Pozo"
+      - "P. L. Garrido"
+    id: "https://arxiv.org/abs/2512.13205"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.13205"
+    source_category: "arxiv"
+    arxiv: "2512.13205"
+    arxiv_version: "v1"
+    submitted_date: "2025-12-15"
+    updated_date: "2025-12-16"
+
+classification:
+  arxiv:
+    - "cond-mat.stat-mech"
+    - "math-ph"
+    - "math.MP"
+    - "physics.flu-dyn"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

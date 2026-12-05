@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.01738"
+  description: "Lean 4 formalization of \"A Calogero Model with root string representatives of infinite order Coxeter orbits\" (arXiv:2509.01738v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Calogero Model with root string representatives of infinite order Coxeter orbits"
+    authors:
+      - "Andreas Fring"
+    id: "https://arxiv.org/abs/2509.01738"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.01738"
+    source_category: "arxiv"
+    arxiv: "2509.01738"
+    arxiv_version: "v1"
+    submitted_date: "2025-09-01"
+    updated_date: "2025-12-08"
+    doi: "10.1088/1742-6596/3152/1/012001"
+    venue: "J. Phys.: Conf. Ser. 3152, 012001 (2025)"
+    note: "source_tarball_sha256=c204b533573b74a762dc49d8375cabfdd1034e5cf3bc344a1b898b0b567f81bf"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "hep-th"
+    - "math.MP"
+    - "nlin.SI"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

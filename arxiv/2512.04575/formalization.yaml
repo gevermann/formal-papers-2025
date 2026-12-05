@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.04575"
+  description: "Lean 4 formalization of \"Research on the descent direction of prediction correction algorithms for pseudo-convex/convex optimization problems\" (arXiv:2512.04575)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Research on the descent direction of prediction correction algorithms for pseudo-convex/convex optimization problems"
+    authors:
+      - "Ting Li"
+      - "Deren Han"
+      - "Tanxing Wang"
+      - "Xingju Cai"
+    id: "https://arxiv.org/abs/2512.04575"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.04575"
+    source_category: "arxiv"
+    arxiv: "2512.04575"
+    arxiv_version: "v1"
+    submitted_date: "2025-12-04"
+    updated_date: "2025-12-04"
+    venue: "Journal of Nonlinear and Convex Analysis, Volume 27, Number 9, 2187-2202, 2026"
+    note: "source_tarball_sha256=28de4c99f564e842622420d6825ea7d55cc2149c1925a7313acc354699bc25ff"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

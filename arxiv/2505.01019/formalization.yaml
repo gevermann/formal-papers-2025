@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.01019"
+  description: "Lean 4 formalization of \"Bridging Statistical Scattering and Aberration Theory: Ray Deflection Function -- I: Theoretical Framework\" (arXiv:2505.01019)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bridging Statistical Scattering and Aberration Theory: Ray Deflection Function -- I: Theoretical Framework"
+    authors:
+      - "Netzer Moriya"
+    id: "https://arxiv.org/abs/2505.01019"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.01019"
+    source_category: "arxiv"
+    arxiv: "2505.01019"
+    arxiv_version: "v1"
+    submitted_date: "2025-05-02"
+    updated_date: "2025-08-12"
+    venue: "App. Opt. Vol. 64, Issue 23, pp. 6830-6847 (2025)"
+    note: "source_tarball_sha256=0b1a226d20822643cd2cd899d73fee12d14554192a089c9516b06970eed962f5"
+
+classification:
+  arxiv:
+    - "physics.optics"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,40 @@
+# An Efficient Reservation Protocol for Medium Access: When Tree Splitting Meets Reinforcement Learning (`arXiv:2504.02376v1`)
+
+- **Authors**: Yutao Chen, Wei Chen
+- **Source**: [`arXiv:2504.02376v1`](https://arxiv.org/abs/2504.02376) (`main.tex`)
+- **Entrypoint**: [`Papers/arxiv_2504_02376.lean`](Papers/arxiv_2504_02376/) (`namespace Papers.arxiv_2504_02376`)
+
+## Formalization Notes
+
+1. **Section IV-B, Proof of Lemma 1 (`lem:RemoveZeros`, `main.tex`, line 369)**:
+   - **Note**: In the proof of Lemma 1, the intermediate identity
+     $$P(\mathscr{R}(s') \mid \mathscr{R}(s), \mathscr{R}(\mathbf{p}^s)) = P(s' \mid s, \mathbf{p}^s)$$
+     is stated for transitions under the zero-padded action $\mathbf{p}^s$ (`extendActionWithZeros`). When a cluster that was non-empty in $s$ becomes empty in $s'$ (because all terminals in that cluster transmit simultaneously and collide or succeed), $\mathscr{R}(s')$ deletes that newly emptied cluster and therefore has fewer clusters than $\mathscr{R}(s)$, causing $P(\mathscr{R}(s') \mid \mathscr{R}(s), \mathscr{R}(\mathbf{p}^s)) = 0$ even when $P(s' \mid s, \mathbf{p}^s) > 0$.
+   - **Counterexample**: Let $s = (1, 1)$ (two clusters with one active terminal each), $\mathbf{p}^s = (1, 0)$ (first cluster transmits with probability $1$, second with probability $0$), and $s' = (0, 1)$ (the single terminal in cluster $1$ succeeds). Then $P(s' \mid s, \mathbf{p}^s) = 1$, whereas $\mathscr{R}(s) = (1, 1)$ has $2$ clusters and $\mathscr{R}(s') = (1)$ has $1$ cluster, so $P(\mathscr{R}(s') \mid \mathscr{R}(s), \mathscr{R}(\mathbf{p}^s)) = 0$ because a transition cannot decrease the cluster count. This counterexample is formalized in [`transitionProb_removeZeros_counterexample`](Papers/arxiv_2504_02376/ZeroClusterSupport.lean).
+   - **Resolution**: Lemma 1 itself ($V(\mathscr{R}(s)) = V(s)$) remains unconditionally true. Rather than dropping newly emptied clusters inside $s'$, the formalization projects $s'$ onto the non-zero cluster support of $s$ (`projectToSupport`, retaining $0$ entries at clusters of $\mathscr{R}(s)$ that became empty during the step) and pads zeros back outside the support (`padZerosOutsideSupport`), proving exact transition-probability preservation $P(\mathrm{proj}_s(s') \mid \mathscr{R}(s), \mathscr{R}(\mathbf{p}^s)) = P(s' \mid s, \mathbf{p}^s)$ (`lemma_1_transitionProb_project`, `lemma_1_transitionProb_pad`) and concluding $V_i(\mathscr{R}(s)) = V_i(s)$ (`lemma_1_removeZeros_via`, `lemma_1_removeZeros_value`).
+
+## Source & Attribution
+
+Adapted (AI-generated Lean 4 formalization) from: Yutao Chen, Wei Chen, *"An Efficient Reservation Protocol for Medium Access: When Tree Splitting Meets Reinforcement Learning"*, arXiv:2504.02376v1 (v1), https://arxiv.org/abs/2504.02376. Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
+
+## Scope
+
+All formalizable mathematical definitions, lemmas, theorems, and algorithmic convergence results in Sections II–V of `arXiv:2504.02376v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+
+- **Section II (System Model & Cluster Dynamics)**: Channel feedback operator (`channelFeedbackOp`, Eq. 1), cluster count update (`nextClusterCount`, Eq. 2), terminal status evolution (`terminalStep`, `terminalRun`, Eq. 3), and the fundamental history-based cluster identification invariant (`history_cluster_invariant`).
+- **Section III (Goal-POMDP, Belief MDP & RTDP-Bel)**: Cluster state space (`ClusterState`, Eqs. 4–5), continuous transmission probability action space (`IsValidAction`, Eq. 6), transition kernel (`transitionProb`, Eqs. 7–8), observation kernel (`observationProb`, Eqs. 9–11), stage cost (`stateCost`, Eq. 12), Bayesian belief update (`beliefUpdate`, Eqs. 12–15), belief VIA convergence (`theorem_1_optimal_via`, `theorem_1_bellman_fixed_point`), **Theorem 1** (`thm:OptimalActionBeliefMDP`, `theorem_1_optimal_via` & `theorem_1_reachability`), belief quantization (`quantizeProb`, Eq. 23), and action grid discretization (`IsDiscreteGridAction`, Eq. 24).
+- **Section IV (Genie-Aided Pre-Training, Symmetries & Modified VIA)**: Genie-aided Goal-MDP $\mathcal{M}$ (`genieVIAIter`, `genieValueFunction`, Eqs. 27–29), expected slot upper bounds (`adaptiveExpectedSlots_le_mul_exp`, Eqs. 25–26), truncated state space cardinality $|\mathcal{S}|$ (`card_truncatedStateSpace`, Eq. 30), **Lemma 1** (`lem:RemoveZeros`, `lemma_1_removeZeros_via` & `lemma_1_removeZeros_value`), reduced state count $\mathcal{N}_1$ (`nonZeroTruncatedProblemCount`, Eq. 34), **Lemma 2** (`lem:SwapPosition`, `lemma_2_swapPosition_via` & `lemma_2_swapPosition_value`), partition count $\mathcal{N}_2$ (`reducedTruncatedProblemCount`, Eqs. 35–36), **Theorem 2** (`thm:OptimalPolicyReducedMDP`, `theorem_2_value_transfer` & `theorem_2_policy_transfer`, Eqs. 43–46), special states $\mathcal{G}$ (`IsSpecialState`), lower bound $V^-(s) \ge s_N$ (`reducedValueFunction_ge_activeTerminals`, Eq. 48), **Theorem 3** (`lem:SpecialState`, `theorem_3_specialState_value` & `theorem_3_specialState_optimal`, Eqs. 46–47), Modified VIA convergence (`Alg:ModifiedVIA`, `tendsto_modifiedVIAIter`, Eq. 53), and genie-aided pre-training initialization (`preTrainedBeliefValue`, Eq. 41).
+- **Section V (Simulation Setup Formulas)**: Poisson arrival distribution (`poissonArrivalProb`) and Binomial initial active-terminal belief normalization (`activeTerminalInitProb`, `sum_activeTerminalInitProb_eq_one`, `poissonInitialBelief`).
+- **Excluded empirical material**: Section VI (`sec:NumericalResults`) presents numerical simulation experiments (throughput/delay plots across benchmarks and hyperparameter sweeps) and contains no mathematical theorems.
+
+## Module Structure
+
+| Module | Paper Section | Key Declarations |
+| --- | --- | --- |
+| [`ProtocolModel.lean`](Papers/arxiv_2504_02376/ProtocolModel.lean) | Sections II & III-A | `channelFeedbackOp`, `terminalRun`, `history_cluster_invariant`, `ClusterState`, `transitionProb`, `observationProb`, `stateCost`, `sum_transitionProb_eq_one` |
+| [`GenieMDP.lean`](Papers/arxiv_2504_02376/GenieMDP.lean) | Section IV-A | `adaptiveExpectedSlots_le_mul_exp`, `genieVIAIter`, `genieValueFunction`, `tendsto_genieVIAIter`, `genieValueFunction_bellman`, `exists_genieOptimalAction`, `card_truncatedStateSpace` |
+| [`BeliefMDP.lean`](Papers/arxiv_2504_02376/BeliefMDP.lean) | Sections III-B & V | `BeliefState`, `beliefUpdate`, `theorem_1_optimal_via`, `theorem_1_bellman_fixed_point`, `theorem_1_reachability`, `quantizeProb`, `IsDiscreteGridAction`, `poissonInitialBelief` |
+| [`ZeroClusterSupport.lean`](Papers/arxiv_2504_02376/ZeroClusterSupport.lean) | Section IV-B (Lemma 1) | `removeZeros`, `restrictActionToNonZero`, `extendActionWithZeros`, `transitionProb_removeZeros_counterexample`, `projectToSupport`, `lemma_1_transitionProb_project` |
+| [`ZeroClusterReduction.lean`](Papers/arxiv_2504_02376/ZeroClusterReduction.lean) | Section IV-B (Lemma 1) | `lemma_1_transitionProb_pad`, `lemma_1_removeZeros_via`, `lemma_1_removeZeros_value`, `card_positiveStateSlice`, `nonZeroTruncatedProblemCount` |
+| [`ClusterSymmetry.lean`](Papers/arxiv_2504_02376/ClusterSymmetry.lean) | Section IV-B (Lemma 2) | `permuteClusters`, `swapClusters`, `transitionProb_permuteClusters`, `lemma_2_permuteClusters_via`, `lemma_2_swapPosition_via`, `lemma_2_swapPosition_value`, `partitionCount`, `reducedTruncatedProblemCount` |
+| [`SpecialStates.lean`](Papers/arxiv_2504_02376/SpecialStates.lean) | Sections IV-B & IV-C | `canonicalReduce`, `reducedTransitionProb`, `theorem_2_value_transfer`, `theorem_2_policy_transfer`, `IsSpecialState`, `reducedValueFunction_ge_activeTerminals`, `theorem_3_specialState_value`, `theorem_3_specialState_optimal`, `tendsto_modifiedVIAIter`, `preTrainedBeliefValue` |

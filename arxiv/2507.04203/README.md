@@ -1,0 +1,58 @@
+# An Explicit Formulation of the Learned Noise Predictor $\epsilon_{\theta}({\bf x}_t, t)$ via the Forward-Process Noise $\epsilon_{t}$ in Denoising Diffusion Probabilistic Models (DDPMs)
+
+## Formalization Notes
+
+The notes below record minor typographical discrepancies in the compiled LaTeX source `noise_predictor_2.tex` (`arXiv:2507.04203v1`), together with their Lean 4 counterexamples and amended statements.
+
+1. **Numerator of Equation (1.2) (Section 1, line 247 of `noise_predictor_2.tex`, `arXiv:2507.04203v1`)**:
+   - **Printed statement**: Following ${\bf x}_t = \sqrt{\bar\alpha_t}\,{\bf x}_0 + \sqrt{1 - \bar\alpha_t}\,\epsilon_t$ on line 245, Equation (1.2) prints
+     $$\frac{{\bf x}_0 - \sqrt{\bar\alpha_t}\,{\bf x}_0}{\sqrt{1 - \bar\alpha_t}} = \epsilon_t({\bf x}_t \mid {\bf x}_0) \sim \mathcal{N}({\bf 0}, \mathbb{I}),$$
+     with ${\bf x}_0$ in the first term of the numerator instead of ${\bf x}_t$ (whereas Equation (1.4) on line 255 uses ${\bf x}_t - \sqrt{\bar\alpha_t}\,{\bf x}_0$).
+   - **Counterexample**: `Papers.arxiv_2507_04203.step1_1_printed_discrepancy` and the non-vacuity witness `Papers.arxiv_2507_04203.exists_step1_1_printed_discrepancy` in `Papers/arxiv-2507.04203/ForwardProcess.lean` prove that for $\bar\alpha_t \in (0, 1)$ and ${\bf x}_t \ne {\bf x}_0$, $(\sqrt{1 - \bar\alpha_t})^{-1}({\bf x}_0 - \sqrt{\bar\alpha_t}\,{\bf x}_0) \ne \epsilon_t({\bf x}_t \mid {\bf x}_0)$.
+   - **Formalized statement**: `Papers.arxiv_2507_04203.forwardNoise`, `Papers.arxiv_2507_04203.forwardNoise_forwardSample`, and `Papers.arxiv_2507_04203.map_forwardNoise_forwardTransitionLaw` define $\epsilon_t({\bf x}_t \mid {\bf x}_0) = (\sqrt{1 - \bar\alpha_t})^{-1}({\bf x}_t - \sqrt{\bar\alpha_t}\,{\bf x}_0)$ and prove that pushing $q(\cdot \mid {\bf x}_0)$ forward under $\epsilon_t(\cdot \mid {\bf x}_0)$ yields $\mathcal{N}({\bf 0}, \mathbb{I})$.
+
+2. **Jacobian scaling factor in Equation (1.3) (Section 1, line 249 of `noise_predictor_2.tex`, `arXiv:2507.04203v1`)**:
+   - **Printed statement**: Equation (1.3) writes the conditional Lebesgue density $q({\bf x}_t \mid {\bf x}_0) = \mathcal{N}({\bf x}_t \mid \sqrt{\bar\alpha_t}\,{\bf x}_0, (1 - \bar\alpha_t)\mathbb{I})$ as $\mathcal{N}(\epsilon_t({\bf x}_t \mid {\bf x}_0) \mid {\bf 0}, \mathbb{I})$, omitting the Jacobian determinant factor $((1 - \bar\alpha_t)^d)^{-1/2}$ from the affine rescaling ${\bf x}_t \mapsto \epsilon_t({\bf x}_t \mid {\bf x}_0)$ on $\mathbb{R}^d$ (the subsequent line 252 writes the Gaussian density with normalizing constant $1/Z$, and its ${\bf x}_t$-independent logarithm vanishes under $\nabla_{{\bf x}_t}$ in Equation (1.4)).
+   - **Counterexample**: `Papers.arxiv_2507_04203.step1_2_printed_discrepancy` in `Papers/arxiv-2507.04203/ForwardProcess.lean` proves that on any nonempty index set `ι` with $\bar\alpha_t \in (0, 1)$, $q({\bf x}_t \mid {\bf x}_0) \ne \mathcal{N}(\epsilon_t({\bf x}_t \mid {\bf x}_0) \mid {\bf 0}, \mathbb{I})$ everywhere.
+   - **Formalized statement**: `Papers.arxiv_2507_04203.forwardTransitionPDF_eq_jacobian_mul_stdGaussianPDF` proves $q({\bf x}_t \mid {\bf x}_0) = ((1 - \bar\alpha_t)^d)^{-1/2} \mathcal{N}(\epsilon_t({\bf x}_t \mid {\bf x}_0) \mid {\bf 0}, \mathbb{I})$.
+
+3. **Sign of the first variation in Equation (2.2) (Section 2, lines 291–295 of `noise_predictor_2.tex`, `arXiv:2507.04203v1`)**:
+   - **Printed statement**: Differentiating $F_h(s) = \mathbb{E}[\|\epsilon_t({\bf x}_t \mid {\bf x}_0) - (f_*({\bf x}_t) + s h({\bf x}_t))\|^2]$ at $s = 0$, lines 291–295 write $\frac{d F_h}{ds}(0) = 2 \int_{\Omega({\bf x}_t)} g({\bf x}_t) h({\bf x}_t)\,d{\bf x}_t$ with a $+2$ factor (and omitted inner-product brackets) instead of $-2 \int_{\Omega({\bf x}_t)} \langle g({\bf x}_t), h({\bf x}_t)\rangle\,d{\bf x}_t$ (this sign does not alter the homogeneous Euler–Lagrange equation $F_h'(0) = 0 \iff g({\bf x}_t) = 0$).
+   - **Counterexample**: `Papers.arxiv_2507_04203.zero_equal_sign_discrepancy`, `Papers.arxiv_2507_04203.exists_zero_equal_sign_discrepancy`, and `Papers.arxiv_2507_04203.globalPerturbationLoss_sign_discrepancy` in `Papers/arxiv-2507.04203/NoisePredictor.lean` prove that the derivative of $s \mapsto \|\epsilon - (v + s w)\|^2$ at $s = 0$ is $-2 \langle \epsilon - v, w \rangle$ (and $F_h'(0) = -2 \int \langle g_f({\bf x}_t), h({\bf x}_t)\rangle\,d{\bf x}_t$), differing from the $+2$ formula whenever $\langle \epsilon - v, w \rangle \ne 0$ (respectively $\int \langle g_f, h \rangle \ne 0$).
+   - **Formalized statement**: `Papers.arxiv_2507_04203.hasDerivAt_conditionalPerturbationLoss_zero` and `Papers.arxiv_2507_04203.hasDerivAt_globalPerturbationLoss_zero` prove the exact derivative formulas with the $-2$ factor.
+
+## Source & Attribution
+
+- **Title**: *An explicit formulation of the learned noise predictor $\epsilon_\theta({\bf x}_t, t)$ via the forward-process noise $\epsilon_{t}$ in denoising diffusion probabilistic models (DDPMs)*
+- **Author(s)**: KiHyun Yun
+- **Copyright**: Copyright © 2025 KiHyun Yun (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2507.04203 (`arXiv:2507.04203v1`); arXiv cs.LG (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Verification Status
+
+This directory formalizes `arXiv:2507.04203v1` in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+All compiled definitions, intermediate derivations, Theorem 1.1, its Section 2 variational proof, and Corollary 1.2 (Equation (1.1)) are formalized over `EuclideanSpace ℝ ι` under $\bar\alpha_t \in (0, 1)$ and nonnegative integrable data density $q_0$ with $\int q_0 > 0$:
+
+- Forward transition laws and densities are built on `ProbabilityTheory.multivariateGaussian`, `ProbabilityTheory.Kernel`, and `TauCeti.Probability.multivariateGaussianPDFReal`, and linked to Mathlib's Bayesian posterior `ProbabilityTheory.posterior` via `posteriorKernel_ae_eq_posterior`.
+- The DDPM noise-prediction objective is defined in `ℝ≥0∞` (`ddpmNoiseLossENNReal`) so non-integrable predictors cannot collapse via Bochner zero-totalization, and $\epsilon_\theta(\cdot, t) = f_*(\cdot) = \mathrm{argmin}_f$ is formalized via the global minimizer predicates `IsDDPMNoiseMinimizer` (measurable) and `IsContinuousDDPMNoiseMinimizer` (continuous).
+- Theorem 1.1 is proved via the Section 2 variational perturbation argument (`hasDerivAt_globalPerturbationLoss_zero`, Fubini interchange `integral_inner_forwardNoise_sub_eq_integral_variationalResidual`, and `ae_eq_zero_of_integral_contDiff_smul_eq_zero`), yielding `theorem_main_ae`, `theorem_main_continuous`, and `existsUnique_isContinuousDDPMNoiseMinimizer`.
+- Spatial gradients $\nabla_{{\bf x}_t}$ are formalized via the Riesz gradient `gradient` (`∇`) and parametric Bochner differentiation under the integral sign (`hasFDerivAt_integral_of_dominated_of_fderiv_le`), proving Corollary 1.2 for `posteriorNoiseExpectation` and any DDPM minimizer $f_*$.
+- Intended-domain joint non-vacuity is established in `nonvacuity_gaussianDDPM_2D` on `EuclideanSpace ℝ (Fin 2)` with standard Gaussian $q_0$ and $\bar\alpha_t = 1/2$.
+- Three minor typographical discrepancies in `arXiv:2507.04203v1` (Equations (1.2), (1.3), and (2.2)) are amended in the formalization and documented with Lean counterexamples in `## Formalization Notes`.
+
+## Section-to-Module Mapping
+
+| Paper Section / Result | Lean Module | Key Declarations |
+|:--- |:--- |:--- |
+| Section 1: Forward diffusion process & conditional noise $\epsilon_t({\bf x}_t \mid {\bf x}_0)$ (lines 214–217, 245) | `Papers/arxiv-2507.04203/ForwardProcess.lean` | `forwardSample`, `forwardNoise`, `forwardNoise_forwardSample`, `forwardSample_forwardNoise`, `norm_forwardNoise_sq` |
+| Section 1: Gaussian transition kernel & Equations (1.2)–(1.3) (lines 247–253) | `Papers/arxiv-2507.04203/ForwardProcess.lean` | `forwardTransitionLaw`, `forwardTransitionKernel`, `forwardTransitionPDF`, `map_forwardSample_stdGaussian`, `map_forwardNoise_forwardTransitionLaw`, `forwardTransitionPDF_eq_exp`, `forwardTransitionPDF_eq_jacobian_mul_stdGaussianPDF`, `integral_forwardTransitionPDF`, `integral_sq_norm_stdGaussian`, `step1_1_printed_discrepancy`, `exists_step1_1_printed_discrepancy`, `step1_2_printed_discrepancy` |
+| Section 1: Conditional score identity Equation (1.4) (lines 254–257) | `Papers/arxiv-2507.04203/ForwardProcess.lean` | `hasGradientAt_log_forwardTransitionPDF`, `gradient_log_forwardTransitionPDF_eq_sub`, `gradient_log_forwardTransitionPDF`, `hasGradientAt_forwardTransitionPDF`, `gradient_forwardTransitionPDF`, `inv_smul_gradient_forwardTransitionPDF`, `norm_gradient_forwardTransitionPDF_le` |
+| Section 1: Data measure, joint/marginal/posterior densities, `ProbabilityTheory.posterior`, and posterior expectation | `Papers/arxiv-2507.04203/Densities.lean` | `dataMeasure`, `isProbabilityMeasure_dataMeasure`, `jointPDF`, `marginalPDF`, `posteriorPDF`, `marginalPDF_pos`, `marginalMeasure`, `posteriorKernel`, `posteriorKernel_ae_eq_posterior`, `posteriorNoiseExpectation`, `continuous_posteriorNoiseExpectation`, `posteriorNoiseExpectation_ae_eq_integral_posterior` |
+| Section 1 & Section 2: `ℝ≥0∞` DDPM objective, minimizer predicates, & Equation (2.1) transition reformulation (lines 219–226, 279–285) | `Papers/arxiv-2507.04203/NoisePredictor.lean` | `conditionalNoiseLossENNReal`, `conditionalTransitionLossENNReal`, `ddpmNoiseLossENNReal`, `ddpmTransitionLossENNReal`, `conditionalNoiseLossENNReal_eq_conditionalTransitionLossENNReal`, `ddpmNoiseLossENNReal_eq_ddpmTransitionLossENNReal`, `ddpmTransitionLossENNReal_eq_lintegral_conditionalPointwiseLoss`, `ddpmNoiseLossENNReal_zero`, `IsDDPMNoiseMinimizer`, `IsContinuousDDPMNoiseMinimizer` |
+| Section 2: Variational proof & Equation (2.2) (lines 286–305) | `Papers/arxiv-2507.04203/NoisePredictor.lean` | `variationalResidual`, `conditionalPerturbationLoss`, `globalPerturbationLoss`, `hasDerivAt_conditionalPerturbationLoss_zero`, `hasDerivAt_globalPerturbationLoss_zero`, `integral_inner_forwardNoise_sub_eq_integral_variationalResidual`, `variationalResidual_eq_zero_iff`, `zero_equal_sign_discrepancy`, `exists_zero_equal_sign_discrepancy`, `globalPerturbationLoss_sign_discrepancy` |
+| Section 1: Theorem 1.1 (lines 229–231) | `Papers/arxiv-2507.04203/NoisePredictor.lean` | `theorem_main_ae`, `theorem_main_continuous`, `ddpmNoiseLossENNReal_posteriorNoiseExpectation_le`, `existsUnique_isContinuousDDPMNoiseMinimizer`, `theorem_main_schedule` |
+| Section 1: Corollary 1.2 & Equation (1.1) (lines 208, 239–241, 260–269) | `Papers/arxiv-2507.04203/ScoreIdentity.lean` | `hasGradientAt_marginalPDF`, `gradient_marginalPDF`, `gradient_marginalPDF_eq_neg_inv_sqrt_smul_integral`, `marginalPDF_smul_posteriorNoiseExpectation_eq_neg_sqrt_smul_gradient`, `hasGradientAt_log_marginalPDF`, `gradient_log_marginalPDF`, `posteriorNoiseExpectation_eq_neg_sqrt_smul_gradient_log_marginalPDF`, `hasGradientAt_log_marginalPDF_of_isContinuousDDPMNoiseMinimizer`, `gradient_log_marginalPDF_of_isContinuousDDPMNoiseMinimizer`, `gradient_log_marginalPDF_ae_of_isDDPMNoiseMinimizer`, `corollary_cor_schedule`, `stdGaussianDataPDF2D`, `nonvacuity_gaussianDDPM_2D` |

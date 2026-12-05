@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.06883"
+  description: "Lean 4 formalization of \"The Dirac Equation, Mass and Arithmetic by Permutations of Automaton States\" (arXiv:2504.06883)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Dirac Equation, Mass and Arithmetic by Permutations of Automaton States"
+    authors:
+      - "Hans-Thomas Elze"
+    id: "https://arxiv.org/abs/2504.06883"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.06883"
+    source_category: "arxiv"
+    arxiv: "2504.06883"
+    arxiv_version: "v1"
+    submitted_date: "2025-04-09"
+    updated_date: "2025-04-10"
+    doi: "10.3390/e27040395"
+    venue: "Entropy 2025, 27, 395"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+    - "nlin.CG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

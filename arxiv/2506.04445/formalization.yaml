@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.04445"
+  description: "Lean 4 formalization of \"Robust Estimation in Step-Stress Experiments under Exponential Lifetime Distributions\" (arXiv:2506.04445)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Robust Estimation in Step-Stress Experiments under Exponential Lifetime Distributions"
+    authors:
+      - "María Jaenada"
+      - "Juan Manuel Millán"
+      - "Leandro Pardo"
+    id: "https://arxiv.org/abs/2506.04445"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.04445"
+    source_category: "arxiv"
+    arxiv: "2506.04445"
+    arxiv_version: "v1"
+    submitted_date: "2025-06-04"
+    updated_date: "2025-06-06"
+
+classification:
+  arxiv:
+    - "stat.ME"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See ## Formalization Notes in Papers/arxiv-2506.04445/README.md"
+
+review:
+  status: "agent-reviewed"

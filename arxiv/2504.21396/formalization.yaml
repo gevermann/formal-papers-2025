@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.21396"
+  description: "Lean 4 formalization of \"Square Root Operators and the Well-Posedness of Pseudodifferential Parabolic Models of Wave Phenomena\" (arXiv:2504.21396)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Square Root Operators and the Well-Posedness of Pseudodifferential Parabolic Models of Wave Phenomena"
+    authors:
+      - "Matthias Ehrhardt"
+      - "Jochen Glück"
+      - "Pavel Petrov"
+      - "Stefan Tappe"
+    id: "https://arxiv.org/abs/2504.21396"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.21396"
+    source_category: "arxiv"
+    arxiv: "2504.21396"
+    arxiv_version: "v1"
+    submitted_date: "2025-04-30"
+    updated_date: "2025-11-21"
+    doi: "10.1016/j.aml.2025.109644"
+    venue: "Applied Mathematics Letters 171, Article Number 109644, 2025"
+
+classification:
+  arxiv:
+    - "physics.ao-ph"
+    - "math.AP"
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

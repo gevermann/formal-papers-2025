@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.03897"
+  description: "Lean 4 formalization of \"Endpoint-Explicit Differential Dynamic Programming via Exact Resolution\" (arXiv:2503.03897)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Endpoint-Explicit Differential Dynamic Programming via Exact Resolution"
+    authors:
+      - "Maria Parilli"
+      - "Sergi Martinez"
+      - "Carlos Mastalli"
+    id: "https://arxiv.org/abs/2503.03897"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.03897"
+    source_category: "arxiv"
+    arxiv: "2503.03897"
+    arxiv_version: "v1"
+    submitted_date: "2025-03-05"
+    updated_date: "2025-03-07"
+    venue: "IEEE International Conference on Robotics and Automation, 2025"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.MS"
+    - "cs.RO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

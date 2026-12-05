@@ -1,0 +1,71 @@
+# A Quotient Homology Theory of Representation in Neural Networks (`arXiv:2502.01360v4`)
+
+This directory formalizes the mathematical definitions, theorems, propositions, corollaries, and algorithmic results of `main.tex` (`arXiv:2502.01360v4`, TMLR 05/2026) inside `namespace Papers.arxiv_2502_01360` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All sound definitions, upstream lemmas, topological/homological equivalence results, local-affinity failure, single-layer overlap triviality, XOR expressivity constructions, two-layer sawtooth bounds, ResNet polyhedral/overlap decompositions, LP feasibility, and repaired partition and Union-Find statements are proved in full; the main overlap-only homology equivalence theorem (`Convex homology theorem` / `Convex homology proof`) together with the `v4` Vietoris–Begle compact-metric / contractible-fiber heuristic and coarse-overlap homotopy claim are formally refuted under all standing hypotheses (see [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
+
+## Source & Attribution
+
+- **Title**: *A Quotient Homology Theory of Representation in Neural Networks*
+- **Author(s)**: Kosio Beshkov
+- **Copyright**: Copyright © 2026 Kosio Beshkov (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2502.01360 (`arXiv:2502.01360v4`); Transactions on Machine Learning Research, 05/2026, https://openreview.net/forum?id=RluspxztzS
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Refuted Key Results
+
+- `Theorem 3.2` (`main.tex:219`, `Convex homology theorem`, `arXiv:2502.01360v4`): Refuted under standard Lean axioms by `Papers.arxiv_2502_01360.convex_homology_theorem_refuted` and `Papers.arxiv_2502_01360.convex_homology_hidden_layer_refuted`, with standing-hypothesis non-vacuity `Papers.arxiv_2502_01360.convex_overlap_standing_nonvacuity` (see `## Formalization Notes`).
+- `Theorem B.5` (`main.tex:531`, `Convex homology proof`, `arXiv:2502.01360v4`, together with the Vietoris–Begle compact-metric / contractible-fiber heuristic at `main.tex:587` and the coarse-overlap homotopy claim at `main.tex:593-600`): Refuted under standard Lean axioms by `Papers.arxiv_2502_01360.convex_homology_theorem_refuted`, `Papers.arxiv_2502_01360.not_t2Space_foldInterval_quotient`, `Papers.arxiv_2502_01360.convex_homology_closed_contractible_refuted`, and `Papers.arxiv_2502_01360.coarse_overlap_homology_refuted` (see `## Formalization Notes`).
+
+All remaining compiled theorems, propositions, corollaries, and algorithmic claims in `arXiv:2502.01360v4` are independent of `Theorem 3.2` / `Theorem B.5` and are proved in full (see `## Formalization Notes` for repaired statement discrepancies).
+
+## Formalization Notes
+
+All items below refer to compiled text in `main.tex` (`arXiv:2502.01360v4`) and are backed by public Lean 4 counterexamples, repairs, or disproofs under standard Lean axioms inside `namespace Papers.arxiv_2502_01360`.
+
+- **Equation (3) (`main.tex:143`)**: The paper writes $Q_{J_k}$ through index $l$, matching every hidden ReLU layer $l < L$ (`prefixAffineMap`, `evalPrefix_eq_prefixAffineMap`), whereas by `main.tex:115` the final output layer omits ReLU (`networkAffineMap`, `realize_eq_affine_on_globalCodewordSet`).
+
+### 1. Refuted Overlap-Homology Theorems
+
+- **`Convex homology theorem` (`main.tex:219-222`), `Convex homology proof` (`main.tex:531-534`), Vietoris–Begle heuristic (`main.tex:587`), and coarse-overlap homology (`main.tex:593-600`)**:
+  - **Compiled statement**: Claims that if $\mathcal{M} \cap G^l_J$ is convex for every polyhedral region $G^l_J$, then $H_k(\Phi(\mathcal{M})) \simeq H_k(\mathcal{M}/\mathcal{O}_\Phi)$. In `v4`, Theorem B.5 (`Convex homology proof`, `main.tex:533`) removes `(or more generally - contractible)` from the theorem statement, while `main.tex:587` retains the claim that the quotients are compact metric spaces and that contractible fibers $\sigma^{-1}([x]_q)$ yield the isomorphism via the Vietoris–Begle theorem, and `main.tex:593-600` claims $H_k(\Phi(\mathcal{M})) \simeq H_k(\mathcal{M}/\hat{\mathcal{O}}_\Phi)$ for the coarse overlap relation $\hat{\mathcal{O}}_\Phi$.
+  - **Note**: The piecewise homotopy $F([x]_p, t)$ constructed in `main.tex:572-579` need not be continuous where a rank-deficient fiber class meets distinct overlap fibers at its boundary, and $\mathcal{M}/\mathcal{O}_\Phi$ need not even be Hausdorff. Under all standing assumptions (compact manifold with boundary $\mathcal{M}$, ReLU MLP $\Phi$, supporting hyperplanes in general position, and convex intersections $\mathcal{M} \cap G^l_J$), passing from $\sim_\Phi$ to $\mathcal{O}_\Phi$ or $\hat{\mathcal{O}}_\Phi$ need not preserve homology.
+  - **Lean 4 counterexamples and non-vacuity**:
+    - `Papers.arxiv_2502_01360.convex_overlap_standing_nonvacuity`: verifies joint satisfiability of compactness, manifold-with-boundary structure on $\mathcal{M} = [-1, 2] \subset \mathbb{R}^1$ (`foldInterval`), general-position supporting hyperplanes $\{x = 0\}, \{x = 1\}$ (`foldHyperplanes`), and convexity/contractibility of all intersections $\mathcal{M} \cap G^2_J$ for the `[1, 2, 1]` ReLU MLP $\Phi(x) = \max(0, -x) + \max(0, x - 1)$ (`foldParams2`).
+    - `Papers.arxiv_2502_01360.convex_homology_theorem_refuted`: proves for every nontrivial commutative ring $k$ that $H_1(\Phi(\mathcal{M}); k) = 0$ while $H_1(\mathcal{M}/\mathcal{O}_\Phi; k) \neq 0$ (admitting a retract onto $S^1$).
+    - `Papers.arxiv_2502_01360.not_t2Space_foldInterval_quotient`: proves `Quotient (overlapSetoid f G)` is not Hausdorff (`¬ T2Space`), refuting the compact-metric assumption in the Vietoris–Begle heuristic (`main.tex:587`).
+    - `Papers.arxiv_2502_01360.convex_homology_hidden_layer_refuted`: demonstrates the same homology failure at a strictly hidden ReLU layer ($l = 2 < 3 = L$) on `foldParams3`.
+    - `Papers.arxiv_2502_01360.convex_homology_closed_contractible_refuted`: demonstrates on the compact 2D annulus $\mathcal{M}_2 = [-2, 2]^2 \setminus (-1, 1)^2$ (`closedFoldDomain`) and $\Phi(p) = \max(0, p_0)$ that the same isomorphism failure holds even when using closed H-representation halfspaces $P_0 = \{p_0 \le 0\}$ and $P_1 = \{p_0 \ge 0\}$ whose intersections $\mathcal{M}_2 \cap P_0$ and $\mathcal{M}_2 \cap P_1$ are closed and contractible (`main.tex:587`).
+    - `Papers.arxiv_2502_01360.coarse_overlap_homology_refuted`: proves the corresponding homology failure for the coarse overlap relation $\hat{\mathcal{O}}_\Phi$ (`coarseOverlapSetoid`, `main.tex:593-600`).
+
+### 2. Repairable Statement Discrepancies
+
+- **Theorem B.2 (`Theorem: two sources`, `main.tex:473-493`)**:
+  - **Discrepancies**: In `v4`, `main.tex:474` excludes singleton classes $S = \{[x] : |[x]| = 1\}$ via $\mathcal{F} = \mathcal{M}/\sim_\Phi - S$, yet still compares affine rank to $\dim(\mathcal{M})$ rather than ambient dimension $n_0$ (missing non-injective fibers on embedded submanifolds with $\dim(\mathcal{M}) \le \mathrm{rank}(\Phi_J) < n_0$, witnessed by `Papers.arxiv_2502_01360.two_sources_literal_submanifold_counterexample` on $\{0\} \times [-1, 1] \subset \mathbb{R}^2$), does not filter singleton low-rank fibers out of $\mathcal{R}_\Phi$ (`Papers.arxiv_2502_01360.two_sources_singleton_low_rank_witness`), and on `main.tex:489-492` subtracts $\mathcal{R}_\Phi \cap_{\mathrm{pair}} \mathcal{O}_\Phi$ from $\mathcal{R}_\Phi \cup \mathcal{O}_\Phi$, dropping classes in both sets (`Papers.arxiv_2502_01360.two_sources_pairwiseInter_bug_witness` and concrete general-position ReLU witness `Papers.arxiv_2502_01360.two_sources_pairwiseInter_relu_witness`).
+  - **Repairs**: `Papers.arxiv_2502_01360.two_sources_repaired` proves containment in ambient-rank `rankDecomposition ... (width 0) ∪ overlapDecomposition f G`, and `Papers.arxiv_2502_01360.two_sources_partition_repaired` proves the exact disjoint union `nonSingletonFiberPartition f = (R_ns \ O) ∪ O`.
+- **Proposition C.2 (XOR expressivity constructions, `main.tex:633-687`)**:
+  - **Discrepancy**: The `[2, 4, 2, 1]` construction in `main.tex:658-674` (`xor_paper_overlap_solution`) solves XOR with `overlapDecomposition = {{(0, 0), (1, 1)}}`, yet its layer-2 affine Jacobian still has `Matrix.rank < 2` at all four XOR points (`Papers.arxiv_2502_01360.xor_paper_overlap_low_rank`), so its rank decomposition is nonempty.
+  - **Repair**: `Papers.arxiv_2502_01360.xor_pure_overlap_solution` exhibits an explicit `[2, 3, 2, 1]` ReLU network (`xorPureOverlapParams`) solving XOR with `rankDecomposition ... 2 = ∅` and `overlapDecomposition f G = {{(0, 0), (1, 1)}}`.
+- **Proposition C.3 (Two-layer overlap bounds, `main.tex:689-707`)**:
+  - **Discrepancy**: `main.tex:691` writes $\frac{N(N-1)}{2} + \frac{M(M-2)}{2}$ as the upper bound (and `main.tex:697, 705` write $\sum_{n=1}^N$ and $b_1 = [0, 2, 4, \dots]$, whereas for $N = 2k + 1$ hidden neurons the $k$ inner sawtooth turns sum over $1 \le n \le 2k = N - 1$ with negative biases $-2n$).
+  - **Counterexample and repairs**: `Papers.arxiv_2502_01360.overlap_two_layers_literal_counterexample` refutes the literal $M(M-2)/2$ upper bound at $k = 1$ ($N=3, M=2$: $4 > 3$) and $k = 4$ ($N=9, M=5$: $46 > 43.5$). `Papers.arxiv_2502_01360.twoLayer_overlappingRegionPairs_le` proves the sharp upper bound $P(P-1)/2 + Z(Z-1)/2$ in terms of the counts $(P, Z)$ of positive and nonpositive global codeword regions, and `Papers.arxiv_2502_01360.sawtooth_region_and_overlap_count` proves exact region counts $(N, M) = (2k + 1, k + 1)$ and exact overlap count $N(N-1)/2 + M(M-1)/2$ for `sawtoothParams k`.
+- **Proposition C.4 (Residual neural networks, `main.tex:715-737`)**:
+  - **Discrepancy**: The proof sketch at `main.tex:721` states that biases $b_l$ can be ignored as they do not impact the presence of overlaps.
+  - **Counterexample and repairs**: `Papers.arxiv_2502_01360.resnet_bias_affects_overlap_witness` shows that changing only $b_l$ while keeping weights $W_l$ and identity skip connections $M_l = 1$ fixed can turn an injective ResNet with empty overlap decomposition into one with nonempty overlap decomposition. `evalResNet_eq_resnetAffineMap` formalizes the exact piecewise-affine ResNet map with biases, and `evalResNet_zeroBias_eq_mulVec` proves the zero-bias left matrix product of `main.tex:731, 736`.
+- **Algorithm 1 (Linear programming for overlap detection, `main.tex:749-768`)**:
+  - **Discrepancy**: Line 763 emits the full Cartesian product $B_y \times B_z$, which can identify points $(y, z)$ with $\Phi(y) \neq \Phi(z)$ (`Papers.arxiv_2502_01360.algOneCartesian_strictly_coarser_witness`).
+  - **Repairs**: `Papers.arxiv_2502_01360.overlapSetoid_le_algOneCartesian_eqvGen` proves sound containment of `overlapSetoid` inside the Cartesian-product Union-Find closure, and `Papers.arxiv_2502_01360.algOneExactPair_eqvGen_eq_overlapSetoid` proves exact equality when filtering pairs to $\Phi(y) = \Phi(z)$.
+
+## Scope Notes
+
+Experimental plots, persistent-homology / Ripser computations, timing benchmarks, and empirical dataset studies (Section 4, Section D.2–D.5, and Section E) are outside mathematical theorem formalization.
+
+## Module Inventory
+
+- `Papers/arxiv_2502_01360.lean`: Top-level module re-exporting all six formalization modules.
+- `Papers/arxiv_2502_01360/Defs.lean`: ReLU MLP wrapper (`reluSpec`), continuity, local/global codeword decompositions (`Definition 2.1`, `Definition 2.2`), piecewise-affine maps (`Equation (3)`), mixed-polyhedron convexity, H-representation polyhedra (`Definition A.1`), general-position hyperplanes, fiber/overlap/coarse-overlap/rank decompositions (`Definition 2.3`, `Equation (7)`), quotient extended pseudometrics (`Section A.5.1`), and Vietoris–Rips complexes (`Section A.3`).
+- `Papers/arxiv_2502_01360/QuotientTopology.lean`: `Theorem B.1`, `Theorem 3.1` (`Homology decomp theorem`), counterexamples and repairs for `Theorem B.2`, `Theorem B.3`, `Corollary B.4`, `Proposition B.6` (`Single layer overlaps`), `Proposition C.1` (local-affinity failure), Section 3.1 LP feasibility, Algorithm 1 Union-Find, and standing-hypothesis non-vacuity.
+- `Papers/arxiv_2502_01360/OverlapHomologyRefutation.lean`: Standard-Lean-axiom refutations of `Theorem 3.2` (`Convex homology theorem`), `Theorem B.5` (`Convex homology proof`), the Vietoris–Begle compact-metric / contractible-fiber heuristic (`not_t2Space_foldInterval_quotient`, `convex_homology_closed_contractible_refuted`), and the coarse-overlap homology claim (`coarse_overlap_homology_refuted`).
+- `Papers/arxiv_2502_01360/ResNetOverlap.lean`: `Proposition C.4` (`main.tex:715-737`) formalizing ResNet evaluations (`evalResNet`), codeword regions, left matrix products (`resnetProductMatrix`), convexity, overlap and rank decompositions, LP feasibility, non-vacuity, and bias-sensitivity witness (`resnet_bias_affects_overlap_witness`).
+- `Papers/arxiv_2502_01360/Expressivity.lean`: `Proposition C.2` (Section C.1, XOR expressivity constructions, `main.tex:633-687`) formalizing the pure-rank `[2, 2, 1]` XOR solution (`H₀` rank 3), analysis of the paper's `[2, 4, 2, 1]` network, genuine pure-overlap `[2, 3, 2, 1]` construction, and impossibility of both decompositions vanishing.
+- `Papers/arxiv_2502_01360/TwoLayerOverlaps.lean`: `Proposition C.3` (Section C.1, two-layer overlap bounds, `main.tex:689-707`) formalizing `overlappingRegionPairs`, the general sharp upper bound `twoLayer_overlappingRegionPairs_le`, exact sawtooth counts (`sawtooth_region_and_overlap_count`), and literal-bound counterexamples (`overlap_two_layers_literal_counterexample`).

@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.17657"
+  description: "Lean 4 formalization of \"PDE-Free Mass-Constrained Learning of Complex Systems with Hidden States\" (arXiv:2510.17657v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "PDE-Free Mass-Constrained Learning of Complex Systems with Hidden States"
+    authors:
+      - "Gianmaria Viola"
+      - "Alessandro Della Pia"
+      - "Ioannis Kevrekidis"
+      - "Lucia Russo"
+      - "Constantinos Siettos"
+    id: "https://arxiv.org/abs/2510.17657"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.17657"
+    source_category: "arxiv"
+    arxiv: "2510.17657"
+    arxiv_version: "v3"
+    submitted_date: "2026-02-07"
+    updated_date: "2026-02-10"
+    note: "source_tarball_sha256=2e918a538d639ba740d123a222c80dda766086f1786e731ebd75ec12637ee053"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "physics.flu-dyn"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

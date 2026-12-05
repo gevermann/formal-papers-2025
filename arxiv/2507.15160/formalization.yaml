@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.15160"
+  description: "Lean 4 formalization of \"A Resolvent Approach to Generalized Lambert Series and $q$-Series Identities\" (arXiv:2507.15160)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Resolvent Approach to Generalized Lambert Series and $q$-Series Identities"
+    authors:
+      - "Ronald Orozco López"
+    id: "https://arxiv.org/abs/2507.15160"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.15160"
+    source_category: "arxiv"
+    arxiv: "2507.15160"
+    arxiv_version: "v2"
+    updated_date: "2026-07-23"
+    venue: "arXiv math.NT (2026)"
+    note: "source_tarball_sha256=bdd9df063bab3ce5ed1530e7682ea7fddaead5ed264979d7273909feae21b260"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (zero megatheorems)."

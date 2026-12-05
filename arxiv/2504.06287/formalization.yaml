@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.06287"
+  description: "Lean 4 formalization of \"Jointly Exchangeable Collective Risk Models: Interaction, Structure, and Limit Theorems\" (arXiv:2504.06287)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Jointly Exchangeable Collective Risk Models: Interaction, Structure, and Limit Theorems"
+    authors:
+      - "Daniel Gaigall"
+      - "Stefan Weber"
+    id: "https://arxiv.org/abs/2504.06287"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2504.06287"
+    source_category: "arxiv"
+    arxiv: "2504.06287"
+    arxiv_version: "v1"
+    submitted_date: "2026-02-05"
+    updated_date: "2026-02-06"
+    venue: "arXiv q-fin.RM (2026)"
+    note: "source_tarball_sha256=4a166089216ba237f12be27f87d40ab91ed24321fc926760a2b3f67753ad0aa0"
+
+classification:
+  arxiv:
+    - "q-fin.RM"
+    - "math.PR"
+    - "q-fin.MF"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

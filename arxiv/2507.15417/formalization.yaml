@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2507_15417"
+  description: "Lean 4 formalization of \"1.64-Approximation for Chromatic Correlation Clustering via Chromatic Cluster LP\" (arxiv:2507.15417v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "1.64-Approximation for Chromatic Correlation Clustering via Chromatic Cluster LP"
+    authors:
+      - "Dahoon Lee"
+      - "Chenglin Fan"
+      - "Euiwoong Lee"
+    id: "arxiv:2507.15417"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.15417"
+    source_category: "arxiv"
+    arxiv: "2507.15417"
+    arxiv_version: "v1"
+    language: "en"
+    note: "arXiv:2507.15417v1 (July 2025), open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

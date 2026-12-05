@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2501_14786"
+  description: "Lean 4 formalization of \"Punch Out Model Synthesis: A Stochastic Algorithm for Constraint Based Tiling Generation\" (arXiv:2501.14786v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Punch Out Model Synthesis: A Stochastic Algorithm for Constraint Based Tiling Generation"
+    authors:
+      - "Zzyv Zzyzek"
+    id: "arxiv:2501.14786"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.14786v1"
+    source_category: "arxiv"
+    arxiv: "2501.14786"
+    arxiv_version: "v1"
+    language: "en"
+    note: "arXiv:2501.14786v1 (posted January 2025; source TeX specifies copyright year 2024), open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

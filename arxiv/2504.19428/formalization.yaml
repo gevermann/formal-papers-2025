@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.19428"
+  description: "Lean 4 formalization of \"The Feller diffusion conditioned on a single ancestral founder\" (arXiv:2504.19428)."
+  authors:
+    - "The Formal Papers contributors"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Feller diffusion conditioned on a single ancestral founder"
+    authors:
+      - "Conrad J. Burden"
+      - "Robert C. Griffiths"
+    id: "https://arxiv.org/abs/2504.19428"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.19428"
+    source_category: "arxiv"
+    arxiv: "2504.19428"
+    submitted_date: "2025-09-23"
+    updated_date: "2025-09-24"
+    doi: "10.1016/j.tpb.2025.09.001"
+    venue: "Theoretical Population Biology 166(2025)1-15"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "q-bio.PE"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

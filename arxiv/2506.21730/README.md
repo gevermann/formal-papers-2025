@@ -1,0 +1,74 @@
+# Fast Convex Optimization via Inertial Systems with Asymptotically Vanishing Viscosity and Hessian-Driven Damping
+
+Lean 4 formalization of the continuous-time inertial differential equations and discrete accelerated gradient and proximal-gradient algorithms studied by Zepeng Wang and Juan Peypouquet (`arXiv:2506.21730`).
+
+## Source & Attribution
+
+- **Title**: *Fast convex optimization via inertial systems with asymptotically vanishing viscosity and Hessian-driven damping*
+- **Authors**: Zepeng Wang and Juan Peypouquet (Bernoulli Institute for Mathematics, Computer Science and Artificial Intelligence, University of Groningen)
+- **Copyright**: Copyright © 2025 Zepeng Wang and Juan Peypouquet (retained under CC BY 4.0)
+- **Source**: https://arxiv.org/abs/2506.21730 (`arXiv:2506.21730v1`, staged source dated `2025-07-17`; `arXiv math.OC`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: The original preprint is licensed without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: The Lean 4 files (`Papers/arxiv_2506_21730.lean` and `Papers/arxiv_2506_21730/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from the source preprint by translating and verifying its mathematical definitions, statements, and proofs in Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+
+## Mathematical Scope
+
+Every theorem, proposition, lemma, corollary, and remark across Sections 1–4 of the compiled preprint (`main.tex`, lines 1–841) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+All definitions and convergence theorems are stated in full infinite-dimensional generality on an arbitrary real Hilbert space `{H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]` inside `namespace Papers.arxiv_2506_21730`:
+
+1. **Continuous-time inertial dynamics with Hessian-driven damping (Sections 1–2)**:
+   - Second-order trajectories on `(0, ∞)` and `[0, ∞)` initial-value solutions for the general system `(AVD-H)` (`ẍ(t) + (α / t) • ẋ(t) + β • ∇²f(x(t)) ẋ(t) + (γ + r / t) • ∇f(x(t)) = 0`), together with the Su–Boyd–Candès `(AVD)` (Eq. (1.2)), Attouch–Peypouquet–Redont (Eq. (1.3)), and Shi–Du–Jordan–Su high-resolution Nesterov ODE (Eq. (1.4)) specializations, modeled via time derivatives (`deriv x`, `deriv (deriv x)`), Riesz gradients (`gradient f`), and Fréchet Hessian operators (`fderiv ℝ (gradient f)`).
+   - Exact time-derivative identity (`deriv_avdhEnergy`) for the Lyapunov energy `ε(t)` of Eq. (2.1) (Proposition 2.1).
+   - Two-regime exponential-then-`O(1 / t^{2α})` suboptimality bound, turning-time `exp(-2α)` reduction (Remark 2.2), and `o(1 / t^{2α})` asymptotic decay under the Polyak–Łojasiewicz condition of Eq. (2.2) (Theorem 2.2), proved without requiring convexity of `f`.
+   - Mixed exponential–polynomial `O(t^{-2α} e^{-(1/2) μ β t})` suboptimality decay for all `α > 0`, `β > 0`, and `γ > (1 / 4) μ β^2` under `μ`-strong convexity (Theorem 2.3 and Remark 2.3 for `γ = 1` and `0 < β < 2 / √μ`).
+2. **Accelerated gradient algorithms `(AGM)` and `(NAG)` (Sections 1 and 3)**:
+   - Constructive discrete iterate generators (`agmX`, `agmY`), discrete velocity (`agmVelocity`), velocity-form recurrence (`agm_velocity_recurrence`, Eqs. (3.1) and (3.4)), and exact specialization at `γ = 1`, `s = h^2` to Nesterov's accelerated gradient method `(NAG)` (`isAGMSeq_one_iff_isNAGSeq`).
+   - Discrete Lyapunov energy `E_k` (`agmEnergy`, Eq. (3.2)), one-step descent and energy domination bounds (Remark 3.1), and the one-step energy difference bound (Proposition 3.1).
+   - Two-regime linear-then-`O(1 / k^{2α})` convergence and asymptotic `o(1 / k^{2α})` decay under convexity and the Polyak–Łojasiewicz condition (Theorem 3.2 and Remark 3.2), plus global linear convergence under `μ`-strong convexity for all `α > 0` (Theorem 3.3 and Corollary 3.4).
+3. **Accelerated proximal-gradient algorithms `(APM)` / FISTA (Section 4)**:
+   - Composite minimization of `F = f + g` (`TauCeti.erealCompositeObj f g`, Problem (4.1)) for convex `L`-smooth `f : H → ℝ` and proper, convex, lower semicontinuous `g : H → EReal`, using canonical proximal operators and proximal-gradient steps (`TauCeti.proximalMap`, `TauCeti.proxGradStep`) and proximal gradient mappings (`TauCeti.gradMapping`).
+   - Three-point proximal descent (Lemma 4.1), gradient-mapping dominance under the subdifferential Polyak–Łojasiewicz inequality (Lemma 4.2), and the exact discrete energy increment identity (Proposition 4.3).
+   - Two-regime linear-then-`O(1 / k^{2α})` and asymptotic `o(1 / k^{2α})` composite suboptimality decay under convexity and the subdifferential Polyak–Łojasiewicz inequality (Section 4.2, Theorem 4.4), and global linear convergence under `μ`-strong convexity of `f` for all `α > 0` and `0 < s < 1 / L` with specialization `ρ = μ / (4L + μ)` and `O(1 / (1 + ρ)^k)` asymptotics at `s = 1 / (2L)` (Theorem 4.5 and Remark 4.1).
+4. **Non-degenerate Hilbert-space witnesses**:
+   - Concrete witnesses verify joint satisfiability of the hypotheses across all regimes, including closed-form trajectories on arbitrary nontrivial real Hilbert spaces (`exists_nontrivial_avdh_pl_witness`, `exists_nontrivial_avdh_strongConvex_witness`), an anisotropic smooth strongly convex benchmark with `0 < μ = 1 < L = 2` on `EuclideanSpace ℝ (Fin 2)` (`exists_anisotropic_agm_finTwo_witness`), and a genuinely nonsmooth composite benchmark with `g(z) = ‖z‖` on `EuclideanSpace ℝ (Fin 2)` (`exists_nonsmooth_apm_finTwo_witness`).
+
+## Formalization Notes
+
+Four minor statement discrepancies in `main.tex` (`arXiv:2506.21730v1`, `2025-07-17`) are documented with explicit counterexamples satisfying all standing assumptions and paired with sharp repaired Lean theorems:
+
+1. **Normalization divisor `1 / (2γ - μβ² / 2)` in Theorem 2.3 (`main.tex:265`, `arXiv:2506.21730v1`)**:
+   Setting `ω = 1` and `η = μ` in the Lyapunov energy `ε(t)` (Eq. (2.1), line 119) yields `ε(t) = (1 / 2) ‖ẋ(t) + β ∇f(x(t))‖² + (1 / 2) ‖ẋ(t)‖² + θ (f(x(t)) - f*)`, where `θ = 2γ - (1 / 2) μ β² > 0` and `C_T = ε(T)`. The proof (lines 271–280) derives `ε(t) ≤ (e^{-(1/2) μ β (t - T)} / (t / T)^{2α}) C_T`, and line 121 (`f(x) - f* ≤ ε / θ`) divides by `θ`. Line 265 omits this `1 / θ` divisor, which holds unscaled when `θ ≥ 1` (`Papers.arxiv_2506_21730.avdh_suboptimality_le_unscaled_of_strongConvexOn`) but fails when `0 < θ < 1`, as witnessed by `Papers.arxiv_2506_21730.erratum_avdh_strongConvex_unscaled_counterexample` (`H = ℝ`, `f(z) = (1 / 2) z²`, `α = 2`, `β = 1 / 10`, `γ = 1 / 200`, `r = 1 / 10`, `T = 160`). The sharp scaled bound for all `γ > (1 / 4) μ β²` is proved in `Papers.arxiv_2506_21730.avdh_suboptimality_le_of_strongConvexOn` (and used in `Papers.arxiv_2506_21730.avdh_suboptimality_isBigO_of_strongConvexOn_gamma_one`).
+2. **Inequality vs equality in Proposition 3.1 (`main.tex:356`, `arXiv:2506.21730v1`)**:
+   Lines 356–361 print `=` for `E_{k+1} - E_k`, whereas the proof uses Bregman cocoercivity and convex `L`-smoothness inequalities on lines 402, 407, 415, 420, and 423 (and all downstream uses on lines 456, 485, and 542 require only `≤`). When `0 < h < 1 / √L` and `∇f(x_{k+1}) ≠ ∇f(x_k)`, the inequality is strict: `Papers.arxiv_2506_21730.erratum_agmEnergy_succ_sub_ne` witnesses strict inequality `E₂ - E₁ = -17 / 128 < -14 / 128` on `H = ℝ` for `f(z) = (1 / 2) z²` (`L = α = γ = 1`, `h = 1 / 2`, `ω = 0`, `x₁ = 1`, `k = 1`, verifying `ContDiff ℝ ⊤ f`, `IsLeast (Set.range f) 0`, convexity, `1`-smoothness, and `(AGM)` dynamics), and `Papers.arxiv_2506_21730.agmEnergy_succ_sub_le` establishes the sharp `≤` bound for all `0 < h ≤ 1 / √L` and `0 ≤ ω ≤ 1`.
+3. **Residual norm typo `‖x_{k+1} - x_{k+1}‖²` in Proposition 4.3 (`main.tex:687,725,759-760`, `arXiv:2506.21730v1`)**:
+   Substituting Eq. (4.2) (`x_{k+1} - y_{k+1} = [k / (k + α)] (x_k - y_k - s G_s(x_k))`) into line 720 yields `- (α / k) (1 + α / (2k)) ‖x_{k+1} - y_{k+1}‖²`; lines 687, 725, and 759–760 print `‖x_{k+1} - x_{k+1}‖²` (identically zero). `Papers.arxiv_2506_21730.erratum_apmEnergy_succ_sub_xx_typo_ne` verifies that the printed formula fails at `k = 1` on `H = ℝ` (`f(z) = (1 / 2) z²`, `g = 0`, `L = α = 1`, `s = 1 / 2`, `x₁ = y₁ = 1`), and `Papers.arxiv_2506_21730.apmEnergy_succ_sub_eq` proves the exact identity with `‖x (k + 1) - y (k + 1)‖ ^ 2`.
+4. **Boundary stepsize `s = 1 / L` in Theorem 4.4 (`main.tex:740,749`, `arXiv:2506.21730v1`)**:
+   Line 740 permits `0 < s ≤ 1 / L`, while line 749 defines `K` as the largest integer satisfying `μ s (1 - s L) (K - 1)² - 2α (K - 1) - α² ≤ 0` and lines 769–773 divide by `μ s (1 - s L) > 0`. At `s = 1 / L`, `μ s (1 - s L) = 0`, so every integer `K` satisfies `-2α (K - 1) - α² ≤ 0` (when `K ≥ 1`) and no largest integer exists, as witnessed by `Papers.arxiv_2506_21730.erratum_apmPL_no_largest_int_at_inv_L`. The strict condition `0 < s < 1 / L` (matching Theorem 4.5, line 786) is used in `Papers.arxiv_2506_21730.isGreatest_apmPLTurnIndex`, `Papers.arxiv_2506_21730.apm_suboptimality_le_of_isSubdiffPL`, `Papers.arxiv_2506_21730.apm_suboptimality_succ_le_of_isSubdiffPL`, and `Papers.arxiv_2506_21730.apm_suboptimality_isLittleO_of_isSubdiffPL`.
+
+In addition, three standard mathematical conventions from the source text are made explicit in the Lean signatures: (i) line 238 of Theorem 2.2 invokes `‖∇f(x)‖² ≤ 2L (f(x) - f*)` from Section 1's standing `L`-Lipschitz gradient assumption (`TauCeti.HasLipschitzGrad L f (gradient f)`), which is passed explicitly in `avdh_tendsto_rpow_mul_sub_zero` and `avdh_suboptimality_isLittleO_of_isPolyakLojasiewicz` (while convexity on line 200 is omitted as unused); (ii) Section 1's standing assumption `S := argmin(f) ≠ ∅` and `f* = min(f)` is written `IsLeast (Set.range f) fStar` in Section 3.3 and generalized to `IsGLB (Set.range f) fStar` where attainment is not used; and (iii) in Theorem 3.2 (line 445), `[1 + μ h² (2 - γ)]^{K - 1}` is written using integer `zpow` `^ ((K : ℤ) - 1)` so `K = 0` holds without natural-number subtraction truncation (and unused `μ < L` on line 438 is omitted).
+
+## Section-to-Module Mapping
+
+| Preprint section & results | Module | Key Lean declarations |
+| :--- | :--- | :--- |
+| Section 1 & Section 2 (Problem (1.1), Eqs. (1.2)–(1.4), (AVD-H), Eq. (2.1), Proposition 2.1) | `Papers/arxiv_2506_21730/InertialDynamicsDefs.lean` | `IsAVDHTrajectoryOnIoi`, `IsAVDTrajectoryOnIoi`, `IsAVDHBasicTrajectoryOnIoi`, `IsAVDHNesterovTrajectoryOnIoi`, `IsAVDHIVPSolution`, `avdhEnergy`, `hasDerivAt_avdhEnergy`, `deriv_avdhEnergy`, `avdhStrongTurnTime`, `avdhStrongConst` |
+| Section 2.1: Polyak–Łojasiewicz rates (Eq. (2.2), Theorem 2.2, Remarks 2.1–2.2) | `Papers/arxiv_2506_21730/InertialDynamicsPL.lean` | `avdh_suboptimality_le_exp_of_le`, `avdh_suboptimality_at_turnTime`, `avdh_suboptimality_le_rpow_of_gt`, `avdh_suboptimality_le_of_isPolyakLojasiewicz`, `avdh_suboptimality_isLittleO_of_isPolyakLojasiewicz`, `exists_nontrivial_avdh_pl_witness` |
+| Section 2.2: Strong-convexity mixed exponential–polynomial rate (Theorem 2.3, Remark 2.3) | `Papers/arxiv_2506_21730/InertialDynamicsStrong.lean` | `inner_hessian_self_ge_of_strongConvexOn`, `avdhEnergy_le_of_strongConvexOn`, `avdh_suboptimality_le_of_strongConvexOn`, `avdh_suboptimality_le_unscaled_of_strongConvexOn`, `avdh_suboptimality_isBigO_of_strongConvexOn_gamma_one`, `erratum_avdh_strongConvex_unscaled_counterexample`, `exists_nontrivial_avdh_strongConvex_witness` |
+| Section 1 ((NAG)), Section 3, & Section 3.1 (Eq. (3.1), (AGM), Eq. (3.2), Remark 3.1, Proposition 3.1, Eq. (3.4)) | `Papers/arxiv_2506_21730/GradientAlgorithmsDefs.lean` | `IsAGMSeq`, `IsNAGSeq`, `isAGMSeq_one_iff_isNAGSeq`, `agmVelocity`, `agmX`, `agmY`, `agm_velocity_recurrence`, `agmEnergy`, `sub_le_agmEnergy_div`, `agmEnergy_succ_sub_le`, `erratum_agmEnergy_succ_sub_ne` |
+| Section 3.2: Convex + PŁ discrete rates (Theorem 3.2, Remark 3.2) | `Papers/arxiv_2506_21730/GradientAlgorithmsPL.lean` | `agmPLTurnIndex`, `isGreatest_agmPLTurnIndex`, `agm_suboptimality_le_of_isPolyakLojasiewicz`, `agm_suboptimality_isLittleO_of_isPolyakLojasiewicz`, `nag_suboptimality_isLittleO_of_isPolyakLojasiewicz` |
+| Section 3.3: Strongly convex discrete linear rates (Theorem 3.3, Corollary 3.4, Remark 3.3) | `Papers/arxiv_2506_21730/GradientAlgorithmsStrong.lean` | `agmStrongRate`, `agm_suboptimality_le_of_strongConvexOn`, `agm_exists_rate_suboptimality_le_of_strongConvexOn`, `nag_suboptimality_le_of_strongConvexOn`, `exists_anisotropic_agm_finTwo_witness` |
+| Section 4 & Section 4.1 (Problem (4.1), (APM), Eq. (4.2), Lemma 4.1, Lemma 4.2, Eq. (4.3), Proposition 4.3) | `Papers/arxiv_2506_21730/ProximalAlgorithmsDefs.lean` | `IsAPMSeq`, `apmX`, `apmY`, `IsSubdiffPolyakLojasiewicz`, `erealCompositeObj_sub_smul_gradMapping_le_of_strongConvexOn`, `two_mul_compositeObj_sub_le_norm_gradMapping_sq`, `apmEnergy`, `apmEnergy_succ_sub_eq`, `erratum_apmEnergy_succ_sub_xx_typo_ne` |
+| Section 4.2: Composite convex + subdifferential PŁ rates (Theorem 4.4, Eq. (4.4)) | `Papers/arxiv_2506_21730/ProximalAlgorithmsPL.lean` | `apmPLTurnIndex`, `isGreatest_apmPLTurnIndex`, `apm_suboptimality_succ_le_of_isSubdiffPL`, `apm_suboptimality_le_of_isSubdiffPL`, `apm_suboptimality_isLittleO_of_isSubdiffPL`, `erratum_apmPL_no_largest_int_at_inv_L` |
+| Section 4.3: Composite strongly convex linear rates (Theorem 4.5, Remark 4.1) | `Papers/arxiv_2506_21730/ProximalAlgorithmsStrong.lean` | `apmStrongRate`, `apm_suboptimality_le_of_strongConvexOn`, `apm_suboptimality_le_at_half_inv_L`, `apm_suboptimality_isBigO_at_half_inv_L`, `exists_nonsmooth_apm_finTwo_witness` |
+
+## Verification
+
+From the repository root, build, lint, and audit the axioms and module boundaries of the formalization via:
+
+```bash
+lake build
+lake exe runLinter --no-build
+lake env .lake/build/bin/module-system Papers.arxiv_2506_21730
+```

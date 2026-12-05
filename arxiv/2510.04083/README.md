@@ -1,0 +1,76 @@
+# Inverse Continuous-Time Linear Quadratic Regulator: From Control Cost Matrix to Entire Cost Reconstruction
+
+Lean 4 formalization of `arXiv:2510.04083v1` (*Inverse Continuous-Time Linear Quadratic Regulator: From Control Cost Matrix to Entire Cost Reconstruction*, by Yuexin Cao, Yibei Li, Zhuo Zou, and Xiaoming Hu).
+
+## Formalization Notes
+
+1. **Rectangular-dimension scope in Proposition 3.9 (`jssc-module.tex`, line 492)**
+   - **Original statement**: For $F \in \mathbb{S}^{n}_{+}$ and $B \in \mathbb{R}^{n \times m}$ ($m \le n$), Proposition 3.9 states that $\mathrm{rank}(FB) = m$ holds *if and only if* $B$ has full column rank and $F \in \mathbb{S}^{n}_{++}$ (the proof on line 503 invokes Lemma 2.1 to infer $\mathrm{rank}(FB) = \mathrm{rank}(K_f) < r_b \le m$ whenever $F \notin \mathbb{S}^{n}_{++}$).
+   - **Note**: While the sufficiency direction ($\mathrm{rank}(B) = m \land F \in \mathbb{S}^{n}_{++} \implies \mathrm{rank}(FB) = m$) holds for all $m \le n$, and the full equivalence holds whenever $m = n$, the necessity of $F \in \mathbb{S}^{n}_{++}$ does not hold when $m < n$: a positive semidefinite matrix $F \in \mathbb{S}^{n}_{+} \setminus \mathbb{S}^{n}_{++}$ can restrict to a positive definite form on $\mathrm{range}(B)$, yielding $\mathrm{rank}(FB) = m$ even though $F$ is singular. (Importantly, $\mathrm{rank}(FB) = m$ still implies $\mathrm{rank}(B) = m$ and $\mathrm{rank}(K_f) = m$, so the unique recovery formula $R_0 = -B^{\mathsf{T}} F (F B K_f)^{\dagger} F B$ in Proposition 3.9 remains valid without requiring $F \in \mathbb{S}^{n}_{++}$.)
+   - **Counterexample (`Papers.arxiv_2510_04083.proposition4_rankFB_posDef_counterexample` in [`ControlCostPointwise.lean`](Papers/arxiv_2510_04083/ControlCostPointwise.lean))**: With $n = 2$, $m = 1$, $A = 0_{2 \times 2}$, $B = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$, $Q = 0_{2 \times 2}$, $F = \mathrm{diag}(1, 0) \in \mathbb{S}^{2}_{+}$, $R = [1] \in \mathbb{S}^{1}_{++}$, and $K(t) = \begin{bmatrix} -(2 - t)^{-1} & 0 \end{bmatrix}$ on $[0, 1]$ (with DRE solution $P(t) = (2 - t)^{-1}\mathrm{diag}(1, 0)$), all standing LQR assumptions hold (`IsGeneratedFeedback A B Q F R K 0 1`) and $\mathrm{rank}(FB) = 1 = m$, yet $F \notin \mathbb{S}^{2}_{++}$.
+   - **Formalized resolution**:
+     - `Papers.arxiv_2510_04083.rank_mul_eq_card_of_feedbackEq` proves both $(\mathrm{rank}(B) = m \land F \succ 0) \implies \mathrm{rank}(FB) = m$ and $\mathrm{rank}(FB) = m \implies (\mathrm{rank}(B) = m \land \mathrm{rank}(K_f) = m)$ for general $m \le n$, and `Papers.arxiv_2510_04083.problem1b_terminal_unique_of_rank_eq` proves unique recovery of $R$ whenever $\mathrm{rank}(FB) = m$.
+     - `Papers.arxiv_2510_04083.rank_mul_eq_card_iff_rank_eq_and_posDef` proves the full equivalence $\mathrm{rank}(FB) = n \iff (\mathrm{rank}(B) = n \land F \succ 0)$ in the square case $m = n$.
+
+## Source & Attribution
+
+- **Title**: *Inverse Continuous-Time Linear Quadratic Regulator: From Control Cost Matrix to Entire Cost Reconstruction*
+- **Author(s)**: Yuexin Cao, Yibei Li, Zhuo Zou, Xiaoming Hu
+- **Copyright**: © The Editorial Office of JSSC & Springer-Verlag GmbH
+- **Source**: https://arxiv.org/abs/2510.04083 (`arXiv:2510.04083v1`); arXiv math.OC (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Overview & Scope
+
+All formalizable mathematical definitions, problem formulations, lemmas, propositions, theorems, remarks, and appendix proofs in `arXiv:2510.04083v1` (`jssc-module.tex`) are formalized and proved in Lean 4 inside `namespace Papers.arxiv_2510_04083` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms:
+
+- **Control cost reconstruction (`Problem 1`, Section 3)**:
+  - Trajectory-level Gramian characterization (`Theorem 3.1`, `Remark 3.2`): necessary and sufficient invertibility of $L_1 = \int_{t_0}^{t_f} K(s) K(s)^{\mathsf{T}}\,\mathrm{d}s$, necessity of full column rank of $B$, pseudoinverse particular solution $\bar{R}$, and Schur-complement positive-definiteness parametrization when $\bar{R} \succ 0$.
+  - Pointwise snapshot characterization (`Theorem 3.5`, `Proposition 3.6`, `Remark 3.7`, `Proposition 3.8`, `Appendix B`): analytical pseudoinverse + nullspace formulas in both $P(\tilde{t}) \succ 0$ and $P(\tilde{t}) \succeq 0$ regimes, single-snapshot and multi-snapshot recovery, and three-regime terminal-cost characterization for `Problem 1(b)` (`Proposition 3.9`).
+- **State and terminal cost reconstruction (`Problem 2`, Section 4)**:
+  - Kronecker-lifted Lyapunov system $(\tilde{A}, \tilde{B})$, controllability matrix $\tilde{\Gamma}_c$, and duplication-matrix rank criteria (`Proposition 4.2`), together with affine kernel solution spaces for $Q$ and $F$ (`Theorem 4.3`).
+  - Pseudoinverse trajectory decomposition $P(t) = P_0(t) + Y(t)$ (`Lemma 4.4`), closed-form recovery of $Q$ and $F$ under controllability (`Theorem 4.5`), LMI parametrizations via kernel bases in the uncontrollable regime (`Proposition 4.6`), and joint recovery of $(Q, F)$ when only $R$ is known (`Proposition 4.7`, `Remark 4.8`).
+- **Structural equivalence (`Section 5`)**:
+  - Construction of the auxiliary linear time-varying regulator `LQR-B` with $\bar{A}(t) = 0$, $\bar{B}(t) = K(t)$, $\bar{Q}(t) = B^{\mathsf{T}} P(t) B$, $\bar{R}(t) = P(t)$, $\bar{F} = R$, verification of constant DRE solution $\bar{P}(t) = R$ and optimal feedback $v(t) = B z(t)$, and mutual equivalence between `Problem 1(a)` and `Problem 2(a)` (`Proposition 5.1`).
+
+The source paper contains no empirical datasets, numerical simulation tables, or plots. One minor rectangular-dimension (`m < n`) statement discrepancy in the secondary equivalence of `Proposition 3.9` is documented with a compiling `Fin 2 × Fin 1` counterexample in `## Formalization Notes`.
+
+## Module Map
+
+| Module | Paper Section | Key Declarations (`Papers.arxiv_2510_04083.*`) |
+|:--- |:--- |:--- |
+| [`Preliminaries.lean`](Papers/arxiv_2510_04083/Preliminaries.lean) | Section 2, Appendix A | `IsAdmissibleGainAt`, `IsStrictAdmissibleGainAt`, `exists_posDef_posSemidef_feedbackEq_iff`, `exists_posDef_posDef_feedbackEq_iff`, `properties_BK_of_eigenbasis`, `rank_mul_comm_of_isAdmissibleGainAt`, `isCompl_range_mulVecLin_ker_transpose`, `pow_mem_span_range_fin`, `symmAdmissibleR`, `IsGeneratedFeedback`, `problem1aSolutions`, `problem1bSolutions`, `problem2aQSolutions`, `problem2aFSolutions`, `problem2bSolutions` |
+| [`ControlCostTrajectory.lean`](Papers/arxiv_2510_04083/ControlCostTrajectory.lean) | Section 3 (Method 1) | `gramFeedback`, `crossFeedback`, `particularFullR`, `isSymm_mul_mul_of_feedbackEq`, `existsUnique_problem1aSolutions_iff_isUnit`, `eq_inv_gramFeedback_mul_crossFeedback_of_isUnit`, `rank_eq_of_existsUnique_problem1aSolutions`, `mem_problem1aSolutions_iff_exists_particularFullR`, `posDef_add_mul_mul_transpose_iff_schurComplement` |
+| [`ControlCostPointwise.lean`](Papers/arxiv_2510_04083/ControlCostPointwise.lean) | Section 3 (Method 2, Problem 1b), Appendix B | `particularRPosDef`, `posDef_feedbackEq_iff_particularRPosDef_add_mul_transpose`, `problem1a_wellPosed_of_exists_rank_eq`, `stackedGainSnapshots`, `stackedSylvesterSnapshots`, `particularRPosSemidef`, `posDef_feedbackEq_iff_particularRPosSemidef_add`, `rank_mul_eq_card_of_feedbackEq`, `rank_mul_eq_card_iff_rank_eq_and_posDef`, `problem1b_terminal_unique_of_rank_eq`, `problem1b_terminal_iff_of_rank_lt_of_rank_eq`, `problem1b_terminal_iff_of_rank_lt_of_rank_lt`, `proposition4_rankFB_posDef_counterexample` |
+| [`StateCostControllability.lean`](Papers/arxiv_2510_04083/StateCostControllability.lean) | Section 4 (Part 1) | `kroneckerLyapOp`, `kroneckerInputOp`, `kroneckerCtrlMatrix`, `kroneckerObsH`, `kroneckerObsN`, `kroneckerObsHDup`, `kroneckerObsNDup`, `injective_kroneckerCtrlMatrix_transpose_mulVec_iff`, `injective_kroneckerCtrlMatrix_transpose_mul_duplicationMatrix_iff`, `mem_problem2aQSolutions_iff_fixed_F`, `mem_problem2aFSolutions_iff_fixed_Q`, `problem2aQSolutions_eq_singleton_of_isControllable`, `problem2aFSolutions_eq_singleton_of_isControllable` |
+| [`StateCostReconstruction.lean`](Papers/arxiv_2510_04083/StateCostReconstruction.lean) | Section 4 (Part 2) | `particularP0`, `terminalF0`, `residualG`, `dre_sub_particularP0_props`, `obsResidualVec`, `recoveredQOfControllable`, `recoveredFOfControllable`, `eq_recoveredQOfControllable_and_problem2aQSolutions_eq_singleton`, `eq_recoveredFOfControllable_and_problem2aFSolutions_eq_singleton`, `mem_problem2aQSolutions_iff_exists_span_ker`, `mem_problem2aFSolutions_iff_exists_span_ker`, `obsMQ`, `obsUQ`, `obsSQ`, `recoveredQOnlyR`, `problem2bSolutions_eq_singleton_of_injective_obsMQ`, `mem_problem2bSolutions_imp_exists_span_ker_obsMQ` |
+| [`DualityEquivalence.lean`](Papers/arxiv_2510_04083/DualityEquivalence.lean) | Section 5 | `dualStateMatrix`, `dualInputMatrix`, `dualTerminalCost`, `dualStateCost`, `dualControlCost`, `isTimeVaryingMatrixDREOn_dual`, `dual_optimalFeedback_eq`, `dual_lqrContinuousCost_feedback_le`, `dualProblem2aFSolutions`, `problem1aSolutions_eq_dualProblem2aFSolutions`, `dualProblem1aSolutions`, `mem_dualProblem1aSolutions_iff_primal`, `mem_dualProblem1aSolutions_iff_exists_mul_transpose`, `matrixDRESol_mem_dualProblem1aSolutions` |
+| [`../arxiv-2510.04083.lean`](Papers/arxiv_2510_04083/) | Root export | Re-exports all six modules above |
+
+## Result-by-Result Correspondence
+
+| Source Item (`jssc-module.tex`) | Lean Declaration(s) in `Papers.arxiv_2510_04083` |
+|:--- |:--- |
+| Lemma 2.1 | `exists_posDef_posSemidef_feedbackEq_iff`, `exists_posDef_posDef_feedbackEq_iff`, `forall_isAdmissibleGainAt_of_const_feedbackEq` |
+| Problem 1 | `problem1aSolutions`, `problem1bSolutions`, `mem_problem1aSolutions_iff_isGeneratedFeedback` |
+| Problem 2 | `symmAdmissibleR`, `problem2aQSolutions`, `problem2aFSolutions`, `problem2bSolutions` |
+| Theorem 3.1 | `existsUnique_problem1aSolutions_iff_isUnit`, `eq_inv_gramFeedback_mul_crossFeedback_of_isUnit`, `rank_eq_of_existsUnique_problem1aSolutions`, `mem_problem1aSolutions_iff_exists_particularFullR`, `posDef_add_mul_mul_transpose_iff_schurComplement` |
+| Remark 3.2 (`jssc-module.tex`, line 314) | `existsUnique_problem1aSolutions_iff_isUnit`, `posDef_add_mul_mul_transpose_iff_schurComplement` |
+| Proposition 3.3 & Appendix A | `exists_neg_eigenvectors_of_isAdmissibleGainAt`, `properties_BK_of_eigenbasis`, `hasRealEigenbasis_mul_comm_of_isAdmissibleGainAt`, `hasNonposEigenvalues_mul_comm_of_isAdmissibleGainAt`, `rank_mul_comm_of_isAdmissibleGainAt` |
+| Lemma 3.4 | `isCompl_range_mulVecLin_ker_transpose`, `existsUnique_add_range_ker_transpose` |
+| Theorem 3.5 | `posDef_feedbackEq_iff_particularRPosDef_add_mul_transpose_of_rank_eq`, `posDef_feedbackEq_iff_particularRPosDef_add_mul_transpose`, `posDef_feedbackEq_iff_eq_particularRPosDef_of_rank_eq` |
+| Proposition 3.6 | `problem1a_wellPosed_of_exists_rank_eq` |
+| Remark 3.7 | `stackedGainSnapshots`, `stackedSylvesterSnapshots`, `eq_neg_inv_mul_stackedSnapshots_of_mem_problem1aSolutions` |
+| Proposition 3.8 & Appendix B | `isSymm_feedbackEq_iff_particularRPosSemidef_add`, `posDef_feedbackEq_iff_particularRPosSemidef_add` |
+| Proposition 3.9 | `rank_mul_eq_card_of_feedbackEq`, `rank_mul_eq_card_iff_rank_eq_and_posDef`, `problem1b_terminal_unique_of_rank_eq`, `problem1b_terminal_iff_of_rank_lt_of_rank_eq`, `problem1b_terminal_iff_of_rank_lt_of_rank_lt`, `eq_particularRPosDef_of_mem_problem1bSolutions_of_rank_eq` |
+| Lemma 4.1 | `pow_mem_span_range_fin`, `pow_mem_span_range_fin_of_le` |
+| Proposition 4.2 | `injective_kroneckerCtrlMatrix_transpose_mulVec_iff`, `rank_kroneckerCtrlMatrix_transpose_eq_iff`, `injective_kroneckerCtrlMatrix_transpose_mul_duplicationMatrix_iff`, `rank_kroneckerCtrlMatrix_transpose_mul_duplicationMatrix_eq_iff` |
+| Theorem 4.3 | `mem_problem2aQSolutions_iff_fixed_F`, `mem_problem2aFSolutions_iff_fixed_Q`, `problem2aQSolutions_eq_singleton_of_isControllable`, `problem2aFSolutions_eq_singleton_of_isControllable` |
+| Lemma 4.4 | `dre_sub_particularP0_props` |
+| Theorem 4.5 | `eq_recoveredQOfControllable_and_problem2aQSolutions_eq_singleton`, `eq_recoveredFOfControllable_and_problem2aFSolutions_eq_singleton` |
+| Proposition 4.6 | `mem_problem2aQSolutions_iff_exists_span_ker`, `mem_problem2aFSolutions_iff_exists_span_ker` |
+| Proposition 4.7 | `obsMQ_mulVec_vech_eq_obsSQ`, `problem2bSolutions_eq_singleton_of_injective_obsMQ` |
+| Remark 4.8 (`jssc-module.tex`, line 867) | `mem_problem2bSolutions_imp_exists_span_ker_obsMQ` |
+| Proposition 5.1 | `isTimeVaryingMatrixDREOn_dual`, `dual_optimalFeedback_eq`, `dual_lqrContinuousCost_feedback_le`, `problem1aSolutions_eq_dualProblem2aFSolutions`, `mem_dualProblem1aSolutions_iff_primal`, `mem_dualProblem1aSolutions_iff_exists_mul_transpose`, `matrixDRESol_mem_dualProblem1aSolutions` |

@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.12532"
+  description: "Lean 4 formalization of \"Conservative, pressure-equilibrium-preserving discontinuous Galerkin method for compressible, multicomponent flows\" (arXiv:2501.12532)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Conservative, pressure-equilibrium-preserving discontinuous Galerkin method for compressible, multicomponent flows"
+    authors:
+      - "Eric J. Ching"
+      - "Ryan F. Johnson"
+      - "Andrew D. Kercher"
+    id: "https://arxiv.org/abs/2501.12532"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.12532"
+    source_category: "arxiv"
+    arxiv: "2501.12532"
+    arxiv_version: "v1"
+    venue: "arXiv math.NA (2025)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

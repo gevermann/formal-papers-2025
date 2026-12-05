@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2511.12855"
+  description: "Lean 4 formalization of \"Compact Schemes for $A^+B$, $A^+AB$ and $AA^+B$\" (arXiv:2511.12855)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Compact Schemes for $A^+B$, $A^+AB$ and $AA^+B$"
+    authors:
+      - "Marc Stromberg"
+    id: "https://arxiv.org/abs/2511.12855"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2511.12855"
+    source_category: "arxiv"
+    arxiv: "2511.12855"
+    arxiv_version: "v2"
+    submitted_date: "2025-12-24"
+    updated_date: "2025-12-25"
+    note: "source_tarball_sha256=3e6dc9d51687d67e475fde9cb39aa4628b16d4bceafe93f405faf7d6610c3fde"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

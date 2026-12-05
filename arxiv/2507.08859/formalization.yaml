@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.08859"
+  description: "Lean 4 formalization of \"A Mixed Problem for the Wave Equation in a Curvilinear Half-Strip with Discontinuous Initial Data\" (arXiv:2507.08859)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Mixed Problem for the Wave Equation in a Curvilinear Half-Strip with Discontinuous Initial Data"
+    authors:
+      - "Viktor I. Korzyuk"
+      - "Jan V. Rudzko"
+      - "Vladislav V. Kolyachko"
+    id: "https://arxiv.org/abs/2507.08859"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.08859"
+    source_category: "arxiv"
+    arxiv: "2507.08859"
+    arxiv_version: "v1"
+    submitted_date: "2025-07-09"
+    updated_date: "2025-10-20"
+    doi: "10.29235/1561-2430-2025-61-3-183-194"
+    venue: "Proceedings of the National Academy of Sciences of Belarus. Physics and Mathematics Series, 2025, vol. 61, no. 3, pp. 183-194"
+    note: "source_tarball_sha256=8c5b5f23fae7dd79e49bd0d053f706252a7cba090d23ae9c016ecdacd22a036d"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

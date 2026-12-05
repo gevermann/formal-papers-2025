@@ -1,0 +1,56 @@
+# On connected subsets of a convergence space (`arXiv:2506.10939v1`)
+
+Lean 4 formalization of Bryan Castro Herrejón and Frédéric Mynard, *On connected subsets of a convergence space* (`arXiv:2506.10939v1`).
+
+## Formalization Notes
+
+The notes below record statement discrepancies identified while formalizing Bryan Castro Herrejón and Frédéric Mynard, *On connected subsets of a convergence space* (`arXiv:2506.10939v1`, `connectednessencloser.tex`).
+
+### 1. Transfinite Iterated Adherences and Closures of the Reciprocal Modification (Proposition 12)
+
+- **Source location**: Section 4 (*Reciprocal modification*), Proposition 12, `connectednessencloser.tex`, lines 577–614 (`arXiv:2506.10939v1`).
+- **Source statement**: For any convergence space $(X, \xi)$ and $A \subseteq X$, Proposition 12 states:
+  1. $\operatorname{adh}_{r\xi} A = \operatorname{adh}_\xi A \cup \operatorname{adh}_{\xi^*} A$,
+  2. $\operatorname{adh}_{r\xi}^\alpha A = \operatorname{adh}_\xi^\alpha A \cup \operatorname{adh}_{\xi^*}^\alpha A$ for every ordinal $\alpha$, and
+  3. $\operatorname{cl}_{r\xi} A = \operatorname{cl}_\xi A \cup \operatorname{cl}_{\xi^*} A$.
+- **Note**: Part (1) ($\alpha = 1$) holds unconditionally and is proved in `adherence_reciprocalModification` (`Papers/arxiv-2506.10939/Reciprocal.lean`). However, in the inductive step for an ordinal $\alpha \ge 2$ (lines 607–613),
+  $$\operatorname{adh}_{r\xi}(U \cup V) = \operatorname{adh}_{r\xi}(U) \cup \operatorname{adh}_{r\xi}(V) = \operatorname{adh}_\xi(U) \cup \operatorname{adh}_{\xi^*}(U) \cup \operatorname{adh}_\xi(V) \cup \operatorname{adh}_{\xi^*}(V),$$
+  where $U = \bigcup_{\beta < \alpha} \operatorname{adh}_\xi^\beta A$ and $V = \bigcup_{\beta < \alpha} \operatorname{adh}_{\xi^*}^\beta A$. Dropping the cross-adherence terms $\operatorname{adh}_{\xi^*}(U)$ and $\operatorname{adh}_\xi(V)$ yields $\operatorname{adh}_\xi^\alpha A \cup \operatorname{adh}_{\xi^*}^\alpha A$, which is strictly smaller than $\operatorname{adh}_{r\xi}^\alpha A$ in general for $\alpha \ge 2$.
+- **Downstream impact**: Section 5's main characterization of the enclosure ($e(A) = \operatorname{adh}_\xi A \cup \operatorname{adh}_{\xi^*} A = \operatorname{adh}_{r\xi} A$) depends only on Part (1) ($\alpha = 1$) and is unaffected. Section 7's Proposition 30 (part (5)) and its following corollary use $\operatorname{adh}_{r\xi}^\alpha A$ directly rather than the union decomposition.
+- **Machine-verified counterexample**: Let `FencePt` (`{left, mid, right}`) be endowed with the finite topology `fenceTopology` whose open sets are $\emptyset$, $\{\text{mid}\}$, $\{\text{left}, \text{mid}\}$, $\{\text{mid}, \text{right}\}$, and $X$ (equivalently, the finite specialization digraph $\text{left} \to \text{mid} \leftarrow \text{right}$), and take $A = \{\text{left}\}$. Then:
+  - $\operatorname{adh}_\xi^\alpha(\{\text{left}\}) = \{\text{left}\}$ for all $\alpha \ge 1$, so $\operatorname{cl}_\xi(\{\text{left}\}) = \{\text{left}\}$;
+  - $\operatorname{adh}_{\xi^*}^\alpha(\{\text{left}\}) = \{\text{left}, \text{mid}\}$ for all $\alpha \ge 1$, so $\operatorname{cl}_{\xi^*}(\{\text{left}\}) = \{\text{left}, \text{mid}\}$;
+  - $\operatorname{adh}_{r\xi}^2(\{\text{left}\}) = \operatorname{adh}_{r\xi}(\{\text{left}, \text{mid}\}) = \{\text{left}, \text{mid}, \text{right}\} = \operatorname{cl}_{r\xi}(\{\text{left}\})$.
+  Formalized in [`Papers/arxiv-2506.10939/Reciprocal.lean`](Papers/arxiv_2506_10939/Reciprocal.lean) as `not_iteratedAdherence_reciprocalModification_eq_union` and `not_closure_reciprocalModification_eq_union`.
+- **Sharp amended statements**: Formalized in [`Papers/arxiv-2506.10939/Reciprocal.lean`](Papers/arxiv_2506_10939/Reciprocal.lean):
+  - `iteratedAdherence_union_subset_iteratedAdherence_reciprocalModification` and `closure_union_subset_closure_reciprocalModification`: $\operatorname{adh}_\xi^\alpha A \cup \operatorname{adh}_{\xi^*}^\alpha A \subseteq \operatorname{adh}_{r\xi}^\alpha A$ and $\operatorname{cl}_\xi A \cup \operatorname{cl}_{\xi^*} A \subseteq \operatorname{cl}_{r\xi} A$ hold for every convergence space and every ordinal $\alpha$.
+  - `iteratedAdherence_reciprocalModification_of_cross`: equality $\operatorname{adh}_{r\xi}^\alpha A = \operatorname{adh}_\xi^\alpha A \cup \operatorname{adh}_{\xi^*}^\alpha A$ holds whenever $\operatorname{adh}_{\xi^*}(\bigcup_{\beta < \gamma} \operatorname{adh}_\xi^\beta A) \subseteq \operatorname{adh}_\xi^\gamma A \cup \operatorname{adh}_{\xi^*}^\gamma A$ and $\operatorname{adh}_\xi(\bigcup_{\beta < \gamma} \operatorname{adh}_{\xi^*}^\beta A) \subseteq \operatorname{adh}_\xi^\gamma A \cup \operatorname{adh}_{\xi^*}^\gamma A$ for all $\gamma \le \alpha$.
+  - `closure_reciprocalModification_iff`: $\operatorname{cl}_{r\xi} A = \operatorname{cl}_\xi A \cup \operatorname{cl}_{\xi^*} A$ holds if and only if $\operatorname{cl}_\xi A \cup \operatorname{cl}_{\xi^*} A$ is both $\xi$-closed and $\xi^*$-closed.
+
+## Source & Attribution
+
+- **Title**: *On connected subsets of a convergence space*
+- **Author(s)**: Bryan Castro Herrejón, Frédéric Mynard
+- **Copyright**: Copyright © 2025 Bryan Castro Herrejón, Frédéric Mynard (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2506.10939 (`arXiv:2506.10939v1`); DOI: https://doi.org/10.3390/ijt2030013; Int. J. Topol. 2025, 2(3), 13
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Scope
+
+- **Scope**: Formalizes all definitions, propositions, theorems, corollaries, remarks, and finite/infinite counterexamples across Sections 1–7 of `connectednessencloser.tex` (`arXiv:2506.10939v1`), stated directly on canonical convergence-space structures (`FilterConvergence`, `pretopologicalModification`, `topologicalModification`, `adherence`, `closure`, `IsConnected`, `IsConnectedSubset`).
+- **Formalization notes Note**: Proposition 12 (Section 4) holds at ordinal $\alpha = 1$ ($\operatorname{adh}_{r\xi} A = \operatorname{adh}_\xi A \cup \operatorname{adh}_{\xi^*} A$), while its inductive step for ordinals $\alpha \ge 2$ omits cross-adherence terms between $\xi$ and $\xi^*$. A 3-point finite topological counterexample and sharp amended statements are proved in `Papers/arxiv-2506.10939/Reciprocal.lean` and documented in `## Formalization Notes`.
+
+## Module Structure & Source Correspondence
+
+All declarations in `Papers/arxiv-2506.10939/` reside in `namespace Papers.arxiv_2506_10939` and are re-exported by [`Papers/arxiv-2506.10939.lean`](Papers/arxiv_2506_10939/).
+
+| Paper Section & TeX Labels | Lean Module | Key Declarations |
+|:--- |:--- |:--- |
+| **Sections 1–2**: Preliminaries & Connected Subsets (`prop:pretopconnect`, `prop:adhsandwich`, `prop:closedconn`, `prop:unionconnected`, `prop:iterated`, `prop:S0xiTxi`, Section 2 Corollary) | [`Papers/arxiv-2506.10939/Basic.lean`](Papers/arxiv_2506_10939/Basic.lean) | `HasTopologicalDefectOne`, `isConnectedSubset_iff_pretopologicalModification`, `isConnectedSubset_of_subset_adherence`, `isConnectedSubset_closure`, `isConnectedSubset_iUnion`, `isConnectedSubset_iteratedAdherence`, `isConnectedSubset_iff_topologicalModification_of_defectOne`, `IsAccessibilitySpace`, `IsTopologicallyMaximalPretopology`, `isTopologicallyMaximalPretopology_of_isAccessibilitySpace`, `isAccessibilitySpace_of_frechetUrysohn_unique_seq`, `isConnectedSubset_iff_topologicalModification_of_t2_frechetUrysohn` |
+| **Section 3**: Convergences on Finite Sets & Digraphs (`subsec:convergences-on-finite`, `prop:finiteconnected`) | [`Papers/arxiv-2506.10939/FiniteDigraph.lean`](Papers/arxiv_2506_10939/FiniteDigraph.lean) | `digraphAdj`, `undirectedAdj`, `IsDirectedPath`, `IsDirectedPathIn`, `IsWeaklyConnectedDigraph`, `IsStronglyConnectedDigraph`, `isPretopologicalSpace_of_finite_isLimitSpace`, `mem_adherence_iff_exists_digraphAdj`, `mem_topologicalModification_pure_iff_reflTransGen`, `isClopen_iff_undirectedAdj`, `isConnected_iff_isWeaklyConnectedDigraph` |
+| **Section 4**: Reciprocal Modification (`prop:rxiproperties`, `cor:connectedrxi`, `prop:rxiadherence`) | [`Papers/arxiv-2506.10939/Reciprocal.lean`](Papers/arxiv_2506_10939/Reciprocal.lean) | `reciprocalModification`, `isKentSpace_reciprocalModification`, `reciprocalModification_idem`, `reciprocalModification_subspace`, `isClopen_reciprocalModification_iff`, `isConnectedSubset_reciprocalModification_iff`, `upperDualAdherence`, `lowerDualAdherence`, `upperDualLimit`, `lowerDualLimit`, `adherence_reciprocalModification`, `not_iteratedAdherence_reciprocalModification_eq_union`, `not_closure_reciprocalModification_eq_union`, `iteratedAdherence_reciprocalModification_of_cross`, `closure_reciprocalModification_iff` |
+| **Section 5**: Enclosing Sets (`lem:generalenclose`, Main Theorem, `rem:enotidempotent`, `cor:adhofconnectedisclosed`, `exa:bisequence`, 3-cycle) | [`Papers/arxiv-2506.10939/Encloser.lean`](Papers/arxiv_2506_10939/Encloser.lean) | `Encloses`, `encloses_iff_forall_insert`, `enclosure`, `encloses_iff_subset_enclosure`, `enclosure_eq_adherence_reciprocalModification`, `enclosure_eq_adherence_union_upperDualAdherence`, `feronCrossLimit`, `enclosure_feronCross_not_idempotent`, `enclosure_eq_adherence_of_isT1`, `encloses_closure_iff_adherence_eq_closure`, `HasSandwichProperty`, `biseqLimit_hasSandwichProperty`, `triCycleLimit_hasSandwichProperty` |
+| **Section 6**: $T$-Subspaces (`prop:Tsubconnected`, `prop:notTsub`, Corollary, `lem:openorclosedT`, `exa:nonTsubfinite`, `exa:noTsubinfinite`, `rem:Tsubnotclosedunderoperations`, `exa:intersectionofTsub`, `rem:neitherclosednoropen`, finite path Proposition) | [`Papers/arxiv-2506.10939/TSubspaces.lean`](Papers/arxiv_2506_10939/TSubspaces.lean) | `IsTSubspace`, `isTSubspace_iff_isFiner`, `isTSubspace_iff_isClosed`, `IsTSubspace.isConnectedSubset_iff`, `not_isTSubspace_insert_of_mem_closure_sdiff_adherence`, `tfae_pretopologicalModification_eq_topologicalModification`, `IsClosed.isTSubspace`, `IsOpen.isTSubspace`, `not_isTSubspace_fin3_endpoints`, `not_isTSubspace_biseq_isolated_top`, `tSubspace_not_closed_under_union_and_compl`, `diamondLimit_intersection_not_isTSubspace`, `symDiamondLimit_neither_closed_nor_open_TSubspaces`, `isTSubspace_iff_forall_isDirectedPathIn` |
+| **Section 7**: Sandwiched Sets (`exa:Txiconnnotsandwiched`, `prop:basicsandwichedset`, Section 7 Corollary) | [`Papers/arxiv-2506.10939/Sandwiched.lean`](Papers/arxiv_2506_10939/Sandwiched.lean) | `IsSandwichedBy`, `IsSandwiched`, `IsSandwiched.isConnectedSubset_closure`, `IsTSubspace.tfae_connected_sandwiched_topologicalConnected`, `example_topologicalConnected_not_sandwiched`, `isConnectedSubset_of_iUnion_iteratedAdherence_reciprocalModification`, `isConnectedSubset_and_isSandwiched_iteratedAdherence` |

@@ -1,0 +1,1112 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Michael Kinyon, J. D. Phillips, "Loops with
+   squares in two nuclei", arXiv:2510.19961, https://arxiv.org/abs/2510.19961. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2510_19961.Basics
+import Mathlib.Algebra.Ring.Int.Defs
+import Mathlib.Data.Int.Cast.Basic
+import Mathlib.Data.Fintype.Fin
+
+/-!
+# Loops with Central Squares
+
+Formalization of Section 5 ("Loops with central squares") of *Loops with squares in two nuclei*
+(Kinyon–Phillips, arXiv:2510.19961).
+
+## Main declarations
+
+- `loopPow`, `singletonSubloop`, `groupOfSingleton`, `hasTwoSidedInverses_of_isPowerAssociative`,
+  `loopPow_add_of_isPowerAssociative`, `subloopClosure_singleton_eq_range`: natural-number powers
+  and singly-generated group helpers on top of `Loop.zpow` and `Loop.IsPowerAssociative` from
+  `PaperLib.Algebra.Loop.Variety`.
+- `HasCentralSquares.zpow_two_mul`, `HasCentralSquares.zpow_add`,
+  `HasCentralSquares.isPowerAssociative`, `HasCentralSquares.hasTwoSidedInverses`: every loop
+  with central squares is power-associative and has two-sided inverses.
+- `HasCentralSquares.sq_mul_sq`, `HasCentralSquares.sq_mul_sq_leftInv`: central-squares
+  identity `(x * x) * (y * y) = (x * y) * (x^r * y^r)^r`.
+- `IsSqEndo`, `sqHom`, `HasCentralizingSqEndo`, `HasCentralSquares.hasAIP_iff_isSqEndo`,
+  `hasCentralizingSqEndo_iff_squaresInTwoNuclei_and_hasAIP`,
+  `hasCentralizingSqEndo_iff_squaresInTwoNuclei_and_isSqEndo`: endomorphic squaring, centralizing
+  endomorphisms, and equivalence with AIP under central squares or two-nuclei squares.
+- `HasSquaresInTwoNuclei`, `hasCentralSquares_of_squaresInTwoNuclei_of_hasAIP`,
+  `hasCentralSquares_of_squaresInTwoNuclei_of_isSqEndo`,
+  `hasAIP_iff_isSqEndo_of_squaresInTwoNuclei`: main theorem equating AIP and endomorphic squaring
+  for loops with squares in two nuclei, and forcing squares to be central.
+- `Ex5_1_Loop6`, `Ex5_2_Loop6`, `Ex5_3_Loop8`, `Ex5_4_Loop8`, `Ex5_5_Loop8`: the five finite
+  separating loops showing sharpness of the two-nuclei and AIP/endomorphic-squaring hypotheses.
+
+## Source correspondence
+
+- `two_nuclei.tex`, Section 5 (`\label{Sec:AIP}`):
+  - Power-associativity definition & exponent law (lines 618–619): `Loop.zpow`, `loopPow`,
+    `Loop.IsPowerAssociative`, `Loop.isPowerAssociative_iff_zpow_add`.
+  - `\label{Lem:CS_PA}`: `HasCentralSquares.isPowerAssociative`.
+  - `\label{Lem:CS_ident}`: `HasCentralSquares.sq_mul_sq`.
+  - `\label{Lem:CS_AIP_SqEnd}`: `HasCentralSquares.hasAIP_iff_isSqEndo`.
+  - `\label{Thm:AIP_SqEndo}`: `hasAIP_iff_isSqEndo_of_squaresInTwoNuclei`,
+    `hasCentralSquares_of_squaresInTwoNuclei_of_hasAIP`,
+    `hasCentralSquares_of_squaresInTwoNuclei_of_isSqEndo`.
+  - Five finite Mace4 examples (lines 721–819): `Ex5_1_Loop6`, `Ex5_2_Loop6`, `Ex5_3_Loop8`,
+    `Ex5_4_Loop8`, `Ex5_5_Loop8` (the three open problems in Section 5 remain open questions).
+-/
+
+@[expose] public section
+
+namespace Papers.arxiv_2510_19961
+
+/-! ### Powers and Power-Associativity Helpers -/
+
+section Powers
+variable {Q : Type*} [Loop Q]
+
+/-- Natural-number powers `x^n := L_x^n(1)` in a loop `Q`, delegating to `Loop.zpow`. -/
+def loopPow (x : Q) (n : ℕ) : Q :=
+  Loop.zpow x n
+
+theorem loopPow_def (x : Q) (n : ℕ) : loopPow x n = Loop.zpow x n := rfl
+
+private lemma zpow_two (x : Q) : Loop.zpow x 2 = x * x := by
+  rw [show (2 : ℤ) = 1 + 1 from rfl, Loop.zpow_add_one, Loop.zpow_one]
+
+private lemma zpow_neg_two (x : Q) :
+    Loop.zpow x (-2) = Quasigroup.ldiv x (Loop.rightInv x) := by
+  rw [show (-2 : ℤ) = -1 - 1 from rfl, Loop.zpow_sub_one, Loop.zpow_neg_one]
+
+@[simp]
+theorem loopPow_zero (x : Q) : loopPow x 0 = 1 := by
+  simp only [loopPow, Nat.cast_zero, Loop.zpow_zero]
+
+theorem loopPow_one (x : Q) : loopPow x 1 = x := by
+  simp only [loopPow, Nat.cast_one, Loop.zpow_one]
+
+@[simp]
+theorem loopPow_succ (x : Q) (n : ℕ) : loopPow x (n + 1) = x * loopPow x n := by
+  simp only [loopPow, Nat.cast_add, Nat.cast_one, Loop.zpow_add_one]
+
+theorem loopPow_two (x : Q) : loopPow x 2 = x * x := by
+  simp only [loopPow, Nat.cast_ofNat, zpow_two]
+
+theorem loopPow_mem_subloopClosure (x : Q) (n : ℕ) :
+    loopPow x n ∈ Loop.subloopClosure ({x} : Set Q) :=
+  Loop.zpow_mem_subloopClosure x n
+
+private lemma leftMulPerm_zpow_apply_self (x : Q) (n : ℤ) :
+    (Quasigroup.leftMulPerm x ^ n) x = Loop.zpow x (n + 1) := by
+  rw [Loop.zpow_def, zpow_add_one, Equiv.Perm.mul_apply, Quasigroup.leftMulPerm_apply, mul_one]
+
+end Powers
+
+section PowerAssociativeAPI
+variable {Q : Type*} [Loop Q]
+
+/-- The subloop generated by a single element `x : Q`, bundled as a `Subloop Q`. -/
+def singletonSubloop (x : Q) : Subloop Q where
+  carrier := Loop.subloopClosure ({x} : Set Q)
+  isSubloop' := Loop.isSubloop_subloopClosure ({x} : Set Q)
+
+@[simp, grind =]
+theorem mem_singletonSubloop {x y : Q} :
+    y ∈ singletonSubloop x ↔ y ∈ Loop.subloopClosure ({x} : Set Q) :=
+  Iff.rfl
+
+/-- In a power-associative loop, the subloop generated by any element `x` carries a canonical
+`Group` structure sharing `Subloop.instLoop`'s `MulOneClass`. -/
+@[instance_reducible]
+def groupOfSingleton (h : Loop.IsPowerAssociative Q) (x : Q) :
+    Group (singletonSubloop x) :=
+  Loop.groupOfMulAssoc fun a b c ↦
+    Subtype.ext (Loop.isPowerAssociative_iff.mp h x a.1 b.1 c.1 a.2 b.2 c.2)
+
+/-- Every power-associative loop has two-sided inverses. -/
+theorem hasTwoSidedInverses_of_isPowerAssociative (h : Loop.IsPowerAssociative Q) :
+    Loop.HasTwoSidedInverses Q := by
+  intro x
+  have hsub := Loop.isSubloop_subloopClosure ({x} : Set Q)
+  have hx : x ∈ Loop.subloopClosure ({x} : Set Q) := Loop.subset_subloopClosure _ rfl
+  have hl : Loop.leftInv x ∈ Loop.subloopClosure ({x} : Set Q) :=
+    hsub.rdiv_mem hsub.one_mem hx
+  have hr : Loop.rightInv x ∈ Loop.subloopClosure ({x} : Set Q) :=
+    hsub.ldiv_mem hx hsub.one_mem
+  have hassoc := Loop.isPowerAssociative_iff.mp h x (Loop.leftInv x) x (Loop.rightInv x) hl hx hr
+  rw [Loop.leftInv_mul, one_mul, Loop.mul_rightInv, mul_one] at hassoc
+  exact hassoc.symm
+
+theorem loopPow_add_of_isPowerAssociative (h : Loop.IsPowerAssociative Q) (x : Q) (m n : ℕ) :
+    loopPow x m * loopPow x n = loopPow x (m + n) := by
+  simp only [loopPow_def, Nat.cast_add]
+  exact h.zpow_add x m n
+
+theorem subloopClosure_singleton_eq_range (h : Loop.IsPowerAssociative Q) (x : Q) :
+    Loop.subloopClosure ({x} : Set Q) = Set.range (Loop.zpow x) := by
+  apply Set.Subset.antisymm
+  · refine Loop.subloopClosure_minimal ⟨⟨0, Loop.zpow_zero x⟩, ?_, ?_, ?_⟩
+      (fun y hy ↦ by rw [Set.mem_singleton_iff.mp hy]; exact ⟨1, Loop.zpow_one x⟩)
+    · rintro _ _ ⟨m, rfl⟩ ⟨n, rfl⟩; exact ⟨m + n, (h.zpow_add x m n).symm⟩
+    · rintro _ _ ⟨m, rfl⟩ ⟨n, rfl⟩
+      exact ⟨-m + n, Quasigroup.eq_ldiv_iff.mpr <| by
+        rw [h.zpow_add x m (-m + n), add_neg_cancel_left]⟩
+    · rintro _ _ ⟨m, rfl⟩ ⟨n, rfl⟩
+      exact ⟨m - n, Quasigroup.eq_rdiv_iff.mpr <| by
+        rw [h.zpow_add x (m - n) n, sub_add_cancel]⟩
+  · rintro _ ⟨n, rfl⟩
+    exact Loop.zpow_mem_subloopClosure x n
+
+theorem group_zpow {G : Type*} [Group G] (x : G) (n : ℤ) : Loop.zpow x n = x ^ n := by
+  induction n using Int.induction_on with
+  | zero => simp only [Loop.zpow_zero, zpow_zero]
+  | succ k ih => rw [Loop.zpow_add_one, ih, add_comm, zpow_add, zpow_one]
+  | pred k ih =>
+    rw [Loop.zpow_sub_one, Loop.group_ldiv, ih, sub_eq_neg_add, zpow_add, zpow_neg_one]
+
+private lemma group_isPowerAssociative {G : Type*} [Group G] : Loop.IsPowerAssociative G :=
+  Loop.isPowerAssociative_iff.mpr fun _ a b c _ _ _ ↦ mul_assoc a b c
+
+theorem isPowerAssociative_mulOpposite_iff :
+    Loop.IsPowerAssociative (MulOpposite Q) ↔ Loop.IsPowerAssociative Q := by
+  have hsub : ∀ x : Q,
+      Loop.subloopClosure ({MulOpposite.op x} : Set (MulOpposite Q)) =
+        MulOpposite.unop ⁻¹' Loop.subloopClosure ({x} : Set Q) := fun x ↦ by
+    apply Set.Subset.antisymm
+    · refine Loop.subloopClosure_minimal
+        (isSubloop_preimage_unop_iff.mpr (Loop.isSubloop_subloopClosure _)) ?_
+      intro y hy
+      rw [Set.mem_singleton_iff.mp hy]
+      exact Loop.subset_subloopClosure _ rfl
+    · have hpre : Loop.IsSubloop
+          (MulOpposite.op ⁻¹' Loop.subloopClosure ({MulOpposite.op x} : Set (MulOpposite Q))) := by
+        rw [← isSubloop_preimage_unop_iff]
+        have heq : MulOpposite.unop ⁻¹'
+            (MulOpposite.op ⁻¹' Loop.subloopClosure ({MulOpposite.op x} : Set (MulOpposite Q))) =
+            Loop.subloopClosure ({MulOpposite.op x} : Set (MulOpposite Q)) := by
+          ext y; simp only [Set.mem_preimage, MulOpposite.op_unop]
+        rw [heq]
+        exact Loop.isSubloop_subloopClosure _
+      have hmin : Loop.subloopClosure ({x} : Set Q) ⊆
+          MulOpposite.op ⁻¹' Loop.subloopClosure ({MulOpposite.op x} : Set (MulOpposite Q)) := by
+        refine Loop.subloopClosure_minimal hpre ?_
+        intro y hy
+        rw [Set.mem_singleton_iff.mp hy]
+        exact Loop.subset_subloopClosure _ rfl
+      intro y hy
+      simpa only [Set.mem_preimage, MulOpposite.op_unop] using hmin hy
+  simp only [Loop.isPowerAssociative_iff]
+  constructor
+  · intro h x a b c ha hb hc
+    have h1 := congrArg MulOpposite.unop (h (MulOpposite.op x) (MulOpposite.op c)
+      (MulOpposite.op b) (MulOpposite.op a)
+      (by rwa [hsub]) (by rwa [hsub]) (by rwa [hsub]))
+    simpa only [MulOpposite.unop_mul, MulOpposite.unop_op] using h1.symm
+  · intro h x a b c ha hb hc
+    rw [← MulOpposite.op_unop x, hsub] at ha hb hc
+    apply MulOpposite.unop_injective
+    simpa only [MulOpposite.unop_mul] using (h x.unop c.unop b.unop a.unop hc hb ha).symm
+
+end PowerAssociativeAPI
+
+/-! ### Central Squares Imply Power-Associativity and Lemma 5.2 -/
+
+section CentralSquares
+variable {Q : Type*} [Loop Q]
+
+private theorem commute_leftMulPerm_rightMulPerm_of_mem_center {x z : Q}
+    (hz : z ∈ Loop.center Q) :
+    Commute (Quasigroup.leftMulPerm x) (Quasigroup.rightMulPerm z) :=
+  mem_rightNucleus_iff_comm_leftMulPerm.mp (Loop.mem_nucleus_iff.mp hz.1).2.2 x
+
+private theorem leftMulPerm_zpow_mul_of_mem_center (x : Q) (k : ℤ) {y z : Q}
+    (hz : z ∈ Loop.center Q) :
+    (Quasigroup.leftMulPerm x ^ k) (y * z) = (Quasigroup.leftMulPerm x ^ k) y * z := by
+  have hcomm : Commute (Quasigroup.leftMulPerm x ^ k) (Quasigroup.rightMulPerm z) :=
+    (commute_leftMulPerm_rightMulPerm_of_mem_center hz).zpow_left k
+  exact DFunLike.congr_fun hcomm.eq y
+
+private theorem leftMulPerm_zpow_apply_of_mem_center (x : Q) (k : ℤ) {z : Q}
+    (hz : z ∈ Loop.center Q) :
+    (Quasigroup.leftMulPerm x ^ k) z = Loop.zpow x k * z := by
+  have h := leftMulPerm_zpow_mul_of_mem_center x k (y := 1) hz
+  simpa only [one_mul, ← Loop.zpow_def] using h
+
+private theorem zpow_mem_center {z : Q} (hz : z ∈ Loop.center Q) (k : ℤ) :
+    Loop.zpow z k ∈ Loop.center Q :=
+  Loop.subloopClosure_minimal Loop.isSubloop_center (Set.singleton_subset_iff.mpr hz)
+    (Loop.zpow_mem_subloopClosure z k)
+
+private theorem zpow_add_of_mem_center {z : Q} (hz : z ∈ Loop.center Q) (k l : ℤ) :
+    Loop.zpow z k * Loop.zpow z l = Loop.zpow z (k + l) := by
+  have hact : ∀ (m : ℤ) (a : Q), (Quasigroup.leftMulPerm z ^ m) a = Loop.zpow z m * a := by
+    intro m
+    induction m using Int.induction_on with
+    | zero => intro a; simp only [zpow_zero, Equiv.Perm.one_apply, Loop.zpow_zero, one_mul]
+    | succ m ih =>
+      intro a
+      have hz_l : z ∈ Loop.leftNucleus Q := (Loop.mem_nucleus_iff.mp hz.1).1
+      rw [add_comm (m : ℤ) 1, zpow_add, zpow_one, Equiv.Perm.mul_apply,
+        Quasigroup.leftMulPerm_apply, ih a, ← add_comm (m : ℤ) 1, Loop.zpow_add_one,
+        ← hz_l (Loop.zpow z m) a]
+    | pred m ih =>
+      intro a
+      apply Quasigroup.mul_left_cancel (x := z)
+      have hz_l : z ∈ Loop.leftNucleus Q := (Loop.mem_nucleus_iff.mp hz.1).1
+      have hstep : z * (Quasigroup.leftMulPerm z ^ (-(m : ℤ) - 1)) a =
+          (Quasigroup.leftMulPerm z ^ (-(m : ℤ))) a := by
+        rw [sub_eq_neg_add, zpow_add, zpow_neg, zpow_one, Equiv.Perm.mul_apply,
+          Equiv.Perm.inv_def, Quasigroup.leftMulPerm_symm_apply, Quasigroup.mul_ldiv_cancel]
+      rw [hstep, ih a, ← hz_l (Loop.zpow z (-(m : ℤ) - 1)) a, Loop.zpow_sub_one,
+        Quasigroup.mul_ldiv_cancel]
+  rw [← hact k (Loop.zpow z l), Loop.zpow_def, Loop.zpow_def, ← Equiv.Perm.mul_apply, ← zpow_add]
+
+/-- In a loop with central squares, every even power `x^(2k)` equals `(x^2)^k` and lies in the
+center `Loop.center Q`. -/
+theorem HasCentralSquares.zpow_two_mul (h : HasCentralSquares Q) (x : Q) (k : ℤ) :
+    Loop.zpow x (2 * k) = Loop.zpow (x * x) k ∧ Loop.zpow x (2 * k) ∈ Loop.center Q := by
+  have hsq_c : x * x ∈ Loop.center Q := hasCentralSquares_iff_mem_center.mp h x
+  have heq : Loop.zpow x (2 * k) = Loop.zpow (x * x) k := by
+    induction k using Int.induction_on with
+    | zero => simp only [mul_zero, Loop.zpow_zero]
+    | succ k ih =>
+      have h2k : (2 : ℤ) * ((k : ℤ) + 1) = 2 * (k : ℤ) + 2 := by rw [mul_add, mul_one]
+      have h2eq : (Quasigroup.leftMulPerm x ^ (2 : ℤ)) 1 = x * x := by
+        rw [← Loop.zpow_def, zpow_two]
+      rw [h2k, Loop.zpow_def, zpow_add, Equiv.Perm.mul_apply, h2eq,
+        leftMulPerm_zpow_apply_of_mem_center x (2 * (k : ℤ)) hsq_c, ih,
+        ← hsq_c.2 (Loop.zpow (x * x) k), ← Loop.zpow_add_one]
+    | pred k ih =>
+      apply Quasigroup.mul_right_cancel (x := x * x)
+      have h2k : (2 : ℤ) * (-(k : ℤ) - 1) + 2 = 2 * (-(k : ℤ)) := by
+        rw [mul_sub, mul_one, sub_add_cancel]
+      have hlhs : Loop.zpow x (2 * (-(k : ℤ) - 1)) * (x * x) = Loop.zpow x (2 * (-(k : ℤ))) := by
+        rw [← leftMulPerm_zpow_apply_of_mem_center x (2 * (-(k : ℤ) - 1)) hsq_c,
+          ← zpow_two x, Loop.zpow_def, ← Equiv.Perm.mul_apply, ← zpow_add, h2k, ← Loop.zpow_def]
+      have hrhs : Loop.zpow (x * x) (-(k : ℤ) - 1) * (x * x) = Loop.zpow (x * x) (-(k : ℤ)) := by
+        rw [← hsq_c.2 (Loop.zpow (x * x) (-(k : ℤ) - 1)), ← Loop.zpow_add_one, sub_add_cancel]
+      rw [hlhs, hrhs, ih]
+  exact ⟨heq, heq ▸ zpow_mem_center hsq_c k⟩
+
+/-- In a loop with central squares, `Loop.zpow` satisfies the exponent addition law
+`x^m * x^n = x^(m + n)` for all `x : Q` and `m, n : ℤ`. -/
+theorem HasCentralSquares.zpow_add (h : HasCentralSquares Q) (x : Q) (m n : ℤ) :
+    Loop.zpow x m * Loop.zpow x n = Loop.zpow x (m + n) := by
+  have hsq_c : x * x ∈ Loop.center Q := hasCentralSquares_iff_mem_center.mp h x
+  have heven : ∀ a b : ℤ, Loop.zpow x (2 * a) * Loop.zpow x (2 * b) =
+      Loop.zpow x (2 * (a + b)) := fun a b ↦ by
+    rw [(h.zpow_two_mul x a).1, (h.zpow_two_mul x b).1, (h.zpow_two_mul x (a + b)).1,
+      zpow_add_of_mem_center hsq_c a b]
+  have hsplit : ∀ k i : ℤ, Loop.zpow x (2 * k + i) = Loop.zpow x i * Loop.zpow x (2 * k) := by
+    intro k i
+    rw [Loop.zpow_def, add_comm, _root_.zpow_add, Equiv.Perm.mul_apply, ← Loop.zpow_def,
+      leftMulPerm_zpow_apply_of_mem_center x i (h.zpow_two_mul x k).2]
+  let k := m / 2
+  let i := m % 2
+  let l := n / 2
+  let j := n % 2
+  have hm : m = 2 * k + i := (Int.mul_ediv_add_emod m 2).symm
+  have hn : n = 2 * l + j := (Int.mul_ediv_add_emod n 2).symm
+  have hk_c := (h.zpow_two_mul x k).2
+  have hl_c := (h.zpow_two_mul x l).2
+  have hkn := Loop.mem_nucleus_iff.mp hk_c.1
+  have hln := Loop.mem_nucleus_iff.mp hl_c.1
+  have hmain : Loop.zpow x m * Loop.zpow x n =
+      (Loop.zpow x i * Loop.zpow x j) * Loop.zpow x (2 * (k + l)) := by
+    rw [hm, hn, hsplit k i, hsplit l j]
+    calc (Loop.zpow x i * Loop.zpow x (2 * k)) * (Loop.zpow x j * Loop.zpow x (2 * l))
+        = ((Loop.zpow x i * Loop.zpow x (2 * k)) * Loop.zpow x j) * Loop.zpow x (2 * l) :=
+          (hln.2.2 _ _).symm
+      _ = (Loop.zpow x i * (Loop.zpow x (2 * k) * Loop.zpow x j)) * Loop.zpow x (2 * l) := by
+          rw [hkn.2.1]
+      _ = (Loop.zpow x i * (Loop.zpow x j * Loop.zpow x (2 * k))) * Loop.zpow x (2 * l) := by
+          rw [hk_c.2]
+      _ = ((Loop.zpow x i * Loop.zpow x j) * Loop.zpow x (2 * k)) * Loop.zpow x (2 * l) := by
+          rw [hkn.2.2]
+      _ = (Loop.zpow x i * Loop.zpow x j) * (Loop.zpow x (2 * k) * Loop.zpow x (2 * l)) :=
+          hkn.2.1 _ _
+      _ = (Loop.zpow x i * Loop.zpow x j) * Loop.zpow x (2 * (k + l)) := by
+          rw [heven k l]
+  rw [hmain]
+  have hi : i = 0 ∨ i = 1 := Int.emod_two_eq_zero_or_one m
+  have hj : j = 0 ∨ j = 1 := Int.emod_two_eq_zero_or_one n
+  rcases hi with hi0 | hi1 <;> rcases hj with hj0 | hj1
+  · rw [hi0, hj0, Loop.zpow_zero, one_mul, one_mul, show m + n = 2 * (k + l) by omega]
+  · rw [hi0, hj1, Loop.zpow_zero, one_mul, ← hsplit (k + l) 1,
+      show 2 * (k + l) + 1 = m + n by omega]
+  · rw [hi1, hj0, Loop.zpow_zero, mul_one, ← hsplit (k + l) 1,
+      show 2 * (k + l) + 1 = m + n by omega]
+  · rw [hi1, hj1, Loop.zpow_one, ← zpow_two,
+      show Loop.zpow x 2 = Loop.zpow x (2 * 1) from rfl, heven 1 (k + l),
+      show 2 * (1 + (k + l)) = m + n by omega]
+
+/-- Every loop with central squares is power-associative. -/
+theorem HasCentralSquares.isPowerAssociative (h : HasCentralSquares Q) :
+    Loop.IsPowerAssociative Q :=
+  Loop.isPowerAssociative_iff_zpow_add.mpr h.zpow_add
+
+/-- Every loop with central squares has two-sided inverses. -/
+theorem HasCentralSquares.hasTwoSidedInverses (h : HasCentralSquares Q) :
+    Loop.HasTwoSidedInverses Q :=
+  hasTwoSidedInverses_of_isPowerAssociative h.isPowerAssociative
+
+/-- Every loop with central squares has nuclear squares. -/
+theorem HasCentralSquares.hasNuclearSquares (h : HasCentralSquares Q) :
+    HasNuclearSquares Q :=
+  h.1
+
+/-- In a loop with central squares, `(x * x) * (y * y) = (x * y) * (x^r * y^r)^r` for all
+`x, y : Q`. -/
+theorem HasCentralSquares.sq_mul_sq (h : HasCentralSquares Q) (x y : Q) :
+    (x * x) * (y * y) = (x * y) * Loop.rightInv (Loop.rightInv x * Loop.rightInv y) := by
+  have hx2_c : x * x ∈ Loop.center Q := hasCentralSquares_iff_mem_center.mp h x
+  have hy2_c : y * y ∈ Loop.center Q := hasCentralSquares_iff_mem_center.mp h y
+  have hc_c : (x * x) * (y * y) ∈ Loop.center Q := Loop.mul_mem_center hx2_c hy2_c
+  have hy2_inv_c : Loop.rightInv (y * y) ∈ Loop.center Q :=
+    Loop.isSubloop_center.ldiv_mem hy2_c Loop.one_mem_center
+  have hx2n := Loop.mem_nucleus_iff.mp hx2_c.1
+  have hy2n := Loop.mem_nucleus_iff.mp hy2_c.1
+  have hcn := Loop.mem_nucleus_iff.mp hc_c.1
+  have hy2_inv_n := Loop.mem_nucleus_iff.mp hy2_inv_c.1
+  have hx2_mul_inv : (x * x) * Loop.rightInv x = x := by
+    rw [← zpow_two, ← Loop.zpow_neg_one, h.zpow_add x 2 (-1),
+      show (2 : ℤ) + (-1 : ℤ) = 1 from rfl, Loop.zpow_one]
+  have hy_mul_inv2 : y * Loop.rightInv (y * y) = Loop.rightInv y := by
+    have hinv2 : Loop.rightInv (y * y) = Loop.zpow y (-2) := by
+      rw [show (-2 : ℤ) = 2 * (-1 : ℤ) from rfl, (h.zpow_two_mul y (-1)).1, Loop.zpow_neg_one]
+    rw [hinv2]
+    nth_rw 1 [← Loop.zpow_one y]
+    rw [h.zpow_add y 1 (-2), show (1 : ℤ) + (-2 : ℤ) = -1 from rfl, Loop.zpow_neg_one]
+  let u := Loop.rightInv x * y
+  have hprod_eq : ((x * x) * (y * y)) * u = (x * y) * (y * y) := by
+    calc ((x * x) * (y * y)) * u
+        = (x * x) * ((y * y) * u) := hx2n.1 (y * y) u
+      _ = (x * x) * (u * (y * y)) := by rw [hy2_c.2 u]
+      _ = ((x * x) * u) * (y * y) := (hy2n.2.2 (x * x) u).symm
+      _ = (((x * x) * Loop.rightInv x) * y) * (y * y) := by rw [← hx2n.1 (Loop.rightInv x) y]
+      _ = (x * y) * (y * y) := by rw [hx2_mul_inv]
+  have hright_eq : Loop.rightInv u * (y * y) =
+      Loop.rightInv (Loop.rightInv x * Loop.rightInv y) := by
+    have hu_eq : u * Loop.rightInv (y * y) = Loop.rightInv x * Loop.rightInv y := by
+      rw [hy2_inv_n.2.2 (Loop.rightInv x) y, hy_mul_inv2]
+    rw [← hu_eq]
+    refine (Loop.rightInv_eq_iff.mpr ?_).symm
+    calc (u * Loop.rightInv (y * y)) * (Loop.rightInv u * (y * y))
+        = ((u * Loop.rightInv (y * y)) * Loop.rightInv u) * (y * y) :=
+          (hy2n.2.2 (u * Loop.rightInv (y * y)) (Loop.rightInv u)).symm
+      _ = ((Loop.rightInv (y * y) * u) * Loop.rightInv u) * (y * y) := by
+          rw [hy2_inv_c.2 u]
+      _ = (Loop.rightInv (y * y) * (u * Loop.rightInv u)) * (y * y) := by
+          rw [hy2_inv_n.1 u (Loop.rightInv u)]
+      _ = (Loop.rightInv (y * y) * 1) * (y * y) := by rw [Loop.mul_rightInv]
+      _ = Loop.rightInv (y * y) * (y * y) := by rw [mul_one]
+      _ = 1 := by
+          rw [← hasTwoSidedInverses_of_isPowerAssociative h.isPowerAssociative (y * y),
+            Loop.leftInv_mul]
+  calc (x * x) * (y * y)
+      = ((x * x) * (y * y)) * (u * Loop.rightInv u) := by rw [Loop.mul_rightInv, mul_one]
+    _ = (((x * x) * (y * y)) * u) * Loop.rightInv u := (hcn.1 u (Loop.rightInv u)).symm
+    _ = ((x * y) * (y * y)) * Loop.rightInv u := by rw [hprod_eq]
+    _ = (x * y) * ((y * y) * Loop.rightInv u) := hy2n.2.1 (x * y) (Loop.rightInv u)
+    _ = (x * y) * (Loop.rightInv u * (y * y)) := by rw [hy2_c.2 (Loop.rightInv u)]
+    _ = (x * y) * Loop.rightInv (Loop.rightInv x * Loop.rightInv y) := by rw [hright_eq]
+
+/-- Left-inverse version of `HasCentralSquares.sq_mul_sq` in a loop with central squares. -/
+theorem HasCentralSquares.sq_mul_sq_leftInv (h : HasCentralSquares Q) (x y : Q) :
+    (x * x) * (y * y) = (x * y) * Loop.leftInv (Loop.leftInv x * Loop.leftInv y) := by
+  have h2 := hasTwoSidedInverses_of_isPowerAssociative h.isPowerAssociative
+  simpa only [h2.leftInv_eq_rightInv] using h.sq_mul_sq x y
+
+end CentralSquares
+
+/-! ### Endomorphic Squaring, Centralizing Endomorphisms, and Theorem 5.4 -/
+
+section SquaringEndo
+variable (Q : Type*) [Loop Q]
+
+/-- Endomorphic squaring property: `(x * y) * (x * y) = (x * x) * (y * y)` for all `x, y : Q`. -/
+def IsSqEndo : Prop := ∀ x y : Q, (x * y) * (x * y) = (x * x) * (y * y)
+
+/-- The squaring map `x ↦ x * x` bundled as a monoid/loop endomorphism `Q →* Q` when `IsSqEndo Q`
+holds. -/
+def sqHom (h : IsSqEndo Q) : Q →* Q where
+  toFun x := x * x
+  map_one' := one_mul 1
+  map_mul' x y := h x y
+
+/-- Squaring is a centralizing endomorphism on `Q`: `Q` has central squares and endomorphic
+squaring. -/
+def HasCentralizingSqEndo : Prop := HasCentralSquares Q ∧ IsSqEndo Q
+
+/-- A loop has squares in two nuclei if its squares lie in at least one of the three pairs
+`(N_λ, N_μ)`, `(N_μ, N_ρ)`, or `(N_λ, N_ρ)`. -/
+def HasSquaresInTwoNuclei : Prop :=
+  (HasLeftNuclearSquares Q ∧ HasMidNuclearSquares Q) ∨
+    (HasMidNuclearSquares Q ∧ HasRightNuclearSquares Q) ∨
+    (HasLeftNuclearSquares Q ∧ HasRightNuclearSquares Q)
+
+end SquaringEndo
+
+section SquaringEndoAPI
+variable {Q : Type*} [Loop Q]
+
+theorem isSqEndo_iff :
+    IsSqEndo Q ↔ ∀ x y : Q, (x * y) * (x * y) = (x * x) * (y * y) :=
+  Iff.rfl
+
+@[simp, grind =]
+theorem sqHom_apply (h : IsSqEndo Q) (x : Q) : sqHom Q h x = x * x := rfl
+
+theorem hasCentralizingSqEndo_iff :
+    HasCentralizingSqEndo Q ↔ HasCentralSquares Q ∧ IsSqEndo Q :=
+  Iff.rfl
+
+theorem hasCentralizingSqEndo_iff_center :
+    HasCentralizingSqEndo Q ↔ (∀ x : Q, x * x ∈ Loop.center Q) ∧ IsSqEndo Q :=
+  and_congr_left' hasCentralSquares_iff_mem_center
+
+theorem hasSquaresInTwoNuclei_iff :
+    HasSquaresInTwoNuclei Q ↔
+      (HasLeftNuclearSquares Q ∧ HasMidNuclearSquares Q) ∨
+        (HasMidNuclearSquares Q ∧ HasRightNuclearSquares Q) ∨
+        (HasLeftNuclearSquares Q ∧ HasRightNuclearSquares Q) :=
+  Iff.rfl
+
+theorem HasNuclearSquares.hasSquaresInTwoNuclei (h : HasNuclearSquares Q) :
+    HasSquaresInTwoNuclei Q := by
+  have h' := hasNuclearSquares_iff.mp h
+  exact Or.inl ⟨h'.1, h'.2.1⟩
+
+theorem isSqEndo_mulOpposite_iff : IsSqEndo (MulOpposite Q) ↔ IsSqEndo Q := by
+  simp only [IsSqEndo]
+  constructor
+  · intro h x y
+    simpa only [MulOpposite.unop_mul, MulOpposite.unop_op] using
+      congrArg MulOpposite.unop (h (MulOpposite.op y) (MulOpposite.op x))
+  · intro h x y
+    apply MulOpposite.unop_injective
+    simpa only [MulOpposite.unop_mul] using h y.unop x.unop
+
+theorem hasCentralizingSqEndo_mulOpposite_iff :
+    HasCentralizingSqEndo (MulOpposite Q) ↔ HasCentralizingSqEndo Q :=
+  and_congr hasCentralSquares_mulOpposite_iff isSqEndo_mulOpposite_iff
+
+theorem hasSquaresInTwoNuclei_mulOpposite_iff :
+    HasSquaresInTwoNuclei (MulOpposite Q) ↔ HasSquaresInTwoNuclei Q := by
+  simp only [HasSquaresInTwoNuclei, hasLeftNuclearSquares_mulOpposite_iff,
+    hasMidNuclearSquares_mulOpposite_iff, hasRightNuclearSquares_mulOpposite_iff]
+  tauto
+
+/-- In any loop with central squares, the automorphic inverse property (AIP) is equivalent to the
+squaring map being an endomorphism. -/
+theorem HasCentralSquares.hasAIP_iff_isSqEndo (h : HasCentralSquares Q) :
+    HasAIP Q ↔ IsSqEndo Q := by
+  have h2 := hasTwoSidedInverses_of_isPowerAssociative h.isPowerAssociative
+  constructor
+  · intro haip x y
+    have hsq := h.sq_mul_sq x y
+    have hinv : Loop.rightInv (Loop.rightInv x * Loop.rightInv y) = x * y := by
+      rw [← haip x y, ← h2 (x * y), Loop.rightInv_leftInv]
+    rw [hinv] at hsq
+    exact hsq.symm
+  · intro hs x y
+    have hsq := h.sq_mul_sq x y
+    rw [← hs x y] at hsq
+    have hxy := Quasigroup.mul_left_cancel hsq
+    have hleft := congrArg Loop.leftInv hxy
+    rw [Loop.leftInv_rightInv, h2 (x * y)] at hleft
+    exact hleft
+
+/-- A loop with squares in two nuclei and the AIP has central squares. -/
+theorem hasCentralSquares_of_squaresInTwoNuclei_of_hasAIP
+    (h2 : HasSquaresInTwoNuclei Q) (haip : HasAIP Q) : HasCentralSquares Q := by
+  rw [hasCentralSquares_iff_mem_center]
+  rcases h2 with ⟨hl, hm⟩ | ⟨hm, hr⟩ | ⟨hl, hr⟩
+  · intro x
+    rw [← leftMidNucleus_eq_center_of_hasAIP haip]
+    exact ⟨hasLeftNuclearSquares_iff_mem_leftNucleus.mp hl x,
+      hasMidNuclearSquares_iff_mem_midNucleus.mp hm x⟩
+  · intro x
+    rw [← rightMidNucleus_eq_center_of_hasAIP haip]
+    exact ⟨hasRightNuclearSquares_iff_mem_rightNucleus.mp hr x,
+      hasMidNuclearSquares_iff_mem_midNucleus.mp hm x⟩
+  · intro x
+    rw [← leftRightNucleus_eq_center_of_hasAIP haip]
+    exact ⟨hasLeftNuclearSquares_iff_mem_leftNucleus.mp hl x,
+      hasRightNuclearSquares_iff_mem_rightNucleus.mp hr x⟩
+
+private theorem hasCentralSquares_of_lns_mns_of_isSqEndo
+    (hl : HasLeftNuclearSquares Q) (hm : HasMidNuclearSquares Q) (hs : IsSqEndo Q) :
+    HasCentralSquares Q := by
+  have hsub : leftMidNucleus Q ⊆ commutant Q := by
+    intro a ⟨hal, ham⟩ x
+    have ha2l : a * a ∈ Loop.leftNucleus Q :=
+      hasLeftNuclearSquares_iff_mem_leftNucleus.mp hl a
+    have hstep : a * ((a * x) * x) = a * ((x * a) * x) :=
+      calc a * ((a * x) * x)
+          = (a * (a * x)) * x := (hal (a * x) x).symm
+        _ = ((a * a) * x) * x := by rw [← hal a x]
+        _ = (a * a) * (x * x) := ha2l x x
+        _ = (a * x) * (a * x) := (hs a x).symm
+        _ = a * (x * (a * x)) := hal x (a * x)
+        _ = a * ((x * a) * x) := by rw [← ham x x]
+    exact Quasigroup.mul_right_cancel (Quasigroup.mul_left_cancel hstep)
+  rw [hasCentralSquares_iff_mem_center]
+  intro x
+  have hmem : x * x ∈ leftMidNucleus Q :=
+    ⟨hasLeftNuclearSquares_iff_mem_leftNucleus.mp hl x,
+      hasMidNuclearSquares_iff_mem_midNucleus.mp hm x⟩
+  rw [center_eq_commutant_inter_leftMidNucleus]
+  exact ⟨hsub hmem, hmem⟩
+
+private theorem hasCentralSquares_of_lns_rns_of_isSqEndo
+    (hl : HasLeftNuclearSquares Q) (hr : HasRightNuclearSquares Q) (hs : IsSqEndo Q) :
+    HasCentralSquares Q := by
+  have hsub : leftRightNucleus Q ⊆ commutant Q := by
+    intro a ⟨hal, har⟩ x
+    have hx2r : x * x ∈ Loop.rightNucleus Q :=
+      hasRightNuclearSquares_iff_mem_rightNucleus.mp hr x
+    have hcomm_sq : a * (x * x) = (x * x) * a := by
+      have h1 : a * (((x * x) * a) * (x * x)) = a * ((a * (x * x)) * (x * x)) :=
+        calc a * (((x * x) * a) * (x * x))
+            = (a * ((x * x) * a)) * (x * x) := (hal ((x * x) * a) (x * x)).symm
+          _ = ((a * (x * x)) * a) * (x * x) := by rw [← hal (x * x) a]
+          _ = (a * (x * x)) * (a * (x * x)) := hx2r (a * (x * x)) a
+          _ = (a * a) * ((x * x) * (x * x)) := hs a (x * x)
+          _ = a * (a * ((x * x) * (x * x))) := hal a ((x * x) * (x * x))
+          _ = a * ((a * (x * x)) * (x * x)) := by rw [← hal (x * x) (x * x)]
+      exact (Quasigroup.mul_right_cancel (Quasigroup.mul_left_cancel h1)).symm
+    have h2 : a * (x * (a * x)) = a * (x * (x * a)) :=
+      calc a * (x * (a * x))
+          = (a * x) * (a * x) := (hal x (a * x)).symm
+        _ = (a * a) * (x * x) := hs a x
+        _ = a * (a * (x * x)) := hal a (x * x)
+        _ = a * ((x * x) * a) := by rw [hcomm_sq]
+        _ = a * (x * (x * a)) := by rw [har x x]
+    exact Quasigroup.mul_left_cancel (Quasigroup.mul_left_cancel h2)
+  rw [hasCentralSquares_iff_mem_center]
+  intro x
+  have hmem : x * x ∈ leftRightNucleus Q :=
+    ⟨hasLeftNuclearSquares_iff_mem_leftNucleus.mp hl x,
+      hasRightNuclearSquares_iff_mem_rightNucleus.mp hr x⟩
+  rw [center_eq_commutant_inter_leftRightNucleus]
+  exact ⟨hsub hmem, hmem⟩
+
+/-- A loop with squares in two nuclei and endomorphic squaring has central squares. -/
+theorem hasCentralSquares_of_squaresInTwoNuclei_of_isSqEndo
+    (h2 : HasSquaresInTwoNuclei Q) (hs : IsSqEndo Q) : HasCentralSquares Q := by
+  rcases h2 with ⟨hl, hm⟩ | ⟨hm, hr⟩ | ⟨hl, hr⟩
+  · exact hasCentralSquares_of_lns_mns_of_isSqEndo hl hm hs
+  · exact hasCentralSquares_mulOpposite_iff.mp <|
+      hasCentralSquares_of_lns_mns_of_isSqEndo (hasLeftNuclearSquares_mulOpposite_iff.mpr hr)
+        (hasMidNuclearSquares_mulOpposite_iff.mpr hm) (isSqEndo_mulOpposite_iff.mpr hs)
+  · exact hasCentralSquares_of_lns_rns_of_isSqEndo hl hr hs
+
+/-- In a loop with squares in two nuclei, the automorphic inverse property (AIP) is equivalent to
+the squaring map being an endomorphism. -/
+theorem hasAIP_iff_isSqEndo_of_squaresInTwoNuclei (h2 : HasSquaresInTwoNuclei Q) :
+    HasAIP Q ↔ IsSqEndo Q :=
+  ⟨fun haip ↦ (hasCentralSquares_of_squaresInTwoNuclei_of_hasAIP h2 haip).hasAIP_iff_isSqEndo.mp
+    haip,
+   fun hs ↦ (hasCentralSquares_of_squaresInTwoNuclei_of_isSqEndo h2 hs).hasAIP_iff_isSqEndo.mpr hs⟩
+
+/-- Squaring is a centralizing endomorphism if and only if squares lie in two nuclei and `Q`
+satisfies the automorphic inverse property (AIP). -/
+theorem hasCentralizingSqEndo_iff_squaresInTwoNuclei_and_hasAIP :
+    HasCentralizingSqEndo Q ↔ HasSquaresInTwoNuclei Q ∧ HasAIP Q :=
+  ⟨fun ⟨hc, hs⟩ ↦ ⟨hc.hasNuclearSquares.hasSquaresInTwoNuclei, hc.hasAIP_iff_isSqEndo.mpr hs⟩,
+   fun ⟨h2, haip⟩ ↦
+     ⟨hasCentralSquares_of_squaresInTwoNuclei_of_hasAIP h2 haip,
+      (hasAIP_iff_isSqEndo_of_squaresInTwoNuclei h2).mp haip⟩⟩
+
+/-- Squaring is a centralizing endomorphism if and only if squares lie in two nuclei and squaring
+is an endomorphism. -/
+theorem hasCentralizingSqEndo_iff_squaresInTwoNuclei_and_isSqEndo :
+    HasCentralizingSqEndo Q ↔ HasSquaresInTwoNuclei Q ∧ IsSqEndo Q :=
+  ⟨fun ⟨hc, hs⟩ ↦ ⟨hc.hasNuclearSquares.hasSquaresInTwoNuclei, hs⟩,
+   fun ⟨h2, hs⟩ ↦ ⟨hasCentralSquares_of_squaresInTwoNuclei_of_isSqEndo h2 hs, hs⟩⟩
+
+end SquaringEndoAPI
+
+/-! ### Finite Separating Examples -/
+
+section FiniteTableHelpers
+
+/-- Generic left division computed from a finite multiplication table on `Fin n`. -/
+def finTableLdiv {n : ℕ} [NeZero n] (mul : Fin n → Fin n → Fin n) (x y : Fin n) : Fin n :=
+  ((List.finRange n).find? fun z ↦ mul x z == y).getD 0
+
+/-- Generic right division computed from a finite multiplication table on `Fin n`. -/
+def finTableRdiv {n : ℕ} [NeZero n] (mul : Fin n → Fin n → Fin n) (x y : Fin n) : Fin n :=
+  ((List.finRange n).find? fun z ↦ mul z y == x).getD 0
+
+private theorem hasLeftNuclearSquares_of_sq_mem_pair {Q : Type*} [Loop Q] {s : Q}
+    (hsq : ∀ x : Q, x * x = 1 ∨ x * x = s) (hs : s ∈ Loop.leftNucleus Q) :
+    HasLeftNuclearSquares Q := by
+  intro x y z
+  rcases hsq x with hx | hx <;> rw [hx]
+  · simp only [one_mul]
+  · exact (hs y z).symm
+
+private theorem hasLeftNuclearSquares_of_sq_mem_triple {Q : Type*} [Loop Q] {s t : Q}
+    (hsq : ∀ x : Q, x * x = 1 ∨ x * x = s ∨ x * x = t)
+    (hs : s ∈ Loop.leftNucleus Q) (ht : t ∈ Loop.leftNucleus Q) :
+    HasLeftNuclearSquares Q := by
+  intro x y z
+  rcases hsq x with hx | hx | hx <;> rw [hx]
+  · simp only [one_mul]
+  · exact (hs y z).symm
+  · exact (ht y z).symm
+
+private theorem hasMidNuclearSquares_of_sq_mem_pair {Q : Type*} [Loop Q] {s : Q}
+    (hsq : ∀ x : Q, x * x = 1 ∨ x * x = s) (hs : s ∈ Loop.midNucleus Q) :
+    HasMidNuclearSquares Q := by
+  intro x y z
+  rcases hsq y with hy | hy <;> rw [hy]
+  · simp only [mul_one, one_mul]
+  · exact hs x z
+
+private theorem hasMidNuclearSquares_of_sq_mem_triple {Q : Type*} [Loop Q] {s t : Q}
+    (hsq : ∀ x : Q, x * x = 1 ∨ x * x = s ∨ x * x = t)
+    (hs : s ∈ Loop.midNucleus Q) (ht : t ∈ Loop.midNucleus Q) :
+    HasMidNuclearSquares Q := by
+  intro x y z
+  rcases hsq y with hy | hy | hy <;> rw [hy]
+  · simp only [mul_one, one_mul]
+  · exact hs x z
+  · exact ht x z
+
+end FiniteTableHelpers
+
+/-! #### Example 5.1: 6-element LNS + AIP loop failing `IsSqEndo` and `HasCommutingSquares` -/
+
+/-- A 6-element loop with left nuclear squares and AIP that satisfies neither endomorphic squaring
+nor commuting squares. -/
+@[ext]
+structure Ex5_1_Loop6 where
+  /-- Underlying index in `Fin 6`. -/
+  val : Fin 6
+  deriving DecidableEq
+
+namespace Ex5_1_Loop6
+
+/-- Multiplication table on `Fin 6` for `Ex5_1_Loop6`. -/
+def mulVal (x y : Fin 6) : Fin 6 :=
+  match x.val, y.val with
+  | 0, _ => y | _, 0 => x
+  | 1, 1 => 2 | 1, 2 => 0 | 1, 3 => 4 | 1, 4 => 5 | 1, 5 => 3
+  | 2, 1 => 0 | 2, 2 => 1 | 2, 3 => 5 | 2, 4 => 3 | 2, 5 => 4
+  | 3, 1 => 5 | 3, 2 => 4 | 3, 3 => 0 | 3, 4 => 1 | 3, 5 => 2
+  | 4, 1 => 3 | 4, 2 => 5 | 4, 3 => 1 | 4, 4 => 2 | 4, 5 => 0
+  | 5, 1 => 4 | 5, 2 => 3 | 5, 3 => 2 | 5, 4 => 0 | 5, 5 => 1
+  | _, _ => 0
+
+private theorem zero_mulVal : ∀ x : Fin 6, mulVal 0 x = x := by decide
+private theorem mulVal_zero : ∀ x : Fin 6, mulVal x 0 = x := by decide
+private theorem mulVal_ldivVal : ∀ x y : Fin 6, mulVal x (finTableLdiv mulVal x y) = y := by decide
+private theorem ldivVal_mulVal : ∀ x y : Fin 6, finTableLdiv mulVal x (mulVal x y) = y := by decide
+private theorem rdivVal_mulVal : ∀ x y : Fin 6, mulVal (finTableRdiv mulVal x y) y = x := by decide
+private theorem mulVal_rdivVal : ∀ x y : Fin 6, finTableRdiv mulVal (mulVal x y) y = x := by decide
+
+/-- Loop structure on `Ex5_1_Loop6`. -/
+instance instLoop : Loop Ex5_1_Loop6 where
+  one := ⟨0⟩
+  mul x y := ⟨mulVal x.val y.val⟩
+  ldiv x y := ⟨finTableLdiv mulVal x.val y.val⟩
+  rdiv x y := ⟨finTableRdiv mulVal x.val y.val⟩
+  one_mul x := Ex5_1_Loop6.ext (by exact zero_mulVal x.val)
+  mul_one x := Ex5_1_Loop6.ext (by exact mulVal_zero x.val)
+  mul_ldiv_cancel x y := Ex5_1_Loop6.ext (by exact mulVal_ldivVal x.val y.val)
+  ldiv_mul_cancel x y := Ex5_1_Loop6.ext (by exact ldivVal_mulVal x.val y.val)
+  rdiv_mul_cancel x y := Ex5_1_Loop6.ext (by exact rdivVal_mulVal x.val y.val)
+  mul_rdiv_cancel x y := Ex5_1_Loop6.ext (by exact mulVal_rdivVal x.val y.val)
+
+instance instNontrivial : Nontrivial Ex5_1_Loop6 := ⟨⟨⟨0⟩, ⟨1⟩, by decide⟩⟩
+
+private theorem sq_mem_012 : ∀ x : Fin 6, mulVal x x = 0 ∨ mulVal x x = 1 ∨ mulVal x x = 2 := by
+  decide
+private theorem one_lnuc :
+    ∀ y z : Fin 6, mulVal (mulVal 1 y) z = mulVal 1 (mulVal y z) := by decide
+private theorem two_lnuc :
+    ∀ y z : Fin 6, mulVal (mulVal 2 y) z = mulVal 2 (mulVal y z) := by decide
+private theorem aip_val :
+    ∀ x y : Fin 6,
+      finTableLdiv mulVal (mulVal x y) 0 =
+        mulVal (finTableLdiv mulVal x 0) (finTableLdiv mulVal y 0) := by decide
+
+/-- `Ex5_1_Loop6` has left nuclear squares. -/
+theorem hasLeftNuclearSquares : HasLeftNuclearSquares Ex5_1_Loop6 :=
+  hasLeftNuclearSquares_of_sq_mem_triple (s := ⟨1⟩) (t := ⟨2⟩)
+    (fun ⟨x⟩ ↦ by
+      rcases sq_mem_012 x with h | h | h
+      · exact Or.inl (Ex5_1_Loop6.ext h)
+      · exact Or.inr (Or.inl (Ex5_1_Loop6.ext h))
+      · exact Or.inr (Or.inr (Ex5_1_Loop6.ext h)))
+    (fun ⟨y⟩ ⟨z⟩ ↦ Ex5_1_Loop6.ext (one_lnuc y z))
+    (fun ⟨y⟩ ⟨z⟩ ↦ Ex5_1_Loop6.ext (two_lnuc y z))
+
+/-- `Ex5_1_Loop6` satisfies the automorphic inverse property (AIP). -/
+theorem hasAIP : HasAIP Ex5_1_Loop6 :=
+  fun ⟨x⟩ ⟨y⟩ ↦ Ex5_1_Loop6.ext (aip_val x y)
+
+/-- `Ex5_1_Loop6` does not satisfy endomorphic squaring. -/
+theorem not_isSqEndo : ¬ IsSqEndo Ex5_1_Loop6 := by
+  intro h
+  have hv := congrArg Ex5_1_Loop6.val (h ⟨3⟩ ⟨1⟩)
+  revert hv
+  decide
+
+/-- `Ex5_1_Loop6` does not have commuting squares. -/
+theorem not_hasCommutingSquares : ¬ HasCommutingSquares Ex5_1_Loop6 := by
+  intro h
+  have hv := congrArg Ex5_1_Loop6.val (h ⟨2⟩ ⟨3⟩)
+  revert hv
+  decide
+
+end Ex5_1_Loop6
+
+/-! #### Example 5.2: 6-element MNS + AIP + commuting-squares loop failing `IsSqEndo` -/
+
+/-- A 6-element loop with middle nuclear squares, AIP, and commuting squares that does not
+satisfy endomorphic squaring. -/
+@[ext]
+structure Ex5_2_Loop6 where
+  /-- Underlying index in `Fin 6`. -/
+  val : Fin 6
+  deriving DecidableEq
+
+namespace Ex5_2_Loop6
+
+/-- Multiplication table on `Fin 6` for `Ex5_2_Loop6`. -/
+def mulVal (x y : Fin 6) : Fin 6 :=
+  match x.val, y.val with
+  | 0, _ => y | _, 0 => x
+  | 1, 1 => 2 | 1, 2 => 0 | 1, 3 => 4 | 1, 4 => 5 | 1, 5 => 3
+  | 2, 1 => 0 | 2, 2 => 1 | 2, 3 => 5 | 2, 4 => 3 | 2, 5 => 4
+  | 3, 1 => 4 | 3, 2 => 5 | 3, 3 => 0 | 3, 4 => 2 | 3, 5 => 1
+  | 4, 1 => 5 | 4, 2 => 3 | 4, 3 => 2 | 4, 4 => 1 | 4, 5 => 0
+  | 5, 1 => 3 | 5, 2 => 4 | 5, 3 => 1 | 5, 4 => 0 | 5, 5 => 2
+  | _, _ => 0
+
+private theorem zero_mulVal : ∀ x : Fin 6, mulVal 0 x = x := by decide
+private theorem mulVal_zero : ∀ x : Fin 6, mulVal x 0 = x := by decide
+private theorem mulVal_ldivVal : ∀ x y : Fin 6, mulVal x (finTableLdiv mulVal x y) = y := by decide
+private theorem ldivVal_mulVal : ∀ x y : Fin 6, finTableLdiv mulVal x (mulVal x y) = y := by decide
+private theorem rdivVal_mulVal : ∀ x y : Fin 6, mulVal (finTableRdiv mulVal x y) y = x := by decide
+private theorem mulVal_rdivVal : ∀ x y : Fin 6, finTableRdiv mulVal (mulVal x y) y = x := by decide
+
+/-- Loop structure on `Ex5_2_Loop6`. -/
+instance instLoop : Loop Ex5_2_Loop6 where
+  one := ⟨0⟩
+  mul x y := ⟨mulVal x.val y.val⟩
+  ldiv x y := ⟨finTableLdiv mulVal x.val y.val⟩
+  rdiv x y := ⟨finTableRdiv mulVal x.val y.val⟩
+  one_mul x := Ex5_2_Loop6.ext (by exact zero_mulVal x.val)
+  mul_one x := Ex5_2_Loop6.ext (by exact mulVal_zero x.val)
+  mul_ldiv_cancel x y := Ex5_2_Loop6.ext (by exact mulVal_ldivVal x.val y.val)
+  ldiv_mul_cancel x y := Ex5_2_Loop6.ext (by exact ldivVal_mulVal x.val y.val)
+  rdiv_mul_cancel x y := Ex5_2_Loop6.ext (by exact rdivVal_mulVal x.val y.val)
+  mul_rdiv_cancel x y := Ex5_2_Loop6.ext (by exact mulVal_rdivVal x.val y.val)
+
+instance instNontrivial : Nontrivial Ex5_2_Loop6 := ⟨⟨⟨0⟩, ⟨1⟩, by decide⟩⟩
+
+private theorem sq_mem_012 : ∀ x : Fin 6, mulVal x x = 0 ∨ mulVal x x = 1 ∨ mulVal x x = 2 := by
+  decide
+private theorem one_mnuc :
+    ∀ x z : Fin 6, mulVal (mulVal x 1) z = mulVal x (mulVal 1 z) := by decide
+private theorem two_mnuc :
+    ∀ x z : Fin 6, mulVal (mulVal x 2) z = mulVal x (mulVal 2 z) := by decide
+private theorem aip_val :
+    ∀ x y : Fin 6,
+      finTableLdiv mulVal (mulVal x y) 0 =
+        mulVal (finTableLdiv mulVal x 0) (finTableLdiv mulVal y 0) := by decide
+
+/-- `Ex5_2_Loop6` has middle nuclear squares. -/
+theorem hasMidNuclearSquares : HasMidNuclearSquares Ex5_2_Loop6 :=
+  hasMidNuclearSquares_of_sq_mem_triple (s := ⟨1⟩) (t := ⟨2⟩)
+    (fun ⟨x⟩ ↦ by
+      rcases sq_mem_012 x with h | h | h
+      · exact Or.inl (Ex5_2_Loop6.ext h)
+      · exact Or.inr (Or.inl (Ex5_2_Loop6.ext h))
+      · exact Or.inr (Or.inr (Ex5_2_Loop6.ext h)))
+    (fun ⟨x⟩ ⟨z⟩ ↦ Ex5_2_Loop6.ext (one_mnuc x z))
+    (fun ⟨x⟩ ⟨z⟩ ↦ Ex5_2_Loop6.ext (two_mnuc x z))
+
+/-- `Ex5_2_Loop6` satisfies the automorphic inverse property (AIP). -/
+theorem hasAIP : HasAIP Ex5_2_Loop6 :=
+  fun ⟨x⟩ ⟨y⟩ ↦ Ex5_2_Loop6.ext (aip_val x y)
+
+/-- `Ex5_2_Loop6` has commuting squares. -/
+theorem hasCommutingSquares : HasCommutingSquares Ex5_2_Loop6 := by
+  intro x y
+  exact midNucleus_subset_commutant_of_hasAIP hasAIP
+    (hasMidNuclearSquares_iff_mem_midNucleus.mp hasMidNuclearSquares x) y
+
+/-- `Ex5_2_Loop6` does not satisfy endomorphic squaring. -/
+theorem not_isSqEndo : ¬ IsSqEndo Ex5_2_Loop6 := by
+  intro h
+  have hv := congrArg Ex5_2_Loop6.val (h ⟨1⟩ ⟨3⟩)
+  revert hv
+  decide
+
+end Ex5_2_Loop6
+
+/-! #### Example 5.3: 8-element MNS + commuting squares + `IsSqEndo` loop failing `HasAIP` -/
+
+/-- An 8-element loop with middle nuclear squares, commuting squares, and endomorphic squaring
+that does not satisfy the AIP. -/
+@[ext]
+structure Ex5_3_Loop8 where
+  /-- Underlying index in `Fin 8`. -/
+  val : Fin 8
+  deriving DecidableEq
+
+namespace Ex5_3_Loop8
+
+/-- Multiplication table on `Fin 8` for `Ex5_3_Loop8`. -/
+def mulVal (x y : Fin 8) : Fin 8 :=
+  match x.val, y.val with
+  | 0, _ => y | _, 0 => x
+  | 1, 1 => 0 | 1, 2 => 3 | 1, 3 => 2 | 1, 4 => 5 | 1, 5 => 4 | 1, 6 => 7 | 1, 7 => 6
+  | 2, 1 => 3 | 2, 2 => 0 | 2, 3 => 1 | 2, 4 => 6 | 2, 5 => 7 | 2, 6 => 4 | 2, 7 => 5
+  | 3, 1 => 2 | 3, 2 => 1 | 3, 3 => 0 | 3, 4 => 7 | 3, 5 => 6 | 3, 6 => 5 | 3, 7 => 4
+  | 4, 1 => 5 | 4, 2 => 6 | 4, 3 => 7 | 4, 4 => 1 | 4, 5 => 2 | 4, 6 => 3 | 4, 7 => 0
+  | 5, 1 => 4 | 5, 2 => 7 | 5, 3 => 6 | 5, 4 => 2 | 5, 5 => 1 | 5, 6 => 0 | 5, 7 => 3
+  | 6, 1 => 7 | 6, 2 => 4 | 6, 3 => 5 | 6, 4 => 0 | 6, 5 => 3 | 6, 6 => 1 | 6, 7 => 2
+  | 7, 1 => 6 | 7, 2 => 5 | 7, 3 => 4 | 7, 4 => 3 | 7, 5 => 0 | 7, 6 => 2 | 7, 7 => 1
+  | _, _ => 0
+
+private theorem zero_mulVal : ∀ x : Fin 8, mulVal 0 x = x := by decide
+private theorem mulVal_zero : ∀ x : Fin 8, mulVal x 0 = x := by decide
+private theorem mulVal_ldivVal : ∀ x y : Fin 8, mulVal x (finTableLdiv mulVal x y) = y := by decide
+private theorem ldivVal_mulVal : ∀ x y : Fin 8, finTableLdiv mulVal x (mulVal x y) = y := by decide
+private theorem rdivVal_mulVal : ∀ x y : Fin 8, mulVal (finTableRdiv mulVal x y) y = x := by decide
+private theorem mulVal_rdivVal : ∀ x y : Fin 8, finTableRdiv mulVal (mulVal x y) y = x := by decide
+
+/-- Loop structure on `Ex5_3_Loop8`. -/
+instance instLoop : Loop Ex5_3_Loop8 where
+  one := ⟨0⟩
+  mul x y := ⟨mulVal x.val y.val⟩
+  ldiv x y := ⟨finTableLdiv mulVal x.val y.val⟩
+  rdiv x y := ⟨finTableRdiv mulVal x.val y.val⟩
+  one_mul x := Ex5_3_Loop8.ext (by exact zero_mulVal x.val)
+  mul_one x := Ex5_3_Loop8.ext (by exact mulVal_zero x.val)
+  mul_ldiv_cancel x y := Ex5_3_Loop8.ext (by exact mulVal_ldivVal x.val y.val)
+  ldiv_mul_cancel x y := Ex5_3_Loop8.ext (by exact ldivVal_mulVal x.val y.val)
+  rdiv_mul_cancel x y := Ex5_3_Loop8.ext (by exact rdivVal_mulVal x.val y.val)
+  mul_rdiv_cancel x y := Ex5_3_Loop8.ext (by exact mulVal_rdivVal x.val y.val)
+
+instance instNontrivial : Nontrivial Ex5_3_Loop8 := ⟨⟨⟨0⟩, ⟨1⟩, by decide⟩⟩
+
+private theorem sq_mem_01 : ∀ x : Fin 8, mulVal x x = 0 ∨ mulVal x x = 1 := by decide
+private theorem one_mnuc :
+    ∀ x z : Fin 8, mulVal (mulVal x 1) z = mulVal x (mulVal 1 z) := by decide
+private theorem comm_sq_val :
+    ∀ x y : Fin 8, mulVal (mulVal x x) y = mulVal y (mulVal x x) := by decide
+private theorem sq_endo_val :
+    ∀ x y : Fin 8, mulVal (mulVal x y) (mulVal x y) = mulVal (mulVal x x) (mulVal y y) := by
+  decide
+
+/-- `Ex5_3_Loop8` has middle nuclear squares. -/
+theorem hasMidNuclearSquares : HasMidNuclearSquares Ex5_3_Loop8 :=
+  hasMidNuclearSquares_of_sq_mem_pair (s := ⟨1⟩)
+    (fun ⟨x⟩ ↦ by
+      rcases sq_mem_01 x with h | h
+      · exact Or.inl (Ex5_3_Loop8.ext h)
+      · exact Or.inr (Ex5_3_Loop8.ext h))
+    (fun ⟨x⟩ ⟨z⟩ ↦ Ex5_3_Loop8.ext (one_mnuc x z))
+
+/-- `Ex5_3_Loop8` has commuting squares. -/
+theorem hasCommutingSquares : HasCommutingSquares Ex5_3_Loop8 :=
+  fun ⟨x⟩ ⟨y⟩ ↦ Ex5_3_Loop8.ext (comm_sq_val x y)
+
+/-- `Ex5_3_Loop8` satisfies endomorphic squaring. -/
+theorem isSqEndo : IsSqEndo Ex5_3_Loop8 :=
+  fun ⟨x⟩ ⟨y⟩ ↦ Ex5_3_Loop8.ext (sq_endo_val x y)
+
+/-- `Ex5_3_Loop8` does not satisfy the AIP. -/
+theorem not_hasAIP : ¬ HasAIP Ex5_3_Loop8 := by
+  intro h
+  have hv := congrArg Ex5_3_Loop8.val (h ⟨2⟩ ⟨4⟩)
+  revert hv
+  decide
+
+end Ex5_3_Loop8
+
+/-! #### Example 5.4: 8-element LNS + `IsSqEndo` + AIP loop failing `HasCommutingSquares` -/
+
+/-- An 8-element loop with left nuclear squares, endomorphic squaring, and AIP that does not have
+commuting squares. -/
+@[ext]
+structure Ex5_4_Loop8 where
+  /-- Underlying index in `Fin 8`. -/
+  val : Fin 8
+  deriving DecidableEq
+
+namespace Ex5_4_Loop8
+
+/-- Multiplication table on `Fin 8` for `Ex5_4_Loop8`. -/
+def mulVal (x y : Fin 8) : Fin 8 :=
+  match x.val, y.val with
+  | 0, _ => y | _, 0 => x
+  | 1, 1 => 0 | 1, 2 => 3 | 1, 3 => 2 | 1, 4 => 5 | 1, 5 => 4 | 1, 6 => 7 | 1, 7 => 6
+  | 2, 1 => 4 | 2, 2 => 1 | 2, 3 => 0 | 2, 4 => 6 | 2, 5 => 7 | 2, 6 => 3 | 2, 7 => 5
+  | 3, 1 => 5 | 3, 2 => 0 | 3, 3 => 1 | 3, 4 => 7 | 3, 5 => 6 | 3, 6 => 2 | 3, 7 => 4
+  | 4, 1 => 2 | 4, 2 => 6 | 4, 3 => 7 | 4, 4 => 1 | 4, 5 => 0 | 4, 6 => 5 | 4, 7 => 3
+  | 5, 1 => 3 | 5, 2 => 7 | 5, 3 => 6 | 5, 4 => 0 | 5, 5 => 1 | 5, 6 => 4 | 5, 7 => 2
+  | 6, 1 => 7 | 6, 2 => 4 | 6, 3 => 5 | 6, 4 => 2 | 6, 5 => 3 | 6, 6 => 0 | 6, 7 => 1
+  | 7, 1 => 6 | 7, 2 => 5 | 7, 3 => 4 | 7, 4 => 3 | 7, 5 => 2 | 7, 6 => 1 | 7, 7 => 0
+  | _, _ => 0
+
+private theorem zero_mulVal : ∀ x : Fin 8, mulVal 0 x = x := by decide
+private theorem mulVal_zero : ∀ x : Fin 8, mulVal x 0 = x := by decide
+private theorem mulVal_ldivVal : ∀ x y : Fin 8, mulVal x (finTableLdiv mulVal x y) = y := by decide
+private theorem ldivVal_mulVal : ∀ x y : Fin 8, finTableLdiv mulVal x (mulVal x y) = y := by decide
+private theorem rdivVal_mulVal : ∀ x y : Fin 8, mulVal (finTableRdiv mulVal x y) y = x := by decide
+private theorem mulVal_rdivVal : ∀ x y : Fin 8, finTableRdiv mulVal (mulVal x y) y = x := by decide
+
+/-- Loop structure on `Ex5_4_Loop8`. -/
+instance instLoop : Loop Ex5_4_Loop8 where
+  one := ⟨0⟩
+  mul x y := ⟨mulVal x.val y.val⟩
+  ldiv x y := ⟨finTableLdiv mulVal x.val y.val⟩
+  rdiv x y := ⟨finTableRdiv mulVal x.val y.val⟩
+  one_mul x := Ex5_4_Loop8.ext (by exact zero_mulVal x.val)
+  mul_one x := Ex5_4_Loop8.ext (by exact mulVal_zero x.val)
+  mul_ldiv_cancel x y := Ex5_4_Loop8.ext (by exact mulVal_ldivVal x.val y.val)
+  ldiv_mul_cancel x y := Ex5_4_Loop8.ext (by exact ldivVal_mulVal x.val y.val)
+  rdiv_mul_cancel x y := Ex5_4_Loop8.ext (by exact rdivVal_mulVal x.val y.val)
+  mul_rdiv_cancel x y := Ex5_4_Loop8.ext (by exact mulVal_rdivVal x.val y.val)
+
+instance instNontrivial : Nontrivial Ex5_4_Loop8 := ⟨⟨⟨0⟩, ⟨1⟩, by decide⟩⟩
+
+private theorem sq_mem_01 : ∀ x : Fin 8, mulVal x x = 0 ∨ mulVal x x = 1 := by decide
+private theorem one_lnuc :
+    ∀ y z : Fin 8, mulVal (mulVal 1 y) z = mulVal 1 (mulVal y z) := by decide
+private theorem sq_endo_val :
+    ∀ x y : Fin 8, mulVal (mulVal x y) (mulVal x y) = mulVal (mulVal x x) (mulVal y y) := by
+  decide
+private theorem aip_val :
+    ∀ x y : Fin 8,
+      finTableLdiv mulVal (mulVal x y) 0 =
+        mulVal (finTableLdiv mulVal x 0) (finTableLdiv mulVal y 0) := by decide
+
+/-- `Ex5_4_Loop8` has left nuclear squares. -/
+theorem hasLeftNuclearSquares : HasLeftNuclearSquares Ex5_4_Loop8 :=
+  hasLeftNuclearSquares_of_sq_mem_pair (s := ⟨1⟩)
+    (fun ⟨x⟩ ↦ by
+      rcases sq_mem_01 x with h | h
+      · exact Or.inl (Ex5_4_Loop8.ext h)
+      · exact Or.inr (Ex5_4_Loop8.ext h))
+    (fun ⟨y⟩ ⟨z⟩ ↦ Ex5_4_Loop8.ext (one_lnuc y z))
+
+/-- `Ex5_4_Loop8` satisfies endomorphic squaring. -/
+theorem isSqEndo : IsSqEndo Ex5_4_Loop8 :=
+  fun ⟨x⟩ ⟨y⟩ ↦ Ex5_4_Loop8.ext (sq_endo_val x y)
+
+/-- `Ex5_4_Loop8` satisfies the automorphic inverse property (AIP). -/
+theorem hasAIP : HasAIP Ex5_4_Loop8 :=
+  fun ⟨x⟩ ⟨y⟩ ↦ Ex5_4_Loop8.ext (aip_val x y)
+
+/-- `Ex5_4_Loop8` does not have commuting squares. -/
+theorem not_hasCommutingSquares : ¬ HasCommutingSquares Ex5_4_Loop8 := by
+  intro h
+  have hv := congrArg Ex5_4_Loop8.val (h ⟨2⟩ ⟨2⟩)
+  revert hv
+  decide
+
+end Ex5_4_Loop8
+
+/-! #### Example 5.5: 8-element MNS + `IsSqEndo` + AIP + commuting squares loop failing LNS -/
+
+/-- An 8-element loop with middle nuclear squares, endomorphic squaring, AIP, and commuting
+squares that does not have left nuclear squares. -/
+@[ext]
+structure Ex5_5_Loop8 where
+  /-- Underlying index in `Fin 8`. -/
+  val : Fin 8
+  deriving DecidableEq
+
+namespace Ex5_5_Loop8
+
+/-- Multiplication table on `Fin 8` for `Ex5_5_Loop8`. -/
+def mulVal (x y : Fin 8) : Fin 8 :=
+  match x.val, y.val with
+  | 0, _ => y | _, 0 => x
+  | 1, 1 => 0 | 1, 2 => 3 | 1, 3 => 2 | 1, 4 => 5 | 1, 5 => 4 | 1, 6 => 7 | 1, 7 => 6
+  | 2, 1 => 3 | 2, 2 => 1 | 2, 3 => 7 | 2, 4 => 0 | 2, 5 => 6 | 2, 6 => 4 | 2, 7 => 5
+  | 3, 1 => 2 | 3, 2 => 7 | 3, 3 => 1 | 3, 4 => 6 | 3, 5 => 0 | 3, 6 => 5 | 3, 7 => 4
+  | 4, 1 => 5 | 4, 2 => 0 | 4, 3 => 6 | 4, 4 => 1 | 4, 5 => 7 | 4, 6 => 2 | 4, 7 => 3
+  | 5, 1 => 4 | 5, 2 => 6 | 5, 3 => 0 | 5, 4 => 7 | 5, 5 => 1 | 5, 6 => 3 | 5, 7 => 2
+  | 6, 1 => 7 | 6, 2 => 4 | 6, 3 => 5 | 6, 4 => 2 | 6, 5 => 3 | 6, 6 => 0 | 6, 7 => 1
+  | 7, 1 => 6 | 7, 2 => 5 | 7, 3 => 4 | 7, 4 => 3 | 7, 5 => 2 | 7, 6 => 1 | 7, 7 => 0
+  | _, _ => 0
+
+private theorem zero_mulVal : ∀ x : Fin 8, mulVal 0 x = x := by decide
+private theorem mulVal_zero : ∀ x : Fin 8, mulVal x 0 = x := by decide
+private theorem mulVal_ldivVal : ∀ x y : Fin 8, mulVal x (finTableLdiv mulVal x y) = y := by decide
+private theorem ldivVal_mulVal : ∀ x y : Fin 8, finTableLdiv mulVal x (mulVal x y) = y := by decide
+private theorem rdivVal_mulVal : ∀ x y : Fin 8, mulVal (finTableRdiv mulVal x y) y = x := by decide
+private theorem mulVal_rdivVal : ∀ x y : Fin 8, finTableRdiv mulVal (mulVal x y) y = x := by decide
+
+/-- Loop structure on `Ex5_5_Loop8`. -/
+instance instLoop : Loop Ex5_5_Loop8 where
+  one := ⟨0⟩
+  mul x y := ⟨mulVal x.val y.val⟩
+  ldiv x y := ⟨finTableLdiv mulVal x.val y.val⟩
+  rdiv x y := ⟨finTableRdiv mulVal x.val y.val⟩
+  one_mul x := Ex5_5_Loop8.ext (by exact zero_mulVal x.val)
+  mul_one x := Ex5_5_Loop8.ext (by exact mulVal_zero x.val)
+  mul_ldiv_cancel x y := Ex5_5_Loop8.ext (by exact mulVal_ldivVal x.val y.val)
+  ldiv_mul_cancel x y := Ex5_5_Loop8.ext (by exact ldivVal_mulVal x.val y.val)
+  rdiv_mul_cancel x y := Ex5_5_Loop8.ext (by exact rdivVal_mulVal x.val y.val)
+  mul_rdiv_cancel x y := Ex5_5_Loop8.ext (by exact mulVal_rdivVal x.val y.val)
+
+instance instNontrivial : Nontrivial Ex5_5_Loop8 := ⟨⟨⟨0⟩, ⟨1⟩, by decide⟩⟩
+
+private theorem sq_mem_01 : ∀ x : Fin 8, mulVal x x = 0 ∨ mulVal x x = 1 := by decide
+private theorem one_mnuc :
+    ∀ x z : Fin 8, mulVal (mulVal x 1) z = mulVal x (mulVal 1 z) := by decide
+private theorem sq_endo_val :
+    ∀ x y : Fin 8, mulVal (mulVal x y) (mulVal x y) = mulVal (mulVal x x) (mulVal y y) := by
+  decide
+private theorem aip_val :
+    ∀ x y : Fin 8,
+      finTableLdiv mulVal (mulVal x y) 0 =
+        mulVal (finTableLdiv mulVal x 0) (finTableLdiv mulVal y 0) := by decide
+
+/-- `Ex5_5_Loop8` has middle nuclear squares. -/
+theorem hasMidNuclearSquares : HasMidNuclearSquares Ex5_5_Loop8 :=
+  hasMidNuclearSquares_of_sq_mem_pair (s := ⟨1⟩)
+    (fun ⟨x⟩ ↦ by
+      rcases sq_mem_01 x with h | h
+      · exact Or.inl (Ex5_5_Loop8.ext h)
+      · exact Or.inr (Ex5_5_Loop8.ext h))
+    (fun ⟨x⟩ ⟨z⟩ ↦ Ex5_5_Loop8.ext (one_mnuc x z))
+
+/-- `Ex5_5_Loop8` satisfies endomorphic squaring. -/
+theorem isSqEndo : IsSqEndo Ex5_5_Loop8 :=
+  fun ⟨x⟩ ⟨y⟩ ↦ Ex5_5_Loop8.ext (sq_endo_val x y)
+
+/-- `Ex5_5_Loop8` satisfies the automorphic inverse property (AIP). -/
+theorem hasAIP : HasAIP Ex5_5_Loop8 :=
+  fun ⟨x⟩ ⟨y⟩ ↦ Ex5_5_Loop8.ext (aip_val x y)
+
+/-- `Ex5_5_Loop8` has commuting squares. -/
+theorem hasCommutingSquares : HasCommutingSquares Ex5_5_Loop8 := by
+  intro x y
+  exact midNucleus_subset_commutant_of_hasAIP hasAIP
+    (hasMidNuclearSquares_iff_mem_midNucleus.mp hasMidNuclearSquares x) y
+
+/-- `Ex5_5_Loop8` does not have left nuclear squares. -/
+theorem not_hasLeftNuclearSquares : ¬ HasLeftNuclearSquares Ex5_5_Loop8 := by
+  intro h
+  have hv := congrArg Ex5_5_Loop8.val (h ⟨2⟩ ⟨2⟩ ⟨2⟩)
+  revert hv
+  decide
+
+end Ex5_5_Loop8
+
+end Papers.arxiv_2510_19961

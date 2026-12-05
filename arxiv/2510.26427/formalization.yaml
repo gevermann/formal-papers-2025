@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.26427"
+  description: "Lean 4 formalization of \"On a semi-discrete model of Maxwell's equations in three and two dimensions\" (arXiv:2510.26427)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On a semi-discrete model of Maxwell's equations in three and two dimensions"
+    authors:
+      - "Volodymyr Sushch"
+    id: "https://arxiv.org/abs/2510.26427"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.26427"
+    source_category: "arxiv"
+    arxiv: "2510.26427"
+    arxiv_version: "v1"
+    submitted_date: "2025-10-30"
+    updated_date: "2026-02-03"
+    doi: "10.3390/sym17122123"
+    venue: "Symmetry 2025, 17(12), 2123"
+    note: "source_tarball_sha256=61c12dc9f0a16a8189b142590fb11ea355049e6dcc8dcded701b21db1030e925"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "cs.NA"
+    - "math.AP"
+    - "math.MP"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

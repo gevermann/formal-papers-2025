@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2510.16420"
+  description: "Lean 4 formalization of \"Exact Quantum Circuit Optimization is co-NQP-hard\" (arxiv:2510.16420)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Exact Quantum Circuit Optimization is co-NQP-hard"
+    authors:
+      - "Adam Husted Kjelstrøm"
+      - "Andreas Pavlogiannis"
+      - "Jaco van de Pol"
+    id: "arxiv:2510.16420"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2510.16420"
+    source_category: "arxiv"
+    arxiv: "2510.16420"
+    submitted_date: "2026-11-07"
+    updated_date: "2026-11-10"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

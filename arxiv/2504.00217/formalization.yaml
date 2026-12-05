@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.00217"
+  description: "Lean 4 formalization of \"Non-Asymptotic Analysis of Classical Spectrum Estimators for $L$-mixing Time-series Data with Estimated Means\" (arXiv:2504.00217)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Non-Asymptotic Analysis of Classical Spectrum Estimators for $L$-mixing Time-series Data with Estimated Means"
+    authors:
+      - "Yuping Zheng"
+      - "Andrew Lamperski"
+    id: "https://arxiv.org/abs/2504.00217"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.00217"
+    source_category: "arxiv"
+    arxiv: "2504.00217"
+    arxiv_version: "v2"
+    note: "source_tarball_sha256=33114ebbcccbd804984d82c2f916cce65725ece273f48c22c1bc9d84326ebbd7"
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "cs.SY"
+    - "eess.SY"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Three standard formalization clarifications in the continuous-time Section 2.3 and Section 4 modules (ContinuousLMixing.lean and ContinuousLMixingIntegral.lean): (1) IsContinuousPastFuturePair omits the contradictory F_t^+ = sigma(⋃_{ε>0} F_{t+ε}) clause from Section 2.3 so the independent past/future filtration pair is non-vacuous (used in Lemma 3 and Lemma 5); (2) lemma_support_innerProd (Lemma 4) explicitly assumes IntegrableOn k (Set.Icc 0 T) volume to guard against Bochner integral totalization; and (3) lemma_integral (Lemma 5) explicitly assumes progressive strong measurability (IsProgStronglyMeasurable) for joint measurability and Fubini's theorem. All 12 statements of arXiv:2504.00217v2 (main_journal.tex) are otherwise formalized directly, together with sharpness counterexamples for the earlier Proposition 2 omissions noted in Footnote 2."
+
+review:
+  status: "agent-reviewed"

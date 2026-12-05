@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.02790"
+  description: "Lean 4 formalization of \"A note on the diameter of small sub-Riemannian balls\" (arXiv:2505.02790)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A note on the diameter of small sub-Riemannian balls"
+    authors:
+      - "Marco Di Marco"
+      - "Gianluca Somma"
+      - "Davide Vittone"
+    id: "https://arxiv.org/abs/2505.02790"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.02790"
+    source_category: "arxiv"
+    arxiv: "2505.02790"
+    arxiv_version: "v2"
+    updated_date: "2026-06-17"
+    doi: "10.1515/agms-2025-0037"
+    note: "source_tarball_sha256=7cadf1478bce437aedffcde6b94a9cbd29b0ddc42816fcf29af6847241e5bde2"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

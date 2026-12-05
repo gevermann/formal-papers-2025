@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2503.16089"
+  description: "Lean 4 formalization of \"Query-Efficient Fixpoints of $\\ell_p$-Contractions\" (arxiv:2503.16089)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Query-Efficient Fixpoints of $\\ell_p$-Contractions"
+    authors:
+      - "Sebastian Haslebacher"
+      - "Jonas Lill"
+      - "Patrick Schnider"
+      - "Simon Weber"
+    id: "arxiv:2503.16089"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2503.16089"
+    source_category: "arxiv"
+    arxiv: "2503.16089"
+    submitted_date: "2026-10-27"
+    doi: "10.46298/theoretics.26.17"
+    venue: "TheoretiCS, Volume 5 (2026), Article 17, 1-36"
+
+classification:
+  arxiv:
+    - "cs.CC"
+    - "cs.CG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

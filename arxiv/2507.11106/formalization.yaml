@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.11106"
+  description: "Lean 4 formalization of \"A Mathematical Optimization Approach to Multisphere Support Vector Data Description\" (arXiv:2507.11106)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Mathematical Optimization Approach to Multisphere Support Vector Data Description"
+    authors:
+      - "Víctor Blanco"
+      - "Inmaculada Espejo"
+      - "Raúl Páez"
+      - "Antonio M. Rodríguez-Chía"
+    id: "https://arxiv.org/abs/2507.11106"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.11106"
+    source_category: "arxiv"
+    arxiv: "2507.11106"
+    arxiv_version: "v1"
+    submitted_date: "2025-07-15"
+    updated_date: "2025-07-16"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.LG"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Four source clarifications (Proposition 3.2 empty-sphere edge case, Proposition 3.3 equality boundary 1/C, Theorem 3.1 big-M cross-term sign, and Proposition 3.4 single-sphere primal-to-dual optimality) with compiling counterexamples, universal refutations, and sharp repaired theorems documented in README.md (Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

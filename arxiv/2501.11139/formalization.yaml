@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.11139"
+  description: "Lean 4 formalization of \"Community Detection for Contextual-LSBM: Theoretical Limitations of Misclassification Rate and Efficient Algorithms\" (arXiv:2501.11139)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Community Detection for Contextual-LSBM: Theoretical Limitations of Misclassification Rate and Efficient Algorithms"
+    authors:
+      - "Dian Jin"
+      - "Yuqian Zhang"
+      - "Qiaosheng Zhang"
+    id: "https://arxiv.org/abs/2501.11139"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.11139"
+    source_category: "arxiv"
+    arxiv: "2501.11139"
+    arxiv_version: "v3"
+    submitted_date: "2025-01-27"
+    updated_date: "2026-08-11"
+    venue: "arXiv stat.ML (2025)"
+    note: "source_tarball_sha256=a5fbb521d0cc4d9c2957bbf39fdb998ee6a25f25563779e3afb13f7b2d2c9002"
+
+classification:
+  arxiv:
+    - "stat.ML"
+    - "cs.IT"
+    - "cs.LG"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

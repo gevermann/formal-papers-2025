@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.08134"
+  description: "Lean 4 formalization of \"Semi-Implicit Central scheme for Hyperbolic Systems of Balance Laws with Relaxed Source Term\" (arXiv:2510.08134)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Semi-Implicit Central scheme for Hyperbolic Systems of Balance Laws with Relaxed Source Term"
+    authors:
+      - "Sudipta Sahu"
+      - "Emanuele Macca"
+      - "Rathan Samala"
+    id: "https://arxiv.org/abs/2510.08134"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2510.08134"
+    source_category: "arxiv"
+    arxiv: "2510.08134"
+    arxiv_version: "v2"
+    submitted_date: "2026-03-27"
+    updated_date: "2026-09-01"
+    doi: "10.1016/j.jcp.2026.115100"
+    venue: "arXiv math.NA (2026)"
+    note: "source_tarball_sha256=b3a7834067737f17e86cb911d0215a2a54cf2667ed70a176da25ad4a41f73ed3"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.24367"
+  description: "Lean 4 formalization of \"Limit theorems for the distance between two random points in $l_p^n$-balls\" (arXiv:2512.24367)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Limit theorems for the distance between two random points in $l_p^n$-balls"
+    authors:
+      - "David Alonso-Gutiérrez"
+      - "Javier Martín Goñi"
+      - "Joscha Prochno"
+    id: "https://arxiv.org/abs/2512.24367"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.24367"
+    source_category: "arxiv"
+    arxiv: "2512.24367"
+    arxiv_version: "v2"
+    updated_date: "2026-10-28"
+    venue: "arXiv math.PR (2026)"
+    note: "source_tarball_sha256=b980051d15de95de15c09a19ee2cec758fa978b8db239b83ce9a466c15bf40d2"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None (full faithful formalization of arXiv:2512.24367v2)"
+
+review:
+  status: "agent-reviewed"

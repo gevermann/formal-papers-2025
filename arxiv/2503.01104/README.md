@@ -1,0 +1,107 @@
+# Formalization of *The Axial Electric Potential and Length of a Torus Knot* (`arXiv:2503.01104v1`)
+
+Lean 4 formalization of Henry Jiang, *"The Axial Electric Potential and Length of a Torus Knot"* (`arXiv:2503.01104v1`, submitted 2025-03-03; `v1`), in `namespace Papers.arxiv_2503_01104` and exported by [`Papers.arxiv_2503_01104`](Papers/arxiv_2503_01104/).
+
+## Source & Attribution
+
+- **Title**: *The Axial Electric Potential and Length of a Torus Knot*
+- **Author(s)**: Henry Jiang
+- **Copyright**: Copyright © 2025 Henry Jiang (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2503.01104 (`arXiv:2503.01104v1`); arXiv math.CV
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Mathematical scope**: Formalizes every compiled definition, construction, proposition, theorem, complex-analytic contour reduction, explicit ellipse approximation and error bound, and open-question predicate in `Axial_Electric_Potential_And_Length.tex` (up to `\end{document}` at line 731). Where the preprint contains typographical errors or omits a hypothesis (such as `1 < q` / `¬(q ∣ p)` in Sections 4.1 and 4.3, the gradient minus sign in Section 2.3, unit-circle orientation in Section 5.1, or algebraic/branch signs in Sections 4.2, 5.2–5.4, and 6.1), the formalization proves the repaired mathematical theorem together with explicit standard-Lean-axioms counterexample theorems to the literal source expressions (see [Formalization Notes](#formalization-notes)).
+- **Numerical code, figures, and conclusion note**: Section 4.4 describes Python numerical Riemann-sum experiments and a bisection search (`github.com/HenrySTEM/Electric-Potential-Torus-Knots`), and Section 4.5 presents numerical plots (Figures 5–7). Running external simulation code is outside the Lean theorem-proving scope, while the underlying symmetry and open questions from Sections 2.3 and 4.5 are formalized via `abs_reducedAxialFieldZ_neg` and the open-question `Prop` predicates in `AxialFieldZeros.lean`. Note also that Figure 7 (`fieldat1.png`) plots a monotonically decreasing curve (`~0.10` to `~0.08`) under the caption *"Electric field at $z$-coordinate $1$ for various $p$"*, whereas lines 614–615 display the length-normalized electric potential $\Phi/L$ (which likewise decreases at $\alpha = 1$, from $\approx 0.4725$ at $p = 0$ to $\approx 0.4239$ at $p = 1$, as does $|E_z(0,0,1)|/L$ from $\approx 0.1060$ to $\approx 0.0751$) and Section 7 (line 719) informally describes the electric potential per unit charge as increasing with $p$.
+
+## Module & Declaration Map
+
+1. **`Papers.arxiv_2503_01104.TorusKnotAndFields`** ([`TorusKnotAndFields.lean`](Papers/arxiv_2503_01104/TorusKnotAndFields.lean)) — Section 2, scaling, and rotational symmetry:
+   - Explicit parametrization `torusKnot3D` on `EuclideanSpace ℝ (Fin 3)`, identification with `EuclideanGeometry.torusParam 2 1` (`torusKnot3D_eq_torusParam`, `torusSignedDist_torusKnot3D`, `torus_equation_torusKnot3D`), velocity/speed (`hasDerivAt_torusKnot3D`, `norm_deriv_torusKnot3D`), and the bundled `TauCeti.SmoothCircleEmbedding` (`torusKnotCircleMap`, `isSmoothEmbedding_torusKnotCircleMap`, `torusKnotEmbedding` for `IsCoprime p q`).
+   - Curve potential and field integrals (`curvePotential`, `curveFieldIntegral`, `torusKnotPotential`, `torusKnotFieldIntegral`, `torusKnotLength`), $C^1$ reparametrization invariance (`curvePotential_comp_of_deriv_{nonneg,nonpos}`, `curveFieldIntegral_comp_of_deriv_{nonneg,nonpos}`), linear isometry equivariance (`curvePotential_linearIsometryEquiv`, `curveFieldIntegral_linearIsometryEquiv`), and rigorous differentiation under the integral sign (`hasGradientAt_curvePotential`, `gradient_torusKnotPotential_zAxis`).
+   - Reduced axial integrals (`reducedTorusKnotLength`, `reducedAxialPotential`, `reducedAxialFieldZ`), homogeneity (`reducedTorusKnotLength_smul`, `reducedAxialPotential_smul`, `reducedAxialFieldZ_smul`, `reducedAxialPotential_div_reducedLength_smul`), rotational invariance under `Electromagnetism.zRotation (2π * p / q)` (`zRotation_torusKnotFieldIntegral_zAxis`, `torusKnotPotential_zRotation_invariant`), and strict separation of the $(2,3)$ and $(3,2)$ trefoils (`torusKnotLength_two_three_lt_three_two`).
+
+2. **`Papers.arxiv_2503_01104.AxialFieldZeros`** ([`AxialFieldZeros.lean`](Papers/arxiv_2503_01104/AxialFieldZeros.lean)) — Section 4, Section 2/4 errata, and open-question predicates:
+   - Horizontal field cancellation (`axialFieldXY`, `sum_roots_of_unity_eq_zero`, `axialFieldXY_eq_zero`, `torusKnotFieldIntegral_zAxis_eq_smul` under `q ≠ 0` and `¬(q ∣ p)`, and `torusKnotFieldIntegral_zAxis_eq_smul_of_coprime` under `1 < q`).
+   - Complexified unit-circle integrand substitution (`axialDenomPoly`, `axialDenomRootInner`, `axialDenomRootOuter`, `axialDenomPoly_factor`, `axialFieldZ_unitCircle_integrand_eq`, `norm_axialDenomRootInner_lt_one`, `one_lt_norm_axialDenomRootOuter`).
+   - Strict global maximum of the axial potential and unique axial electric field zero at the origin (`gPair`, `critPolyP`, `critPolyQ`, `critPolyQ_pos_on_Icc`, `axialFieldZ_pair_pos`, `gPair_lt_zero`, `reducedAxialPotential_lt_zero`, `torusKnotPotential_zAxis_lt_zero`, `reducedAxialFieldZ_eq_zero_iff`, `torusKnotFieldIntegral_zAxis_eq_zero_of_ne`, `torusKnotFieldIntegral_zAxis_eq_zero_of_coprime`).
+   - Erratum counterexamples (`torus_equation_erratum_counterexample`, `gradient_torusKnotPotential_ne_fieldIntegral`, `torusKnotFieldIntegral_one_one_not_parallel_zAxis`, `torusKnotFieldIntegral_one_one_origin_ne_zero`, `torusKnotFieldIntegral_one_one_zAxis_no_zero`, `axialFieldZ_line485_sign_erratum`, `axialFieldZ_line492_poly_erratum`) and open-question predicates (`knotFieldZeroQuestion`, `fieldMonotonicityQuestion`, `singlePositiveAxialMaxQuestion`, `maxLocationMonotonicityQuestion`, `maxLocationSymmetryQuestion`), plus oddness `abs_reducedAxialFieldZ_neg`.
+
+3. **`Papers.arxiv_2503_01104.BranchCutsAndRoots`** ([`BranchCutsAndRoots.lean`](Papers/arxiv_2503_01104/BranchCutsAndRoots.lean)) — Section 3 and Sections 5.1–5.2:
+   - The `[0, ∞)`-slit square root (`nonnegRealRay`, `upperArg`, `sqrtUpper`, `sqrtUpper_eq_I_mul_sqrt_neg`, `differentiableOn_sqrtUpper`), finite and infinite branch points (`HasCircleBranchPoint`, `HasSqrtBranchPointAt`, `HasSqrtBranchPointAtInfty`, `sqrt_branchPoint_zero`, `sqrt_branchPoint_infty`, `not_sqrt_branchPoint_of_ne_zero`), and complete branch-cut sets (`IsCompleteBranchCutSet`, `IsCompleteBranchCutSetWithInfty`, `isCompleteBranchCutSet_nonnegRealRay`, `isCompleteBranchCutSetWithInfty_nonnegRealRay`).
+   - The length quartic (`lengthQuartic`, `lengthQuartic_exp_mul_I`, `torusKnotLength_eq_scaled_Icc_pi`), explicit root coordinates (`lengthBranchRadicand`, `lengthRootU`, `lengthRootV`, `branchM`, `branchN`, `branchInnerRoot`, `branchOuterRoot`), full factorization (`lengthQuartic_factor`), uniform bounds (`sqrt_three_sub_two_lt_branchM`, `neg_three_tenths_lt_branchM`, `branchM_neg`, `branchN_pos`, `branchN_lt`, `norm_branchInnerRoot_lt_one`, `one_lt_norm_branchOuterRoot`), and Section 5.2 errata witnesses (`branchDiscriminant_typo_counterexample`, `branchRoot_no_swap_at_two`, `branchBraceTypo_counterexample`, `lengthQuartic_independent_pm_counterexample`).
+
+4. **`Papers.arxiv_2503_01104.ComplexLengthContour`** ([`ComplexLengthContour.lean`](Papers/arxiv_2503_01104/ComplexLengthContour.lean)) — Section 5.3 and Figure 9:
+   - Vertical branch cut (`verticalSegment`, `lengthCut`), holomorphic square-root branch `lengthBranchFn` on `Metric.ball 0 ‖branchOuterRoot k‖ \ lengthCut k` (`differentiableOn_lengthBranchFn`, residue `deriv_lengthBranchFn_zero` `= 4`, `lengthBranchFn_exp_mul_I`), and boundary limits (`lengthCutRightFn`, `lengthCutIntegral`, `tendsto_lengthBranchFn_right`, `tendsto_lengthBranchFn_left`).
+   - Homology-Cauchy contour deformation reducing the unit-circle integral and torus-knot arc length (`circleIntegral_lengthBranchFn_div_sq`, `torusKnotLength_eq_contour_formula`, `torusKnotLength_eq_contour_formula_re`), plus Section 5.3 errata witnesses (`lengthCut_radicand_typo_counterexample`, `length_line663_missing_prefactor_counterexample`).
+
+5. **`Papers.arxiv_2503_01104.AxialPotentialContour`** ([`AxialPotentialContour.lean`](Papers/arxiv_2503_01104/AxialPotentialContour.lean)) — Section 6.1 and Figures 10–11:
+   - Holomorphic denominator branch (`axialDenomBranchFn`, `omegaThreeHalves`, `axialDenomFullBranchFn`), Figure 11 branch-cut set `potentialCut`, unit-circle potential representation (`potentialBranchIntegrand`, `differentiableOn_potentialBranchIntegrand`, `reducedAxialPotential_eq_circleIntegral`, `torusKnotPotential_zAxis_eq_circleIntegral`), Figure 10 circle locus `axialDenomRootInner_mem_circle`, classification of all four inner branch points (`0`, `axialDenomRootInner α`, `branchInnerRoot k`, `star (branchInnerRoot k)`) and `∞` (`potentialInnerBranchPoints_spec`), outer branch-point separation (`potentialOuterBranchPoints_notMem_closedBall_one`), and Section 6.1 errata witnesses (`potential_sqrt_i_inside_erratum`, `potential_radicand_missing_sq_erratum`, `potential_integrand_missing_two_erratum`).
+
+6. **`Papers.arxiv_2503_01104.LengthApproximation`** ([`LengthApproximation.lean`](Papers/arxiv_2503_01104/LengthApproximation.lean)) — Section 5.4:
+   - Exact branch-cut quartic expansion and root identities (`lengthQuartic_cut_expand`, `branch_linear_coeff_eq`, `branch_const_coeff_eq`, `ellipseA`, `ellipseB`, `lengthQuartic_cut_factor`), holomorphic cofactor bounds (`lengthCutCofactor`, `lengthCutCofactor_re_pos`, `norm_lengthCutCofactor_sub_sqrt_le`), smooth real antiderivative and closed-form ellipse cut integral (`ellipseAntideriv`, `hasDerivAt_ellipseAntideriv`, `integral_ellipse_cut_of_lt`, `integral_ellipse_cut_eq`), closed-form approximation `ellipseApproxLength` with explicit error bounds (`norm_lengthCutIntegral_sub_ellipseApprox_le`, `abs_torusKnotLength_sub_ellipseApproxLength_le`, `abs_torusKnotLength_sub_ellipseApproxLength_lt_of_le`), and Section 5.1/5.4 errata witnesses (`length_line630_orientation_erratum`, `lengthCut_line670_xsq_erratum`, `lengthCut_line676_linear_erratum`, `line682PaperExpr_deriv_ne`, `line682PaperExpr_re_branch_jump`, `line682PaperExpr_no_limit_zero`, `line682PaperExpr_not_continuousAt_zero`, `line682PaperExpr_endpoint_ne`).
+
+## Formalization Notes
+
+See [Formalization Notes](#formalization-notes) for detailed citations and formal counterexample witnesses for every statement discrepancy in the preprint.
+
+This document records mathematical statement discrepancies, missing hypotheses, and typographical sign or algebraic slips found while formalizing Henry Jiang, *"The Axial Electric Potential and Length of a Torus Knot"* (`arXiv:2503.01104v1`, submitted 2025-03-03; `v1`, compiled source `Axial_Electric_Potential_And_Length.tex`). Every item below corresponds to a public compiling counterexample theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2503_01104`, together with the sharp repaired theorem where applicable.
+
+### 1. Torus Equation Missing Square on Minor Radius (Section 2.1, `Axial_Electric_Potential_And_Length.tex:223`)
+
+- **Compiled source**: Line 223 writes $(\sqrt{x^2 + y^2} - R)^2 + z^2 = r$ for a torus of major radius $R$ and minor radius $r$. This agrees with the true equation when $r = 1$ (as in lines 225–230), but does not hold for general minor radii $r > 0$, where the right-hand side is $r^2$.
+- **Lean witness & repair**: `Papers.arxiv_2503_01104.torus_equation_erratum_counterexample` (`AxialFieldZeros.lean`) witnesses on $T_{2,2}$ (`EuclideanGeometry.torusSignedDist 2 2 x = 0`) that $(\sqrt{x_0^2 + x_1^2} - 2)^2 + x_2^2 \ne 2$; the true $r = 1$ torus equation along `torusKnot3D` is proved in `Papers.arxiv_2503_01104.torus_equation_torusKnot3D` (`TorusKnotAndFields.lean`).
+
+### 2. Omitted Minus Sign on the Gradient of the Potential (Section 2.3, `Axial_Electric_Potential_And_Length.tex:281`)
+
+- **Compiled source**: Line 279 correctly computes $\partial_{a_1} |x - r(t)|^{-1} = -a_1 / (a_1^2 + a_2^2 + a_3^2)^{3/2}$, yet line 281 omits the minus sign and displays $\nabla \Phi(x) = \int_0^{2\pi} \frac{x - r(t)}{|x - r(t)|^3} |r'(t)|\,dt$.
+- **Lean witness & repair**: `Papers.arxiv_2503_01104.hasGradientAt_curvePotential` and `Papers.arxiv_2503_01104.gradient_torusKnotPotential_zAxis` (`TorusKnotAndFields.lean`) prove $\nabla \Phi(x) = -\mathrm{curveFieldIntegral}\,r\,x$, while `Papers.arxiv_2503_01104.gradient_torusKnotPotential_ne_fieldIntegral` (`AxialFieldZeros.lean`) proves `gradient (torusKnotPotential 2 3) (zAxis 1) ≠ torusKnotFieldIntegral 2 3 (zAxis 1)`.
+
+### 3. Omitted $1 < q$ (or $q \nmid p$) Hypothesis for Axial Symmetry and Zeros (Section 4.1, `Axial_Electric_Potential_And_Length.tex:465,470` and Section 4.3, `Axial_Electric_Potential_And_Length.tex:512`)
+
+- **Compiled source**: Definition 2.1 (line 212) allows any relatively prime positive integers $p, q$, which includes $(p, q) = (1, 1)$ since $\gcd(1, 1) = 1$. In Section 4.1 (line 465), the argument invokes $\gcd(q, p) = 1$ to assert that the sum over all $q$-th roots of unity vanishes; however, when $q = 1$, that sum is $1 \ne 0$. Consequently, both Proposition 4.1 (line 470, asserting that the field along the $z$-axis is parallel to the $z$-axis) and Theorem 4.2 (line 512, asserting that the axial field vanishes only at the origin) fail at $(p, q) = (1, 1)$: the $(1, 1)$ curve has strictly positive $y$-component at $(0, 0, 1)$ and strictly positive $x$-component at $(0, 0, 0)$, so it is not parallel to the $z$-axis at $(0, 0, 1)$ and has no zeros anywhere on the $z$-axis.
+- **Lean witnesses & repairs**:
+  - `Papers.arxiv_2503_01104.torusKnotFieldIntegral_one_one_not_parallel_zAxis` (`AxialFieldZeros.lean`) refutes Proposition 4.1 at $(p, q) = (1, 1)$, $(0, 0, 1)$.
+  - `Papers.arxiv_2503_01104.torusKnotFieldIntegral_one_one_origin_ne_zero` and `Papers.arxiv_2503_01104.torusKnotFieldIntegral_one_one_zAxis_no_zero` (`AxialFieldZeros.lean`) show the $(1, 1)$ axial field is everywhere nonzero along the $z$-axis.
+  - `Papers.arxiv_2503_01104.torusKnotFieldIntegral_zAxis_eq_smul`, `torusKnotFieldIntegral_zAxis_eq_smul_of_coprime`, `torusKnotFieldIntegral_zAxis_eq_zero_of_ne`, and `torusKnotFieldIntegral_zAxis_eq_zero_of_coprime` (`AxialFieldZeros.lean`) prove both results under the sharp hypothesis `q ≠ 0 ∧ ¬(q ∣ p)` (and in particular for coprime `1 < q`).
+
+### 4. Sign Discrepancy in the Complexified Axial Field Integrand (Section 4.2, `Axial_Electric_Potential_And_Length.tex:485,492`)
+
+- **Compiled source**: Because $r_z(t) = -\sin(qt)$ (line 218), the $z$-component of $(0,0,\alpha) - r(t)$ is $\alpha + \sin(qt)$. Line 485 writes $\alpha - \sin(u)$ instead, which propagates into line 492 as $\omega^2 - 2i\alpha\omega - 1$ rather than $\omega^2 + 2i\alpha\omega - 1$. (Notice also that line 486 prints `= 0` at the end of the contour-integral display, whereas `reducedAxialFieldZ p q α > 0` for $\alpha > 0$.)
+- **Lean witnesses & repair**: `Papers.arxiv_2503_01104.axialFieldZ_unitCircle_integrand_eq` establishes the true algebraic substitution, while `Papers.arxiv_2503_01104.axialFieldZ_line485_sign_erratum` and `Papers.arxiv_2503_01104.axialFieldZ_line492_poly_erratum` (`AxialFieldZeros.lean`) witness both literal discrepancies.
+
+### 5. Clockwise Orientation Remark in the Unit-Circle Length Integral (Section 5.1, `Axial_Electric_Potential_And_Length.tex:630`)
+
+- **Compiled source**: Line 630 specifies the unit-circle contour `"starting from -1 and going clockwise"`, whereas positive arc length requires counterclockwise traversal (`+dω / (iω)`). Traversing `|ω| = 1` clockwise starting from `-1` negates the integral.
+- **Lean witness & repair**: `Papers.arxiv_2503_01104.length_line630_orientation_erratum` (`LengthApproximation.lean`) proves that the clockwise contour evaluates to `-((torusKnotLength 1 1 : ℝ) : ℂ)` and is unequal to `torusKnotLength 1 1`; `torusKnotLength_eq_circleIntegral` (`ComplexLengthContour.lean`) establishes the positive-orientation identity.
+
+### 6. Quartic Root Formulas, Discriminant Sign, Brace Placement, and Swap Claim (Section 5.2, `Axial_Electric_Potential_And_Length.tex:634,637,640`)
+
+- **Compiled source**:
+  1. Line 634 writes the four quartic roots as $\pm \sqrt{-k^2 - 4ki + 3} \pm ik - 2$ *"where the two $\pm$ are independent"*, mixing roots of $(w^2 + (4 + 2ik)w + 1)$ and its conjugate quadratic $(w^2 + (4 - 2ik)w + 1)$.
+  2. Line 637 writes $\left((k^2 + 3)^2 + (4k)^2\right)^{1/4}$ for the modulus of $-k^2 + 3 - 4ki$, instead of $\left((k^2 - 3)^2 + (4k)^2\right)^{1/4} = \left((k^2 + 1)(k^2 + 9)\right)^{1/4}$.
+  3. Line 640 misplaces the inner radical brace as $\sqrt{\frac{\sqrt{(k^2+1)(k^2+9) + 3 - k^2}}{2}}$ (and similarly for $-3+k^2$), and states *"with the real and imaginary parts swapped if $k > \sqrt{3}$"*, whereas `lengthRootU k - 2 ± i (lengthRootV k - k)` already gives the true inner roots for all $k > 0$.
+- **Lean witnesses & repair**: `Papers.arxiv_2503_01104.lengthQuartic_factor` (`BranchCutsAndRoots.lean`) proves the true factorization for all `k > 0`; `lengthQuartic_independent_pm_counterexample`, `branchDiscriminant_typo_counterexample`, `branchBraceTypo_counterexample`, and `branchRoot_no_swap_at_two` (`BranchCutsAndRoots.lean`) refute each literal statement above.
+
+### 7. Missing Prefactor and Radicand Term in the Cut-Integral Display (Section 5.3, `Axial_Electric_Potential_And_Length.tex:663`)
+
+- **Compiled source**: Line 663 omits the prefactor $\frac{p}{2}$ carried from line 630, equating the unit-circle integral to $8\pi + 2\int_{-n}^n \dots$, and writes $\sqrt{q^2 + p^2((m+xi)^2 + 4(m+xi) + 1)^2}$ instead of $\sqrt{4q^2(m+xi)^2 + p^2((m+xi)^2 + 4(m+xi) + 1)^2}$.
+- **Lean witnesses & repair**: `Papers.arxiv_2503_01104.torusKnotLength_eq_contour_formula` (`ComplexLengthContour.lean`) proves `torusKnotLength p q = 4 * π * p + p * lengthCutIntegral (q / p)`, while `lengthCut_radicand_typo_counterexample` and `length_line663_missing_prefactor_counterexample` witness both literal typos.
+
+### 8. Cut-Polynomial Expansion, Linear Identity Sign, and Antiderivative Jump Discontinuity (Section 5.4, `Axial_Electric_Potential_And_Length.tex:671,676,682`)
+
+- **Compiled source**:
+  1. Line 671 gives the $x^2$-coefficient of the cut polynomial as $-24m - 4k^2 - 18$, omitting $-6m^2$.
+  2. Line 676 writes $(4im^3 + 24im^2 + 8imk^2 + 36im + 8i) = n^2(-4im - 8i)$ with opposite sign on the right-hand side.
+  3. Line 682 displays a complex antiderivative whose logarithmic term $+\frac{iam}{\sqrt{am^2+b}}\ln(\dots)$ has the opposite sign (whereas the algebraic term $+\frac{\sqrt{b - ax^2}}{x - im}$ matches `ellipseAntideriv`), and whose principal-branch `Complex.log` ratio crosses the negative real axis at $x = 0$, creating a $-2\pi i$ branch jump in `Complex.log` across $x = 0$ (so for $(a, b, m) = (1, 4, -1)$ the real part jumps from $+\pi/\sqrt{5}$ as $x \to 0^-$ to $-\pi/\sqrt{5}$ as $x \to 0^+$, has no punctured limit at $0$, fails to differentiate to $\sqrt{b - ax^2}/(m + ix)^2$, and yields an incorrect endpoint difference over $[-n, n]$).
+- **Lean witnesses & repair**: `lengthQuartic_cut_expand`, `branch_linear_coeff_eq`, `ellipseAntideriv`, `hasDerivAt_ellipseAntideriv`, `integral_ellipse_cut_of_lt`, and `integral_ellipse_cut_eq` (`LengthApproximation.lean`) prove the exact expansion, root identity, and smooth real antiderivative; `lengthCut_line670_xsq_erratum`, `lengthCut_line676_linear_erratum`, `line682PaperExpr_deriv_ne`, `line682PaperExpr_re_branch_jump`, `line682PaperExpr_no_limit_zero`, `line682PaperExpr_not_continuousAt_zero`, and `line682PaperExpr_endpoint_ne` witness the compiled discrepancies.
+
+### 9. Algebraic Slips in the Complexified Axial Potential Integrand (Section 6.1, `Axial_Electric_Potential_And_Length.tex:694,696`)
+
+- **Compiled source**:
+  1. Line 694 places $i\omega$ (from $d\omega = i\omega\,du$) inside the denominator square root while leaving $du$ as the integration variable.
+  2. Line 696 writes $4q^2 + p^2(\omega^2 + 4\omega + 1)^2$ instead of $4q^2\omega^2 + p^2(\omega^2 + 4\omega + 1)^2$ in the numerator square root, and drops the factor $2$ from $2i\omega^{3/2}$ in the denominator.
+- **Lean witnesses & repair**: `Papers.arxiv_2503_01104.reducedAxialPotential_eq_circleIntegral` and `potentialBranchIntegrand_eq_threeHalves` (`AxialPotentialContour.lean`) prove the true unit-circle integral representation; `potential_sqrt_i_inside_erratum`, `potential_radicand_missing_sq_erratum`, and `potential_integrand_missing_two_erratum` witness the three literal discrepancies.

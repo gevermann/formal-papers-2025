@@ -1,0 +1,78 @@
+# Properties of Multidimensional Vector Zeckendorf Representations (`arXiv:2510.15923v1`)
+
+Lean 4 formalization of *Properties of Multidimensional Vector Zeckendorf Representations* (`arXiv:2510.15923v1`) inside `namespace Papers.arxiv_2510_15923`.
+
+## Formalization Notes
+
+See `## Formalization Notes` for documented statement discrepancies in `arXiv:2510.15923v1` (boundary index shift $S_{j+1}$ vs. $S_{j+2}$ at $j = J(\mathbf{v})$ in Lemma 2.1, the converse direction of the quoted PLRS summand-minimality criterion in Theorem 3.14, the $\mathbb{Z}^2$ vs. $\mathbb{Z}^{k-1}$ typo in Conjecture 1.19, and the Case 2 sign typo $\mathbf{w} = \mathbf{v} + \mathbf{X}_{-k}$ vs. $\mathbf{v} - \mathbf{X}_{-k}$ in Appendix A) together with their compiling Lean counterexamples and amended theorems.
+
+This file documents mathematical statement discrepancies encountered when formalizing *Properties of Multidimensional Vector Zeckendorf Representations* (`arXiv:2510.15923v1`, submitted 2025-10-21) in Lean 4. Routine formalization conventions (such as explicit non-degeneracy hypotheses $k \ge 2$ or $n \ge 1$) are omitted.
+
+### 1. Boundary Index Shift in the Vector Zeckendorf Greedy Projection (`S_{j+1}` vs. `S_{j+2}`)
+
+- **Source location**:
+  - `arXiv:2510.15923v1`, Section 1.2, Definition 1.13 (*Vector Zeckendorf Greedy Algorithm*, `main.tex` lines 185–193).
+  - `arXiv:2510.15923v1`, Section 2, Lemma 2.1 (`main.tex` lines 326–329).
+- **Statement in source**: Given $k > 1$, $\mathbf{v} \in \mathbb{Z}^{k-1} \setminus \{\mathbf{0}\}$, and $j \ge J(\mathbf{v})$, Definition 1.13 and Lemma 2.1 apply the projection $S_{j+1}(\mathbf{v}) \in [0, x_{j+1})$, expand $S_{j+1}(\mathbf{v}) = \sum_{i=1}^j c_i x_{j+1-i}$ via the scalar $k$-bonacci greedy algorithm, and output $\sum_{i=1}^j c_i \mathbf{X}_{-i}$ as $\mathrm{SR}(\mathbf{v})$.
+- **Note**: Because the scalar $k$-Zeckendorf decomposition (Theorem 1.2) uses indices $\ge 2$ to avoid the collision $x_1 = x_2 = 1$, a vector summand $\mathbf{X}_{-j}$ at the exact boundary $i = j = J(\mathbf{v})$ projects under $S_{j+1}$ to $x_{j+1-j} = x_1 = 1 = x_2 = x_{j+1-(j-1)}$, which the scalar greedy algorithm assigns to index $2$ (corresponding to $\mathbf{X}_{-(j-1)}$ rather than $\mathbf{X}_{-j}$). For $k = 3$, $\mathbf{v} = (0, 1) = \mathbf{X}_{-2}$ has $J(\mathbf{v}) = 2$, and at $j = 2$ one has $S_3(0, 1) = 1 = S_3(1, 0)$, so the $S_{j+1}$ greedy procedure outputs $\mathbf{X}_{-1} = (1, 0) \ne (0, 1)$. (Note that the Small Steps and Large Steps bounds $j_{\mathrm{ssb}}$ and $j_{\mathrm{lsb}}$ satisfy $j > J(\mathbf{v})$ on generic inputs such as Examples 2.3 and 2.4, where $S_{j+1}$ succeeds.)
+- **Counterexample and formalization**:
+  - Counterexample at $j = J(\mathbf{v})$: `Papers.arxiv_2510_15923.vecZeckendorfGreedyRaw_counterexample` in `Papers/arxiv-2510.15923/VectorRep.lean`.
+  - Amended statements: projecting via $S_{j+2}$ (`vecZeckendorfGreedy`) recovers $\mathrm{SR}(\mathbf{v})$ for all $j \ge J(\mathbf{v})$ (`Papers.arxiv_2510_15923.vecZeckendorfGreedy_eq_satisfyingRep`), and the literal $S_{j+1}$ procedure (`vecZeckendorfGreedyRaw`) recovers $\mathrm{SR}(\mathbf{v})$ whenever $j > J(\mathbf{v})$ (`Papers.arxiv_2510_15923.vecZeckendorfGreedyRaw_eq_satisfyingRep`).
+
+### 2. Converse Direction in Quoted PLRS Summand Minimality Criterion (Theorem 3.14)
+
+- **Source location**: `arXiv:2510.15923v1`, Section 3.4, Theorem 3.14 (`main.tex` lines 914–916), citing Cordwell et al. (2018, Theorem 1.1).
+- **Statement in source**: Theorem 3.14 states that a Positive Linear Recurrence Sequence (PLRS) with signature $\sigma = (c_1, c_2, \dots, c_L)$ is summand minimal *if and only if* $c_1 \ge c_2 \ge \cdots \ge c_L$.
+- **Note**: Weak decrease $c_1 \ge c_2 \ge \cdots \ge c_L$ is sufficient for summand minimality, but not necessary across all PLRS signatures (in Cordwell et al., 2018, Theorem 1.1, additional exceptional families of non-decreasing signatures are also summand minimal). For example, the genuine PLRS with signature $\sigma = (1, 2)$ ($L = 2$, $c_1 = 1 > 0$, $c_2 = 2 > 0$) has sequence $H_n = 2^{n-1}$ (binary base-$2$ powers), whose legal decompositions are standard binary expansions and are summand minimal for all $N \ge 1$, even though $c_1 = 1 < 2 = c_2$. Only the sufficiency direction ($c_1 \ge \cdots \ge c_L \implies$ summand minimal) is used in `arXiv:2510.15923v1` to deduce Corollary 3.15 for the $k$-bonacci signature $\sigma = (1, \dots, 1)$.
+- **Counterexample and formalization**:
+  - Counterexample to the necessity ("only if") direction: `Papers.arxiv_2510_15923.not_antitone_of_isSummandMinimalPLRS_counterexample` (with `binaryPLRSSignature` and `isSummandMinimalPLRS_binaryPLRSSignature`) in `Papers/arxiv-2510.15923/PLRSCounterexamples.lean`, alongside `not_isSummandMinimalPLRS_oneThreePLRSSignature` showing that non-antitone signatures such as $\sigma = (1, 3)$ can fail summand minimality.
+  - Repaired sufficiency theorem and $k$-bonacci corollary: `Papers.arxiv_2510_15923.isSummandMinimalPLRS_of_antitone` and `Papers.arxiv_2510_15923.isSummandMinimalPLRS_kbonacciSignature` in `Papers/arxiv-2510.15923/PLRSMinimality.lean`.
+
+### 3. Domain Typo in Conjecture 1.19 (`\mathbb{Z}^2` vs. `\mathbb{Z}^{k-1}`)
+
+- **Source location**: `arXiv:2510.15923v1`, Section 1.2, Conjecture 1.19 (`main.tex` lines 256–260; cf. Section 4, `main.tex` line 935).
+- **Statement in source**: Conjecture 1.19 fixes $k \ge 3$ and quantifies over $\mathbf{v} \in \mathbb{Z}^2 \setminus \{\mathbf{0}\}$ with constants written $c_3, d_3 > 0$ (copied from Theorem 1.18 for $k = 3$), whereas Section 4 (`main.tex` line 935) states the intended general-$k$ formulation on $\mathbf{v} \in \mathbb{Z}^{k-1} \setminus \{\mathbf{0}\}$ with constants $c_k, d_k > 0$.
+- **Resolution in Lean**: `Papers.arxiv_2510_15923.LargeStepsLogBoundConjecture` in `Papers/arxiv-2510.15923/Algorithms.lean` formalizes the general-$k$ predicate on $\mathbf{v} \in \mathbb{Z}^{k-1} \setminus \{\mathbf{0}\}$ (`Fin (k - 1) → ℤ`), which coincides with $\mathbb{Z}^2 \setminus \{\mathbf{0}\}$ at $k = 3$ (`largeStepsLogBoundConjecture_three`) and underlies the fixed-$k$ complexity bounds of Section 2.4, Proposition 2.8, and Appendix A.
+
+### 4. Sign Typo in Recursive Algorithm Case 2 (Appendix A, Lemma 1.11)
+
+- **Source location**: `arXiv:2510.15923v1`, Appendix A, proof of Lemma 1.11 (`main.tex` lines 961–969).
+- **Statement in source**: When all coordinates of $\mathbf{v}$ are non-positive, Case 2 sets $\mathbf{w} = \mathbf{v} + \mathbf{X}_{-k} = \mathbf{v} - (\mathbf{e}_1 + \mathbf{e}_2 + \dots + \mathbf{e}_{k-1})$, states $\mathrm{SR}(\mathbf{v}) = \mathrm{SR}(\mathbf{w}) + \mathbf{X}_{-k}$, and claims that $\mathbf{w}$ has strictly larger entries than $\mathbf{v}$.
+- **Note**: Because $\mathbf{X}_{-k} = (-1, -1, \dots, -1) = -(\mathbf{e}_1 + \dots + \mathbf{e}_{k-1})$, adding $\mathbf{X}_{-k}$ produces $\mathbf{v} + \mathbf{X}_{-k}$ with strictly *smaller* (more negative) entries and strictly larger $\ell_1$ norm, and satisfies $\mathbf{w} + \mathbf{X}_{-k} = \mathbf{v} + 2\mathbf{X}_{-k} \neq \mathbf{v}$. The intended transition is $\mathbf{w} = \mathbf{v} - \mathbf{X}_{-k} = \mathbf{v} + (\mathbf{e}_1 + \dots + \mathbf{e}_{k-1})$, which increases every coordinate by $1$ and satisfies $\mathbf{v} = \mathbf{w} + \mathbf{X}_{-k}$.
+- **Counterexample and formalization**:
+  - Concrete sign witness at $k = 3$, $\mathbf{v} = (-1, 0)$: `Papers.arxiv_2510_15923.abj_case2_sign_check` in `Papers/arxiv-2510.15923/ComplexityAndMinimality.lean`.
+  - Repaired recursive step and complexity proof: `Papers.arxiv_2510_15923.abjStep`, `Papers.arxiv_2510_15923.abjStep_add_eq`, and `Papers.arxiv_2510_15923.abjAlgSteps_le` in `Papers/arxiv-2510.15923/ComplexityAndMinimality.lean`.
+
+## Source & Attribution
+
+- **Title**: *Properties of Multidimensional Vector Zeckendorf Representations*
+- **Author(s)**: Ivan Bortnovskyi, June Duvivier (listed as Julian Duvivier in compiled `main.tex`), Pedro Espinosa, Michael Lucas, Steven J. Miller, Tiancheng Pan, Arman Rysmakhanov, Iana Vranesko, Ren Watson, Steven Zanetti
+- **Copyright**: Copyright © 2025 Ivan Bortnovskyi, June Duvivier, Pedro Espinosa, Michael Lucas, Steven J. Miller, Tiancheng Pan, Arman Rysmakhanov, Iana Vranesko, Ren Watson, Steven Zanetti (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2510.15923 (`arXiv:2510.15923v1`); arXiv math.NT (2025-10-21)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Conditional Hypotheses
+
+- **Explicit conjecture/preprint hypotheses (not kernel axioms):** Conjecture 1.19 — the logarithmic upper bound $j_{\mathrm{lsb}} \le c_k \log \|\mathbf{v}\|_2 + d_k$ for the Large Steps algorithm in general dimension $k \ge 3$ — is formalized as the explicit `Prop` predicate `LargeStepsLogBoundConjecture k`. It is proved unconditionally for $k = 3$ (`largeStepsLogBoundConjecture_three`, Theorem 1.18), and passed as an explicit hypothesis `(hconj : LargeStepsLogBoundConjecture k)` in the general-$k$ complexity results of Section 2.4, Proposition 2.8, and Appendix A (alongside unconditional $k = 3$ specializations).
+
+## Module Overview & Section Mapping
+
+| Module | Paper Sections & Results |
+|:--- |:--- |
+| `SpectralBinet.lean` | Definition 1.10 (`IsBigOReal`), $k$-bonacci characteristic polynomial and Pisot dominant root, Binet and Lekkerkerker constants, and negative-index $3$-bonacci complex root expansion and argument/norm bounds (Section 2.3). |
+| `SpectralBinet.lean` | Generalized Binet's Formula (Lemma 1.24). |
+| `Basic.lean` | Two-sided $k$-bonacci sequence (Definition 1.1), scalar $k$-Zeckendorf theorem and greedy algorithm (Theorem 1.2, Definition 1.3), $k$-bonacci vectors in $\mathbb{Z}^{k-1}$ (Definition 1.4), satisfying and nearly satisfying representations (Definition 1.6), and projection map $S_n$ with modular linearity (Definition 1.7, Lemma 1.8). |
+| `VectorRep.lean` | Existence and uniqueness of vector Zeckendorf representations (Theorem 1.5), support and summand-count bounds under single-summand addition (Lemmas 1.9 and 1.14), maximal $k$-bonacci index $J(\mathbf{v})$ (Definition 1.12), vector Zeckendorf greedy algorithm and $S_{j+1}$ boundary analysis (Definition 1.13, Lemma 2.1), bounded-index shells $D_n$ (Definition 1.20), and bijections to $\mathbb{N}$ (Remark 3.1, Lemma 3.2) and $1^k$-avoiding binary words $W_{n,k}$ (Definition 3.5, Lemma 3.6). |
+| `Algorithms.lean` | Small Steps and Large Steps decompositions and index bounds $j_{\mathrm{ssb}}, j_{\mathrm{lsb}}$ (Definitions 1.15 and 1.17, Theorem 1.16), worked $k = 3$ examples for $(2, -2)$ and $(3, 0)$ (Examples 2.3, 2.4, 2.6, 2.7), geometric logarithmic bound for $k = 3$ (Theorem 1.18 and Section 2.3), and Conjecture 1.19 (`LargeStepsLogBoundConjecture`). |
+| `ProbabilitySpaces.lean` | Uniform probability spaces on $D_n \setminus D_{n-1}$ and $W_{n,k}$ (Definitions 1.21 and 3.7), pushforward and law equivalence between $K_n$ and $X_n$, and individual/average spacing gap measures $\nu_{\mathbf{v}; n}$, $\nu_n$, $N_{\mathrm{gaps}}(n)$, and $P_n(l)$ (Definition 1.22). |
+| `GeneratingFunctions.lean` | Bivariate generating functions $F_k(x, y)$ and $F_k^{\mathrm{fix}}(x, y)$ for $1^k$-avoiding words (Propositions 3.8 and 3.9), bivariate moment identities (Proposition 3.11), and closed-form rational generating functions $A_k, B_k, C_k$ for the exact mean and variance of $X_n$ and $K_n$ (Theorem 3.12). |
+| `SummandMoments.lean` | Asymptotic mean $\mu_n = C_{\mathrm{Lek}} n + d + o(\gamma_1^n)$ and linear variance $\sigma_n^2 = C_{\mathrm{var}} n + d_v + o(\gamma_1^n)$ with $C_{\mathrm{Lek}}, C_{\mathrm{var}} > 0$ for $K_n$ and $X_n$ (mean and variance parts of Theorem 1.23). |
+| `PerturbedCharPoly.lean` | Perturbed $k$-bonacci characteristic polynomial over $\mathbb{C}$, contraction-mapping construction of the perturbed dominant root $r(u)$ near $u = 1$, and order-$2$ cumulant Taylor expansion linking the second logarithmic derivative to $C_{\mathrm{var}}$. |
+| `SummandAsymptotics.lean` | Rouché subdominant root separation, quasi-powers approximation for word generating sums, characteristic-function and weak convergence $(K_n - \mu_n)/\sigma_n \Rightarrow \mathcal{N}(0, 1)$, and consolidated Theorem 1.23 (`theorem_number_of_summands`, Subsection 3.2). |
+| `GapAsymptotics.lean` | Exact combinatorial gap counts on $W_{n,k}$, asymptotic total gaps $N_{\mathrm{gaps}}(n)$, limiting spacing gap distribution $P(l) = \lim_{n \to \infty} P_n(l)$ for $l = 0$, $l = 1$, and $l \ge 2$, geometric decay with ratio $\lambda_1^{-1}$, and total mass $\sum_l P(l) = 1$ (Theorem 1.25, Subsection 3.3). |
+| `PLRS.lean` | Positive Linear Recurrence Sequences (PLRS), signatures, legal decompositions, generalized Zeckendorf existence and uniqueness, and realization of $\{x_{n+1}\}_{n \ge 1}$ as the $(1, \dots, 1)$ PLRS (Definition 3.3, Remark 3.4, Definition 3.13). |
+| `PLRSMinimality.lean` | Summand minimality for PLRSs with weakly decreasing signatures (sufficiency direction of Theorem 3.14) and scalar $k$-bonacci summand minimality (Corollary 3.15). |
+| `PLRSCounterexamples.lean` | Genuine PLRS counterexample $\sigma = (1, 2)$ ($H_n = 2^{n-1}$) to the converse direction of Theorem 3.14, and non-antitone sharpness witness $\sigma = (1, 3)$ failing summand minimality. |
+| `ComplexityAndMinimality.lean` | Bridges between `Basic`/`SpectralBinet` and `PLRS`, multidimensional vector Zeckendorf summand minimality (Theorem 1.26), and Appendix A complexity bounds for the Anderson–Bicknell-Johnson recursive algorithm (Lemma 1.11), Small Steps algorithm (Proposition 2.5), and Large Steps algorithm (Proposition 2.8 and Section 2.4). |

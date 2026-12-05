@@ -1,0 +1,58 @@
+# Stable Robot Motions on Manifolds: Learning Lyapunov-Constrained Neural Manifold ODEs (`arXiv:2510.05707v1`)
+
+Lean 4 formalization of the mathematical definitions, stability theorems, geometric examples, numerical manifold ODE solver formulations, training losses, and equilibrium-consistency analysis from Boetius, Abdelnaby, Kumar, Leue, Swikir, and Abu-Dakka (`arXiv:2510.05707v1`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+
+## Source & Attribution
+
+- **Title**: *Stable Robot Motions on Manifolds: Learning Lyapunov-Constrained Neural Manifold ODEs*
+- **Author(s)**: David Boetius, Abdelrahman Abdelnaby, Ashok Kumar, Stefan Leue, Abdalla Swikir, Fares J. Abu-Dakka
+- **Copyright**: Copyright © 2025 David Boetius, Abdelrahman Abdelnaby, Ashok Kumar, Stefan Leue, Abdalla Swikir, Fares J. Abu-Dakka (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2510.05707 (`arXiv:2510.05707v1`); arXiv cs.RO (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Scope**: All mathematical definitions and claims in the compiled TeX source (`root.tex`, `arXiv:2510.05707v1`) are formalized:
+  - Manifold Lie derivatives, ambient tangent projections, quasi-global and exponential stability (Definition 1), the C¹ smoothed ReLU σ, the sNMODE base field g, invertible feature map F, Lyapunov candidate V, and Lyapunov-projected vector field f (Sections 3.1–3.2, 4.1).
+  - Theorem 1 and Theorem 2 with the sharp exponential decay rate α / p (α / 2 for p = 2), explicit nonvanishing-gradient and global Lipschitz hypotheses, singular-locus avoidance on Riemannian manifolds, and joint non-vacuity domain witnesses on ℝ³ and geodesic S³ (Sections 3.2, 4.1–4.2).
+  - Unit quaternion sphere S³ geometry (Section 3.1, Example 1), numerical MODE solvers (TS, Exp-Step, Dynamic-Chart; Section 3.3), Manek–Kolter equilibrium shift / discontinuity / Euler chattering vs. sNMODE continuity restoration (Section 4.3, Figure 3), training losses (ℒ_tangents, ℒ_MS, ℒ_V; Section 4.4), experimental manifolds (S²₊₊, ℝ³ × S³, (ℝ³ × S³)^L; Sections 5.1, 5.5), and the continuous piecewise-linear LASA target ODE (Section 5.1).
+  - Three compiling counterexamples documenting statement refinements in Theorems 1 and 2 (see `## Formalization Notes` below and [ErrataCounterexamples.lean](Papers/arxiv_2510_05707/ErrataCounterexamples.lean)).
+- **Non-theorem experimental boundary**: Empirical neural network training experiments, Optuna hyperparameter sweeps, runtime benchmarks, and RoboTasks9 / Franka Emika Panda robot hardware evaluations in Section 5 are empirical evaluations rather than mathematical theorems; for the continuous LASA transfer ODE of Section 5.1, the target velocity field and its continuity/knot interpolation are formalized.
+
+## Formalization Notes
+
+All notes below refer to the compiled LaTeX source `root.tex` (`arXiv:2510.05707v1`). Each point is accompanied by a compiling counterexample in [ErrataCounterexamples.lean](Papers/arxiv_2510_05707/ErrataCounterexamples.lean) and a sharp repaired formulation in [LyapunovStability.lean](Papers/arxiv_2510_05707/LyapunovStability.lean) and [StableNMODE.lean](Papers/arxiv_2510_05707/StableNMODE.lean).
+
+1. **Exponential decay rate in Theorems 1 and 2 (Theorem 1, `root.tex:404-409`; Theorem 2, `root.tex:780-784`)**
+   - *Source statement*: Theorem 1 assumes ℒ_f V(x) ≤ −α V(x) with α > 0 and c₁ d_M(x, x_e)^p ≤ V(x) ≤ c₂ d_M(x, x_e)^p (p > 0), and concludes that x_e is α-exponentially stable. Theorem 2 (p = 2) inherits the same α-exponential stability conclusion.
+   - *Mathematical divergence*: Integrating ℒ_f V ≤ −α V gives V(ξ(t)) ≤ e^(−α t) V(x₀); applying the p-th-power distance bounds yields
+     $$d_{\mathcal{M}}(\xi(t), x_e) \le \left(\frac{c_2}{c_1}\right)^{1/p} e^{-(\alpha / p) t}\, d_{\mathcal{M}}(x_0, x_e),$$
+     so the guaranteed exponential decay rate is α / p (α / 2 in Theorem 2 where p = 2), not α when p > 1.
+   - *Counterexample*: `Papers.arxiv_2510_05707.erratum_exp_rate_counterexample` ([ErrataCounterexamples.lean](Papers/arxiv_2510_05707/ErrataCounterexamples.lean)) exhibits M = ℝ, x_e = 0, V(x) = x² (p = 2, c₁ = c₂ = 1), h(x) = −x, α = 2, and E_sing = ∅, where f(x) = g(x) = −x, ℒ_f V(x) = −2 V(x), and `IsAlphaExpStable 𝓘(ℝ) f 0 1` holds (α / 2 = 1), while `IsAlphaExpStable 𝓘(ℝ) f 0 2` fails along ξ(t) = x₀ e^(−t).
+   - *Formalized repair*: `lyapunov_isQuasiGloballyStableWith` and `lyapunov_isAlphaExpStable` prove rate α / p (with `lyapunov_isAlphaExpStable_of_p_le_one` recovering rate α when p ≤ 1), and `sNMODE_isAlphaExpStable_global` / `sNMODE_isAlphaExpStable_of_singularity` prove rate α / 2.
+
+2. **Nonvanishing gradient hypothesis in Section 4.1 and Theorem 2 (`root.tex:764, 780-808`)**
+   - *Source statement*: Section 4.1 notes at `root.tex:736` that ∇_x^M V(x) ≠ 0 is required on M \ {x_e}, states at `root.tex:764` that invertibility of F and convexity of C ensure ∇_x^M V(x) ≠ 0 on ℝ^m \ {x_e}, and omits a nonvanishing-gradient hypothesis from the statement of Theorem 2 (`root.tex:780-784`) while canceling ‖∇_x^M V(x)‖_x² in `root.tex:804`.
+   - *Mathematical divergence*: Smoothness, injectivity, and global Lipschitzness of F(x) = [H(x), x]ᵀ together with smoothness, global Lipschitzness, and strict convexity of C (with unique minimum at F(x_e)) do not prevent ∇_x^M V(x) from vanishing away from x_e. On a plateau where C(F(x)) decreases at a rate canceling +ε d_M(x, x_e)², ∇V = 0, so f = g by the 0 / 0 = 0 convention (`root.tex:773`), and ℒ_f V(x) = 0 > −α V(x).
+   - *Counterexample*: `Papers.arxiv_2510_05707.erratum_grad_vanish_and_stability_counterexample` ([ErrataCounterexamples.lean](Papers/arxiv_2510_05707/ErrataCounterexamples.lean)) constructs a compactly supported C^∞ Lipschitz function H_net : ℝ → ℝ with H_net(0) = 0, F = `featureLift` H_net, the C^∞ 1-Lipschitz strictly convex function C(y) = √(1 + ‖y‖²) − 1 (C(F(0)) = 0), h ≡ 0, ε = 1/4, and α = 1. Every architecture assumption holds globally, yet V ≡ 19/2 on [1, 2], so ∇V = 0, ℒ_f V = 0 > −V on [1, 2], and `IsAlphaExpStable 𝓘(ℝ) f 0 1` fails.
+   - *Formalized repair*: `sNMODE_isQuasiGloballyStableWith_global` and `sNMODE_isQuasiGloballyStableWith_of_singularity` explicitly assume ∇_x^M V(x) ≠ 0 for x ∉ {x_e} ∪ E_sing.
+
+3. **Global Lipschitz condition on C and cut-locus singularities E_sing (`root.tex:756, 774, 794, 796`)**
+   - *Source statement*: `root.tex:756` states C is a smooth convex neural network (omitting global Lipschitzness, which `root.tex:796` invokes via Manek and Kolter (2019) to obtain V(x) ≤ c₂ d_M(x, x_e)²), and `root.tex:774, 794` handle isolated points E where ∇V is undefined by setting f = 0 on E and invoking Theorem 1 (which assumes V is globally C¹).
+   - *Mathematical divergence*: Smoothness and convexity of C alone do not imply a global quadratic upper bound V(x) ≤ c₂ d_M(x, x_e)² on unbounded manifolds, and cut-locus singularities such as −x_e on S³ (where d_{S³}(x, x_e)² is continuous but not differentiable) violate the global C¹ hypothesis of Theorem 1 without an explicit singularity-avoidance argument showing forward trajectories cannot enter E_sing.
+   - *Counterexample*: `Papers.arxiv_2510_05707.erratum_convex_nonlipschitz_counterexample` ([ErrataCounterexamples.lean](Papers/arxiv_2510_05707/ErrataCounterexamples.lean)) exhibits M = ℝ, x_e = 0, F(x) = (0, x), and the C^∞ convex function C(y) = y₂⁴ (strictly convex in y₂, C(F(0)) = 0), for which no c₂ ∈ ℝ satisfies V(x) ≤ c₂ d(x, 0)² for all x ∈ ℝ.
+   - *Formalized repair*: `sNMODE_lyapunovCandidate_le_mul_dist_sq` and Theorem 2 ([StableNMODE.lean](Papers/arxiv_2510_05707/StableNMODE.lean)) assume explicit Lipschitz bounds on ι, H_net, and C. For Theorem 1 ([LyapunovStability.lean](Papers/arxiv_2510_05707/LyapunovStability.lean)), `avoid_singularity_of_isLocalMax` and `lyapunov_isQuasiGloballyStableWith_of_singularity` extend stability to singular loci of positive local maxima, while `avoid_singularity_of_locallyLipschitz` and `lyapunov_isQuasiGloballyStableWith_of_locallyLipschitz` prove forward-trajectory avoidance on Riemannian manifolds directly from f = 0 on E_sing and local Lipschitzness of V (with no local-maximum hypothesis); `sNMODE_isQuasiGloballyStableWith_of_singularity` ([StableNMODE.lean](Papers/arxiv_2510_05707/StableNMODE.lean)) and `sNMODE_s3_joint_witness` ([SphereWitness.lean](Papers/arxiv_2510_05707/SphereWitness.lean)) instantiate this on geodesic S³ with E_sing = {−x_e} and non-constant H_net, C.
+
+## Module Map
+
+- [Papers/arxiv_2510_05707.lean](Papers/arxiv_2510_05707/): Root umbrella module re-exporting all eight component modules.
+- [Defs.lean](Papers/arxiv_2510_05707/Defs.lean): Lie derivatives, ambient tangent orthogonal projection, Definition 1, smoothed ReLU, and sNMODE architecture definitions (`baseVectorField`, `featureLift`, `lyapunovCandidate`, `stableVectorField`).
+- [LyapunovStability.lean](Papers/arxiv_2510_05707/LyapunovStability.lean): Integral-curve exponential decay, Theorem 1 with sharp rate α / p, and singular-locus avoidance theorems.
+- [SphereAndSolvers.lean](Papers/arxiv_2510_05707/SphereAndSolvers.lean): Unit quaternion sphere S³ exponential map, Riemannian gradient, Lie derivative, geodesic distance, and TS / Exp-Step / DC numerical solvers.
+- [LossesAndManifolds.lean](Papers/arxiv_2510_05707/LossesAndManifolds.lean): Three-stage training losses, S²₊₊ affine-invariant trace metric and Lyapunov bounds, `PoseManifold` / `MultiPoseManifold` dimensions, and the LASA piecewise-linear velocity ODE.
+- [EquilibriumAnalysis.lean](Papers/arxiv_2510_05707/EquilibriumAnalysis.lean): Manek–Kolter (2019) equilibrium failure, discontinuity at x_e, Euler sign-flip chattering in ℝ², and sNMODE continuity restoration.
+- [StableNMODE.lean](Papers/arxiv_2510_05707/StableNMODE.lean): sNMODE equilibrium consistency, Lyapunov projection inequality, Theorem 2 with repaired rate α / 2 in global and singular-locus forms, and the joint non-vacuity witness on ℝ³.
+- [SphereWitness.lean](Papers/arxiv_2510_05707/SphereWitness.lean): Joint non-vacuity domain witness on geodesic S³ with cut-locus singularity E_sing = {−x_e} (`sNMODE_s3_joint_witness`).
+- [ErrataCounterexamples.lean](Papers/arxiv_2510_05707/ErrataCounterexamples.lean): Compiling counterexamples on ℝ and `WithLp 2 (ℝ × ℝ)` accompanying `## Formalization Notes`.

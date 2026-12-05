@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2505_06769"
+  description: "Lean 4 formalization of \"Value Iteration with Guessing for Markov Chains and Markov Decision Processes\" (arxiv:2505.06769)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Value Iteration with Guessing for Markov Chains and Markov Decision Processes"
+    authors:
+      - "Krishnendu Chatterjee"
+      - "Mahdi JafariRaviz"
+      - "Raimundo Saona"
+      - "Jakub Svoboda"
+    id: "arxiv:2505.06769"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.06769"
+    source_category: "arxiv"
+    arxiv: "2505.06769"
+    arxiv_version: "v2"
+    submitted_date: "2025-05-10"
+    updated_date: "2025-05-13"
+    doi: "10.1007/978-3-031-90653-4_11"
+    venue: "Published (cs.AI, DOI 10.1007/978-3-031-90653-4_11)"
+
+classification:
+  arxiv:
+    - "cs.AI"
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

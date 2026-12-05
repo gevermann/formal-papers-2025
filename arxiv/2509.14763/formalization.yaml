@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2509_14763"
+  description: "Lean 4 formalization of \"Large-order perturbation theory of linear eigenvalue problems\" (arXiv:2509.14763)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Large-order perturbation theory of linear eigenvalue problems"
+    authors:
+      - "Stephen Jonathan Chapman"
+    id: "https://arxiv.org/abs/2509.14763"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.14763"
+    source_category: "arxiv"
+    arxiv: "2509.14763"
+    arxiv_version: "v2"
+    submitted_date: "2026-02-03"
+    updated_date: "2026-02-04"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CA"
+    - "gr-qc"
+    - "quant-ph"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

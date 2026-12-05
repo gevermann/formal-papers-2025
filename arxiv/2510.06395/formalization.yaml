@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.06395"
+  description: "Lean 4 formalization of \"A Flux-Tunable Discrete Angular Filter\" (arXiv:2510.06395)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Flux-Tunable Discrete Angular Filter"
+    authors:
+      - "Tristan Lawrie"
+      - "Oliver M. Brown"
+    id: "https://arxiv.org/abs/2510.06395"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.06395"
+    source_category: "arxiv"
+    arxiv: "2510.06395"
+    arxiv_version: "v2"
+    submitted_date: "2025-12-22"
+    updated_date: "2025-12-23"
+    doi: "10.12693/APhysPolA.148.S25"
+    venue: "Acta Physica Polonica A, Vol. 148, No. 5 (2025)"
+    note: "source_tarball_sha256=e3911b2663503efdf38668407076e0b2ad876a325c3574596eb063e486b48ca7"
+
+classification:
+  arxiv:
+    - "physics.app-ph"
+    - "math-ph"
+    - "math.MP"
+    - "physics.optics"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

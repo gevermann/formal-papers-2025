@@ -1,0 +1,52 @@
+# Formalization of *On a theorem of Nikol'skii* (`arXiv:2509.16344`)
+
+## Formalization Notes
+
+All references below are to the compiled text of `On__a__Thm__of__Nikol_skii.tex` (`arXiv:2509.16344`).
+
+1. **Lemma 1.1 (`On__a__Thm__of__Nikol_skii.tex:115-119`) — strict positivity of $\lambda$ when $d_n = 0$ and closure hypothesis**:
+   - *Discrepancy*: The statement allows $d_n \ge 0$ (including $d_n = 0$) while asserting $x - \lambda z \in Y_n$ for some strictly positive $\lambda > 0$. When $d_n = 0$ and $Y_n$ is closed (or $z \notin \overline{Y_n}$), $\rho(x, Y_n) = 0$ forces $x \in Y_n$, so $x - \lambda z \in Y_n$ implies $\lambda z \in Y_n$ and hence $\lambda = 0$, contradicting $\lambda > 0$. In addition, for arbitrary (non-closed) strictly nested subspaces, $\rho(x, Y_k) = d_k$ and $x - \lambda z \in Y_n$ fail if $z \in \overline{Y_n} \setminus Y_n$ or $Y_{k+1} \subseteq \overline{Y_k}$ (the same closure obstruction discussed by the authors at line 153 and Example 1.4).
+   - *Formal counterexamples*: `Papers.arxiv_2509_16344.lemma1_counterexample_lambda_pos_when_dn_zero` (in $X = \mathbb{R}$, $Y_0 = \{0\}$, $z = 1$, $d_0 = 0$), `Papers.arxiv_2509_16344.lemma1_counterexample_nonclosed`, and its concrete witness in $L^\infty[0, 1]$ with $Y = \text{polynomials}$ and $z \in C[0, 1] \setminus Y$ (`Papers.arxiv_2509_16344.lemma1_counterexample_nonclosed_witness`).
+   - *Repair*: Conclude $\lambda \ge 0$ with $d_n > 0 \to \lambda > 0$, and assume $\overline{Y_k} \subsetneq Y_{k+1}$ and $z \notin \overline{Y_n}$ in the non-proximinal case (for proximinal subspaces, closedness is automatic). Proved in `Papers.arxiv_2509_16344.finite_bernstein_lethargy_strict` and `Papers.arxiv_2509_16344.finite_bernstein_lethargy_proximinal`.
+
+2. **Theorem 1.2 (`On__a__Thm__of__Nikol_skii.tex:126-141`) — omitted monotonicity, strict prefix decrease, and closure hypotheses**:
+   - *Discrepancy*: The literal statement does not state that $\{d_n\}$ is nonnegative, antitone, and strictly decreasing on positive values for $n < n_0$, nor does it state $\overline{Y_n} \subsetneq Y_{n+1}$ inside the theorem statement (though the authors note the closure condition at line 153 and Example 1.4). First, if $d_0 < d_1$, no $x \in X$ can satisfy $\rho(x, Y_n) = d_n$ because $Y_0 \subseteq Y_1$ implies $\rho(x, Y_1) \le \rho(x, Y_0)$. Second, even for closed strictly nested subspaces in a non-reflexive Banach space such as $C_0(\mathbb{N}, \mathbb{R})$ and a nonnegative antitone null sequence $\{d_n\}$ satisfying Borodin's condition from $n_0$, the conclusion fails without strict decrease on positive prefix terms $n < n_0$ (for instance, Nikol'skii's Theorem 1.7 produces a finite prefix with $d_0 = d_1 = \rho_0 > 0$ and $d_n = 0$ for $n \ge 2$, which vacuously satisfies Borodin's tail condition for $n_0 = 2$ yet is unrealizable).
+   - *Formal counterexamples*: `Papers.arxiv_2509_16344.borodin_theorem_one_counterexample_nonmonotone`, `Papers.arxiv_2509_16344.borodin_theorem_one_counterexample_nonmonotone_witness` (concrete closed-subspace witness in $C_0(\mathbb{N}, \mathbb{R})$), and `Papers.arxiv_2509_16344.borodin_theorem_one_counterexample_non_strict` (concrete antitone nonnegative null sequence satisfying `SatisfiesBorodinCondition d n₀` on closed strictly increasing subspaces of $C_0(\mathbb{N}, \mathbb{R})$ with no realizing vector).
+   - *Repair*: Assume $\overline{Y_n} \subsetneq Y_{n+1}$ and that $\{d_n\}$ is nonnegative, antitone, and strictly decreasing on positive values (together with Borodin's tail condition from $n_0$). Proved in `Papers.arxiv_2509_16344.borodin_theorem_one`.
+
+3. **Definition 1.6 (`On__a__Thm__of__Nikol_skii.tex:221-226`) — index range omission ($n = 0$)**:
+   - *Discrepancy*: Line 224 quantifies over $e_0 \ge e_1 \ge \dots \ge e_N$ but writes $\rho(x, Y_n) = e_n$ for $n = 1, 2, \dots, N$ (omitting $n = 0$), whereas the proof of Theorem 1.7 (lines 235, 263) and line 322 require $\rho(x, Y_0) = \|x\| = e_0$ as well.
+   - *Resolution*: Both the intended definition including $n = 0$ (`Papers.arxiv_2509_16344.HasPropertyBf`) and the literal $n = 1, \dots, N$ variant (`Papers.arxiv_2509_16344.HasPropertyBfFromOne`) are formalized and proved equivalent to reflexivity (`Papers.arxiv_2509_16344.nikolskii_theorem` and `Papers.arxiv_2509_16344.nikolskii_theorem_from_one`).
+
+4. **Theorem 1.8 and its proof (`On__a__Thm__of__Nikol_skii.tex:324-342`) — codimension-$1$ kernel chain obstruction, missing absolute value, and dense-union separability**:
+   - *Discrepancy (proof chain)*: Lines 331–334 take $Y_1 = \{0\} \subset Y_2 = \ker(f)$ for a nonzero functional $f \in X^*$ and invoke Property $(B)$ for a sequence $\{d_n\}$ ($d_1 = d_2 = 1$, $d_n \to 0$). Since $\ker(f)$ has codimension $1$ in $X$, any subspace strictly containing $\ker(f)$ equals $X$, so no strictly increasing infinite chain $Y_1 \subsetneq Y_2 \subsetneq Y_3 \subsetneq \dots$ can have $Y_2 = \ker(f)$. Also, line 339 omits absolute values in $\rho(x, \ker f) = |f(x)|/\|f\|$.
+   - *Formal obstruction*: `Papers.arxiv_2509_16344.no_strictMono_chain_with_ker` (and exact formula `StrongDual.infDist_ker_eq_norm_div`).
+   - *Repair & scope*:
+     - Without the dense-union restriction (`HasPropertyB`), Property $(B)$ implies Property $(B_f)$ and hence reflexivity for every Banach space $X$ (`Papers.arxiv_2509_16344.surjective_of_hasPropertyB`).
+     - With the dense-union restriction (`HasPropertyBDense`), Property $(B)$ implies reflexivity for every separable Banach space $X$ (`Papers.arxiv_2509_16344.surjective_of_hasPropertyBDense`); for arbitrary non-separable Banach spaces, the existence of a strictly increasing sequence of closed subspaces with dense union is equivalent to the open separable quotient problem (Saxon–Wilansky, 1977).
+     - The paper's two-subspace $\ker(f)$ norm-attainment mechanism is formalized as `Papers.arxiv_2509_16344.forall_isNormAttaining_of_hasPropertyBPair` and `Papers.arxiv_2509_16344.surjective_of_hasPropertyBPair` (for separable Banach spaces, matching the cited 1957 theorem of James).
+
+## Source & Attribution
+
+- **Title**: *On a theorem of Nikol'skii*
+- **Author(s)**: Asuman G. Aksoy, Qidi Peng
+- **Copyright**: Copyright © 2025 Asuman G. Aksoy, Qidi Peng (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2509.16344 (`arXiv:2509.16344`); arXiv math.FA (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+This formalization covers all compiled mathematical definitions, lemmas, propositions, examples, and theorems in `On__a__Thm__of__Nikol_skii.tex` (compiled lines 1–346; lines 348–1142 are excluded by `\iffalse...\fi` in the source TeX), proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems. Minor discrepancies in the compiled source statements and proofs, together with their verified Lean counterexamples and adjusted formulations, are documented in `## Formalization Notes`.
+
+Supporting reusable functional-analysis results (hyperplane distance formula, proximinality of kernels via norm attainment, Simons's boundary inequality, James's 1957 reflexivity theorem for separable Banach spaces, and Hirschfeld's proximinality characterization of reflexivity for arbitrary Banach spaces) are proved under standard Lean axioms in `PaperLib/Analysis/Normed/JamesReflexivity.lean`.
+
+## Module Map
+
+- `Papers/arxiv_2509_16344.lean`: Top-level export module (`Papers.arxiv_2509_16344`).
+- `Papers/arxiv_2509_16344/Defs.lean`: Definitions of `HasPropertyE`, `HasPropertyBf`, `HasPropertyBfFromOne`, `HasPropertyB`, `HasPropertyBDense`, `HasPropertyBPair`, and `SatisfiesBorodinCondition`; distance-to-subspace properties (§1.2) and relative proximinality distance attainment (Eq. `(1.4)` / `\label{Yn'}`).
+- `Papers/arxiv_2509_16344/Lethargy.lean`: Finite-system Bernstein lethargy (Lemma 1.1: `finite_bernstein_lethargy_strict`, `finite_bernstein_lethargy_proximinal`, finite-dimensional and reflexive corollaries), Borodin's sequence-condition theorem (Theorem 1.2: `borodin_theorem_one`, plus $(2+\varepsilon)^{-n}$ and $2^{-n}$ remarks), Borodin's subspace-condition theorem (Theorem 1.3: `borodin_theorem_two`), and formalization notes counterexamples.
+- `Papers/arxiv_2509_16344/Examples.lean`: Example 1.4 in $L^\infty[0, 1]$ (`contToLinfty`, `contSubspaceLinfty`, `polySubspaceLinfty`, `exampleSubspace`, Weierstrass closure, cases (a) and (b), non-vacuity step-function witness, failure of Bernstein lethargy for non-constant sequences, and concrete non-closed Lemma 1.1 counterexample `lemma1_counterexample_nonclosed_witness`).
+- `Papers/arxiv_2509_16344/Reflexivity.lean`: Hirschfeld's theorem (Theorem 1.5: `hirschfeld_theorem` + witnesses on $\mathbb{R}^2$ and $C_0(\mathbb{N}, \mathbb{R})$), Nikol'skii's characterization of reflexivity via Property $(B_f)$ (Theorem 1.7: `nikolskii_theorem` and `nikolskii_theorem_from_one`), Property $(B)$ reflexivity implications (Theorem 1.8: `surjective_of_hasPropertyB`, `surjective_of_hasPropertyBDense` for separable Banach spaces, `forall_isNormAttaining_of_hasPropertyBPair`, `surjective_of_hasPropertyBPair`, and the codimension-$1$ kernel obstruction `no_strictMono_chain_with_ker`), and concrete $C_0(\mathbb{N}, \mathbb{R})$ counterexamples for Theorem 1.2 (`borodin_theorem_one_counterexample_non_strict`, `borodin_theorem_one_counterexample_nonmonotone_witness`).
+- `## Formalization Notes`: Detailed formalization notes for compiled source discrepancies.

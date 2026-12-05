@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.16193"
+  description: "Lean 4 formalization of \"Emergence of higher-order interactions in systems of coupled Kuramoto oscillators with time delay\" (arXiv:2512.16193)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Emergence of higher-order interactions in systems of coupled Kuramoto oscillators with time delay"
+    authors:
+      - "Narumi Fujii"
+      - "Keisuke Taga"
+      - "Riccardo Muolo"
+      - "Bob Rink"
+      - "Hiroya Nakao"
+    id: "https://arxiv.org/abs/2512.16193"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.16193"
+    source_category: "arxiv"
+    arxiv: "2512.16193"
+    arxiv_version: "v2"
+    submitted_date: "2026-06-23"
+    updated_date: "2026-07-13"
+    doi: "10.1103/s2n5-4ps2"
+    note: "source_tarball_sha256=012c6f862e6c909cb42e4ea47f180b8bd6cd88cd38db13e0fef12ad3e320037b"
+
+classification:
+  arxiv:
+    - "nlin.AO"
+    - "cond-mat.stat-mech"
+    - "math-ph"
+    - "math.DS"
+    - "math.MP"
+    - "nlin.PS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

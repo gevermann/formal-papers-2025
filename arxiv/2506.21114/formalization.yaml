@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.21114"
+  description: "Lean 4 formalization of \"Proof verification by polynomial fingerprinting\" (arXiv:2506.21114)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Proof verification by polynomial fingerprinting"
+    authors:
+      - "Mihai Prunescu"
+    id: "https://arxiv.org/abs/2506.21114"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.21114"
+    source_category: "arxiv"
+    arxiv: "2506.21114"
+    arxiv_version: "v5"
+    doi: "10.4204/EPTCS.427.3"
+    venue: "EPTCS 427, 2025, pp. 33-43"
+    note: "source_tarball_sha256=b53410fc43210613bde61d7d4c63e530fb242109e728f14bcc066b6bb1a0e9d3"
+
+classification:
+  arxiv:
+    - "math.LO"
+    - "cs.CR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

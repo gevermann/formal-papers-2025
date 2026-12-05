@@ -1,0 +1,1459 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Tobias Köppl, René Zander, Louis Henkel,
+   Nikolay Tcholtchev, "A parameter study for LLL and BKZ with application to shortest vector
+   problems", arXiv:2502.05160, https://arxiv.org/abs/2502.05160. Original paper copyright (c)
+   2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
+public import CslibFrontier.Algorithms.LatticeReduction.LLL
+public import CslibFrontier.Algorithms.LatticeReduction.Reduced
+public import CslibFrontier.Crypto.Computational.Lattice.ShortestVector
+public import CslibFrontier.Foundations.Analysis.InnerProductSpace.GramSchmidtOrtho
+public import CslibFrontier.Foundations.Analysis.Lattice.Minimum
+public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Papers.arxiv_2502_05160.BaiGalbraith
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Lattice Reduction: Unimodular Invariance, LLL, and BKZ Bounds
+
+Formalizes Section 3 (`main.tex:200-218`) and the LLL/BKZ success criterion from the abstract
+(`main.tex:108`) of `arXiv:2502.05160`:
+
+1. **Unimodular invariance and infinitude of bases (`main.tex:202`)**: Every lattice
+   `Λ(B) = span_ℤ(range b)` is invariant under `U ∈ GL_n(ℤ)` (`det U = ±1`), linear independence
+   is preserved, every lattice of dimension `n > 1` has infinitely many bases, and (sharpness) a
+   `1`-dimensional lattice has only two bases `{b, -b}`.
+2. **`γ`-SVP and the LLL bound (`main.tex:204-211`)**: Reuses `Cslib.Crypto.SVP.IsSolution`,
+   `Cslib.Algorithms.LatticeReduction.IsReduced`, and `Cslib.Algorithms.LatticeReduction.lllWith`
+   to prove the exact parameter-dependent LLL bound
+   `‖b₁‖ ≤ (δ - 1/4)^((1 - n) / 2) * λ₁(Λ)` for `δ ∈ (1/4, 1]`, plus the executable `lllWith`
+   algorithm theorem (including the Section 4.1 parameter `δ = 0.99` applied to Bai–Galbraith
+   bases).
+3. **Hermite's constant `γ_β` and the BKZ bound (`main.tex:213-217`)**: Defines Hermite's
+   constant `γ_β = sup_L λ₁(L)² / det(L)^{2/β}` over full-rank discrete lattices in
+   `EuclideanSpace ℝ (Fin β)`, proves `1 ≤ γ_β ≤ β` (using Minkowski's bound from
+   `CslibFrontier.Foundations.Analysis.Lattice.Minimum`), defines orthogonal block projections and
+   `β`-BKZ-reduced bases (`IsBKZReduced`), and proves the exact BKZ approximation bound
+   `‖b₁‖ ≤ γ_β ^ ((n - 1) / (β - 1)) * λ₁(Λ)` for all `n ≥ 1` and `β ≥ 2` (plus a non-degenerate
+   non-orthogonal `ℝ³` witness).
+
+## Main definitions
+
+* `Papers.arxiv_2502_05160.latticeSpan`: the integer lattice `Λ(B) = span_ℤ(range b)`.
+* `Papers.arxiv_2502_05160.unimodularTransform`: column action `B U` of an integer matrix `U`.
+* `Papers.arxiv_2502_05160.hermiteConstant`: Hermite's constant `γ_β`.
+* `Papers.arxiv_2502_05160.orthProjPrefix`: orthogonal projection `π_i` onto
+  `(span_ℝ {b_j | j < i})ᗮ`.
+* `Papers.arxiv_2502_05160.projectedBlockLattice`: the projected block lattice `L_{[i, k]}`.
+* `Papers.arxiv_2502_05160.IsBKZReduced`: `(β, δ)`-BKZ basis reduction predicate.
+
+## Main results
+
+* `Papers.arxiv_2502_05160.isUnit_intMatrix_iff_det_eq_pm_one`: `U ∈ GL_n(ℤ) ↔ det U = ±1`.
+* `Papers.arxiv_2502_05160.latticeSpan_unimodularTransform`: `Λ(B U) = Λ(B)` for `det U = ±1`.
+* `Papers.arxiv_2502_05160.infinite_bases_of_one_lt_dim`: every lattice of dimension `n > 1`
+  has infinitely many bases (`main.tex:202`).
+* `Papers.arxiv_2502_05160.lll_first_vector_bound`: `‖b₀‖ ≤ (δ - 1/4)^((1 - n) / 2) * λ₁(Λ)`
+  (`main.tex:210`).
+* `Papers.arxiv_2502_05160.lllWith_solves_svp`: algorithmic `γ`-SVP guarantee for `lllWith δ`.
+* `Papers.arxiv_2502_05160.one_le_hermiteConstant`, `hermiteConstant_le_dim`: `1 ≤ γ_β ≤ β`.
+* `Papers.arxiv_2502_05160.bkz_first_vector_bound`: `‖b₀‖ ≤ γ_β ^ ((n - 1) / (β - 1)) * λ₁(Λ)`
+  (`main.tex:214`).
+* `Papers.arxiv_2502_05160.bkz_nonvacuity`: concrete non-orthogonal `ℝ³` witness for
+  `IsBKZReduced`.
+-/
+
+public section
+
+namespace Papers.arxiv_2502_05160
+
+open scoped Matrix RealInnerProductSpace
+open InnerProductSpace Cslib.Algorithms.LatticeReduction
+
+/-! ### Lattices, unimodular invariance, and infinitely many bases (`main.tex:202`) -/
+
+/-- The lattice `Λ(B) = { ∑_i x_i b_i | x_i ∈ ℤ }` generated by a family `b : Fin n → E`
+(`main.tex:202`). -/
+def latticeSpan {E : Type*} [AddCommGroup E] {n : ℕ} (b : Fin n → E) :
+    Submodule ℤ E :=
+  Submodule.span ℤ (Set.range b)
+
+/-- Action of an integer matrix `U : Matrix (Fin n) (Fin n) ℤ` on a basis `b` by column
+combinations `(B U)_j = ∑_i U_{i,j} b_i` (`main.tex:202`). -/
+def unimodularTransform {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+    (b : Fin n → E) (U : Matrix (Fin n) (Fin n) ℤ) : Fin n → E :=
+  fun j ↦ ∑ i : Fin n, (U i j : ℝ) • b i
+
+/-- Right-action identity: `unimodularTransform b 1 = b`. -/
+@[simp] theorem unimodularTransform_one {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+    (b : Fin n → E) :
+    unimodularTransform b 1 = b := by
+  funext j
+  simp only [unimodularTransform, Matrix.one_apply, apply_ite (Int.cast : ℤ → ℝ), Int.cast_one,
+    Int.cast_zero, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
+/-- Associativity of the column action: `(B U) V = B (U V)`. -/
+theorem unimodularTransform_mul {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+    (b : Fin n → E) (U V : Matrix (Fin n) (Fin n) ℤ) :
+    unimodularTransform (unimodularTransform b U) V = unimodularTransform b (U * V) := by
+  funext k
+  simp only [unimodularTransform, Finset.smul_sum, smul_smul, Matrix.mul_apply, Int.cast_sum,
+    Int.cast_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Finset.sum_smul]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [mul_comm]
+
+/-- An integer matrix `U` lies in `GL_n(ℤ)` (`IsUnit U`) if and only if `det U = ±1`
+(`main.tex:202`). -/
+theorem isUnit_intMatrix_iff_det_eq_pm_one {n : ℕ} (U : Matrix (Fin n) (Fin n) ℤ) :
+    IsUnit U ↔ U.det = 1 ∨ U.det = -1 := by
+  rw [Matrix.isUnit_iff_isUnit_det, Int.isUnit_iff]
+
+private theorem latticeSpan_unimodularTransform_le {E : Type*} [AddCommGroup E] [Module ℝ E]
+    {n : ℕ} (b : Fin n → E) (U : Matrix (Fin n) (Fin n) ℤ) :
+    latticeSpan (unimodularTransform b U) ≤ latticeSpan b := by
+  rw [latticeSpan, Submodule.span_le]
+  rintro _ ⟨j, rfl⟩
+  refine Submodule.sum_mem _ fun i _ ↦ ?_
+  rw [Int.cast_smul_eq_zsmul ℝ]
+  exact Submodule.smul_mem _ (U i j) (Submodule.subset_span ⟨i, rfl⟩)
+
+/-- **Unimodular invariance (`main.tex:202`)**: for every `U ∈ GL_n(ℤ)` (`det U = ±1`),
+`Λ(B U) = Λ(B)`. -/
+theorem latticeSpan_unimodularTransform {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+    (b : Fin n → E) {U : Matrix (Fin n) (Fin n) ℤ} (hU : U.det = 1 ∨ U.det = -1) :
+    latticeSpan (unimodularTransform b U) = latticeSpan b := by
+  obtain ⟨u, rfl⟩ := (isUnit_intMatrix_iff_det_eq_pm_one U).2 hU
+  refine le_antisymm (latticeSpan_unimodularTransform_le b (u : Matrix (Fin n) (Fin n) ℤ)) ?_
+  have h1 := latticeSpan_unimodularTransform_le (unimodularTransform b (u : Matrix _ _ ℤ))
+    ((u⁻¹ : (Matrix (Fin n) (Fin n) ℤ)ˣ) : Matrix (Fin n) (Fin n) ℤ)
+  rwa [unimodularTransform_mul, Units.mul_inv, unimodularTransform_one] at h1
+
+private theorem linearIndependent_unimodularTransform_of_isUnit {E : Type*} [AddCommGroup E]
+    [Module ℝ E] {n : ℕ} {b : Fin n → E} (hb : LinearIndependent ℝ b)
+    {u : (Matrix (Fin n) (Fin n) ℤ)ˣ} :
+    LinearIndependent ℝ (unimodularTransform b (u : Matrix (Fin n) (Fin n) ℤ)) := by
+  rw [Fintype.linearIndependent_iff]
+  intro c hc
+  have hsum :
+      ∑ i : Fin n, (∑ j : Fin n, ((u : Matrix (Fin n) (Fin n) ℤ) i j : ℝ) * c j) • b i = 0 := by
+    calc ∑ i : Fin n, (∑ j : Fin n, ((u : Matrix (Fin n) (Fin n) ℤ) i j : ℝ) * c j) • b i
+        = ∑ i : Fin n, ∑ j : Fin n, (((u : Matrix (Fin n) (Fin n) ℤ) i j : ℝ) * c j) • b i :=
+          Finset.sum_congr rfl fun i _ ↦ Finset.sum_smul
+      _ = ∑ j : Fin n, ∑ i : Fin n, (c j * ((u : Matrix (Fin n) (Fin n) ℤ) i j : ℝ)) • b i := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [mul_comm]
+      _ = ∑ j : Fin n, c j • unimodularTransform b (u : Matrix (Fin n) (Fin n) ℤ) j := by
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          simp only [unimodularTransform, Finset.smul_sum, smul_smul]
+      _ = 0 := hc
+  let uℝ : Matrix (Fin n) (Fin n) ℝ := (u : Matrix (Fin n) (Fin n) ℤ).map (Int.castRingHom ℝ)
+  let uInvℝ : Matrix (Fin n) (Fin n) ℝ :=
+    ((u⁻¹ : (Matrix (Fin n) (Fin n) ℤ)ˣ) : Matrix (Fin n) (Fin n) ℤ).map (Int.castRingHom ℝ)
+  have hmul : uℝ *ᵥ c = 0 := by
+    funext i
+    simpa only [uℝ, Matrix.mulVec, dotProduct, Matrix.map_apply, eq_intCast, Pi.zero_apply] using
+      (Fintype.linearIndependent_iff.1 hb) _ hsum i
+  have hinv : uInvℝ * uℝ = 1 := by
+    dsimp only [uInvℝ, uℝ]
+    rw [← Matrix.map_mul, Units.inv_mul]
+    ext i j
+    simp [Matrix.one_apply]
+  have hc0 : c = 0 := by
+    calc c = (1 : Matrix (Fin n) (Fin n) ℝ) *ᵥ c := by simp
+      _ = (uInvℝ * uℝ) *ᵥ c := by rw [hinv]
+      _ = uInvℝ *ᵥ (uℝ *ᵥ c) := by rw [Matrix.mulVec_mulVec]
+      _ = 0 := by rw [hmul, Matrix.mulVec_zero]
+  exact congr_fun hc0
+
+/-- Unimodular transformations preserve `ℝ`-linear independence (`main.tex:202`). -/
+theorem linearIndependent_unimodularTransform_iff {E : Type*} [AddCommGroup E] [Module ℝ E]
+    {n : ℕ} (b : Fin n → E) {U : Matrix (Fin n) (Fin n) ℤ} (hU : U.det = 1 ∨ U.det = -1) :
+    LinearIndependent ℝ (unimodularTransform b U) ↔ LinearIndependent ℝ b := by
+  obtain ⟨u, rfl⟩ := (isUnit_intMatrix_iff_det_eq_pm_one U).2 hU
+  constructor
+  · intro h
+    have h' := linearIndependent_unimodularTransform_of_isUnit h (u := u⁻¹)
+    rwa [unimodularTransform_mul, Units.mul_inv, unimodularTransform_one] at h'
+  · intro hb
+    exact linearIndependent_unimodularTransform_of_isUnit hb (u := u)
+
+/-- Elementary unimodular shear matrix `I + k E_{0, 1}` for `1 < n`. -/
+def shearMatrix {n : ℕ} (hn : 1 < n) (k : ℤ) : Matrix (Fin n) (Fin n) ℤ :=
+  Matrix.of fun i j ↦
+    (if i = j then (1 : ℤ) else 0) + (if i = ⟨0, by omega⟩ ∧ j = ⟨1, hn⟩ then k else 0)
+
+/-- The shear matrix `I + k E_{0, 1}` has inverse `I - k E_{0, 1}`. -/
+theorem shearMatrix_mul_neg {n : ℕ} (hn : 1 < n) (k : ℤ) :
+    shearMatrix hn k * shearMatrix hn (-k) = 1 := by
+  ext i j
+  simp only [Matrix.mul_apply, shearMatrix, Matrix.of_apply, Matrix.one_apply]
+  have h01 : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, hn⟩ := by
+    intro h
+    have hv := congr_arg Fin.val h
+    simp at hv
+  calc ∑ l : Fin n,
+        ((if i = l then (1 : ℤ) else 0) + (if i = ⟨0, by omega⟩ ∧ l = ⟨1, hn⟩ then k else 0)) *
+        ((if l = j then (1 : ℤ) else 0) + (if l = ⟨0, by omega⟩ ∧ j = ⟨1, hn⟩ then -k else 0))
+      = ∑ l : Fin n,
+          ((if i = l then (1 : ℤ) else 0) * (if l = j then (1 : ℤ) else 0) +
+           (if i = l then (1 : ℤ) else 0) * (if l = ⟨0, by omega⟩ ∧ j = ⟨1, hn⟩ then -k else 0) +
+           (if i = ⟨0, by omega⟩ ∧ l = ⟨1, hn⟩ then k else 0) * (if l = j then (1 : ℤ) else 0) +
+           (if i = ⟨0, by omega⟩ ∧ l = ⟨1, hn⟩ then k else 0) *
+             (if l = ⟨0, by omega⟩ ∧ j = ⟨1, hn⟩ then -k else 0)) :=
+        Finset.sum_congr rfl fun _ _ ↦ by ring
+    _ = (if i = j then 1 else 0) := by
+        simp only [Finset.sum_add_distrib]
+        have hsum1 :
+            (∑ l : Fin n, (if i = l then (1 : ℤ) else 0) * (if l = j then (1 : ℤ) else 0)) =
+              if i = j then 1 else 0 := by
+          simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+        have hsum2 :
+            (∑ l : Fin n,
+              (if i = l then (1 : ℤ) else 0) *
+                (if l = ⟨0, by omega⟩ ∧ j = ⟨1, hn⟩ then -k else 0)) =
+              if i = ⟨0, by omega⟩ ∧ j = ⟨1, hn⟩ then -k else 0 := by
+          simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+        have hsum3 :
+            (∑ l : Fin n,
+              (if i = ⟨0, by omega⟩ ∧ l = ⟨1, hn⟩ then k else 0) *
+                (if l = j then (1 : ℤ) else 0)) =
+              if i = ⟨0, by omega⟩ ∧ j = ⟨1, hn⟩ then k else 0 := by
+          simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+        have hsum4 :
+            (∑ l : Fin n,
+              (if i = ⟨0, by omega⟩ ∧ l = ⟨1, hn⟩ then k else 0) *
+                (if l = ⟨0, by omega⟩ ∧ j = ⟨1, hn⟩ then -k else 0)) = 0 := by
+          refine Finset.sum_eq_zero fun l _ ↦ ?_
+          split_ifs with h1 h2
+          · exact absurd (h2.1.symm.trans h1.2) h01
+          · ring
+          · ring
+          · ring
+        rw [hsum1, hsum2, hsum3, hsum4]
+        split_ifs <;> ring
+
+/-- Every shear matrix `shearMatrix hn k` is unimodular (`det = ±1`). -/
+theorem shearMatrix_det_eq_pm_one {n : ℕ} (hn : 1 < n) (k : ℤ) :
+    (shearMatrix hn k).det = 1 ∨ (shearMatrix hn k).det = -1 := by
+  rw [← isUnit_intMatrix_iff_det_eq_pm_one]
+  refine isUnit_iff_exists.2 ⟨shearMatrix hn (-k), shearMatrix_mul_neg hn k, ?_⟩
+  simpa only [neg_neg] using shearMatrix_mul_neg hn (-k)
+
+/-- **Infinitely many lattice bases for `n > 1` (`main.tex:202`)**: every lattice of dimension
+`n > 1` has infinitely many bases. -/
+theorem infinite_bases_of_one_lt_dim {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+    (hn : 1 < n) {b : Fin n → E} (hb : LinearIndependent ℝ b) :
+    {b' : Fin n → E | LinearIndependent ℝ b' ∧ latticeSpan b' = latticeSpan b}.Infinite := by
+  refine Set.infinite_of_injective_forall_mem
+    (f := fun k : ℤ ↦ unimodularTransform b (shearMatrix hn k)) ?_ ?_
+  · intro k₁ k₂ heq
+    have h1 : unimodularTransform b (shearMatrix hn k₁) ⟨1, hn⟩ =
+        unimodularTransform b (shearMatrix hn k₂) ⟨1, hn⟩ := congr_fun heq ⟨1, hn⟩
+    have eval_shear : ∀ k : ℤ,
+        unimodularTransform b (shearMatrix hn k) ⟨1, hn⟩ =
+          b ⟨1, hn⟩ + (k : ℝ) • b ⟨0, by omega⟩ := fun k ↦ by
+      simp only [unimodularTransform, shearMatrix, Matrix.of_apply, Int.cast_add, add_smul,
+        Finset.sum_add_distrib, and_true]
+      have ha :
+          (∑ i : Fin n, ((if i = ⟨1, hn⟩ then (1 : ℤ) else 0 : ℤ) : ℝ) • b i) = b ⟨1, hn⟩ := by
+        simp only [apply_ite (Int.cast : ℤ → ℝ), Int.cast_one, Int.cast_zero, ite_smul, one_smul,
+          zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      have hb' :
+          (∑ i : Fin n, ((if i = ⟨0, by omega⟩ then k else 0 : ℤ) : ℝ) • b i) =
+            (k : ℝ) • b ⟨0, by omega⟩ := by
+        simp only [apply_ite (Int.cast : ℤ → ℝ), Int.cast_zero, ite_smul, zero_smul,
+          Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      rw [ha, hb']
+    rw [eval_shear k₁, eval_shear k₂] at h1
+    have hsmul : ((k₁ - k₂ : ℤ) : ℝ) • b ⟨0, by omega⟩ = 0 := by
+      rw [Int.cast_sub, sub_smul, sub_eq_zero]
+      exact add_left_cancel h1
+    have hnz : b ⟨0, by omega⟩ ≠ 0 := hb.ne_zero ⟨0, by omega⟩
+    have hsub0 : ((k₁ - k₂ : ℤ) : ℝ) = 0 := (smul_eq_zero.1 hsmul).resolve_right hnz
+    exact sub_eq_zero.1 (by exact_mod_cast hsub0)
+  · intro k
+    have hdet := shearMatrix_det_eq_pm_one hn k
+    exact ⟨(linearIndependent_unimodularTransform_iff b hdet).2 hb,
+      latticeSpan_unimodularTransform b hdet⟩
+
+/-- Sharpness for `n = 1`: a `1`-dimensional lattice has only two bases, `b` and `-b`. -/
+theorem eq_or_eq_neg_of_dim_one {E : Type*} [AddCommGroup E] [Module ℝ E]
+    {b b' : Fin 1 → E} (hb : LinearIndependent ℝ b)
+    (hspan : latticeSpan b' = latticeSpan b) :
+    b' = b ∨ b' = -b := by
+  have hb'mem : b' 0 ∈ latticeSpan b := by
+    rw [← hspan]
+    exact Submodule.subset_span ⟨0, rfl⟩
+  have hbmem : b 0 ∈ latticeSpan b' := by
+    rw [hspan]
+    exact Submodule.subset_span ⟨0, rfl⟩
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).1 hb'mem
+  obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).1 hbmem
+  simp only [Fin.sum_univ_one] at hc hd
+  have hprod : ((d 0 * c 0 - 1 : ℤ) : ℝ) • b 0 = 0 := by
+    rw [Int.cast_sub, Int.cast_mul, Int.cast_one, sub_smul, one_smul, mul_smul,
+      Int.cast_smul_eq_zsmul ℝ, Int.cast_smul_eq_zsmul ℝ, hc, hd, sub_self]
+  have h1 : d 0 * c 0 = 1 := by
+    have h0 := (smul_eq_zero.1 hprod).resolve_right (hb.ne_zero 0)
+    exact sub_eq_zero.1 (by exact_mod_cast h0)
+  have hcpm : c 0 = 1 ∨ c 0 = -1 := by
+    rcases Int.mul_eq_one_iff_eq_one_or_neg_one.1 h1 with ⟨_, h⟩ | ⟨_, h⟩
+    · exact Or.inl h
+    · exact Or.inr h
+  rcases hcpm with hc1 | hcm1
+  · left
+    funext i
+    fin_cases i
+    change b' 0 = b 0
+    rw [← hc, hc1, one_zsmul]
+  · right
+    funext i
+    fin_cases i
+    change b' 0 = -b 0
+    rw [← hc, hcm1, neg_one_zsmul]
+
+/-! ### LLL first-vector bound (`main.tex:208-211`) -/
+
+/-- **LLL first-vector bound (`main.tex:210`)**: for `1 ≤ n`, `δ ∈ (1/4, 1]`, and a `δ`-reduced
+family `b : Fin n → E` with `b 0 ≠ 0`, the first vector satisfies
+`‖b₀‖ ≤ (δ - 1/4)^((1 - n) / 2) * λ₁(Λ(b))` and hence solves `γ`-SVP with
+`γ = (δ - 1/4)^((1 - n) / 2)`. -/
+theorem lll_first_vector_bound {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (hn : 1 ≤ n) {δ : ℝ} (hδ : 1 / 4 < δ) (hδ1 : δ ≤ 1)
+    {b : Fin n → E} (hb : IsReduced δ b) (hb0 : b ⟨0, hn⟩ ≠ 0) :
+    Cslib.Crypto.SVP.IsSolution ((δ - 1 / 4) ^ (((1 : ℝ) - n) / 2))
+      (latticeSpan b) (b ⟨0, hn⟩) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  have hmem : b 0 ∈ latticeSpan b := Submodule.subset_span ⟨0, rfl⟩
+  have hL : latticeSpan b ≠ ⊥ := (Submodule.ne_bot_iff _).2 ⟨b 0, hmem, hb0⟩
+  have ha : 0 < δ - 1 / 4 := by linarith
+  have hγpos : 0 < (δ - 1 / 4) ^ (((1 : ℝ) - (m + 1 : ℕ)) / 2) := Real.rpow_pos_of_pos ha _
+  have hγsq :
+      ((δ - 1 / 4) ^ (((1 : ℝ) - (m + 1 : ℕ)) / 2)) ^ 2 = (4 / (4 * δ - 1)) ^ m := by
+    have hexp : (((1 : ℝ) - ((m + 1 : ℕ) : ℝ)) / 2) * 2 = -(m : ℝ) := by
+      push_cast
+      ring
+    rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul ha.le, Nat.cast_ofNat, hexp,
+      Real.rpow_neg ha.le, Real.rpow_natCast, ← inv_pow]
+    congr 1
+    field_simp
+  refine ⟨hmem, hb0, (div_le_iff₀' hγpos).1 <| (ZLattice.le_minimum_iff hL).2 fun x hx hx0 ↦ ?_⟩
+  rw [div_le_iff₀' hγpos]
+  have hsq : ‖b 0‖ ^ 2 ≤ ((δ - 1 / 4) ^ (((1 : ℝ) - (m + 1 : ℕ)) / 2) * ‖x‖) ^ 2 := by
+    rw [mul_pow, hγsq]
+    exact hb.norm_sq_le hδ hδ1 hx hx0
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg hγpos.le (norm_nonneg _)) two_ne_zero).1
+    hsq
+
+/-- **Algorithmic LLL `γ`-SVP guarantee (`main.tex:208-211`)**: on any `n ≥ 1` linearly
+independent integer rows `B` and parameter `δ ∈ (1/4, 1) ∩ ℚ`, the executable algorithm
+`Cslib.Algorithms.LatticeReduction.lllWith δ B` preserves the lattice and its first row solves
+`γ`-SVP with `γ = (δ - 1/4)^((1 - n) / 2)`. -/
+theorem lllWith_solves_svp {d n : ℕ} (hn : 1 ≤ n) {δ : ℚ} (hδ : 1 / 4 < δ) (hδ1 : δ < 1)
+    (B : Vector (Vector ℤ d) n) (hB : LinearIndependent ℝ (realRows B)) :
+    latticeSpan (realRows (lllWith δ B)) = latticeSpan (realRows B) ∧
+    Cslib.Crypto.SVP.IsSolution (((δ : ℝ) - 1 / 4) ^ (((1 : ℝ) - n) / 2))
+      (latticeSpan (realRows B)) (realRows (lllWith δ B) ⟨0, hn⟩) := by
+  have hspan : latticeSpan (realRows (lllWith δ B)) = latticeSpan (realRows B) := by
+    simp only [latticeSpan, span_realRows, span_lllWith]
+  obtain ⟨hred, hli⟩ := isReduced_lllWith (by linarith) hδ1 B hB
+  have hδR : (1 / 4 : ℝ) < (δ : ℝ) := by simpa using Rat.cast_lt (K := ℝ).2 hδ
+  have hδ1R : (δ : ℝ) ≤ 1 := by exact_mod_cast hδ1.le
+  have hsol := lll_first_vector_bound hn hδR hδ1R hred (hli.ne_zero ⟨0, hn⟩)
+  exact ⟨hspan, hspan ▸ hsol⟩
+
+/-- Convert an integer matrix into the `Vector (Vector ℤ d) n` input format of `lllWith`. -/
+def matrixToRowVector {n d : ℕ} (M : Matrix (Fin n) (Fin d) ℤ) : Vector (Vector ℤ d) n :=
+  Vector.ofFn fun i ↦ Vector.ofFn fun j ↦ M i j
+
+/-- `rows (matrixToRowVector M)` recovers `M`. -/
+@[simp] theorem rows_matrixToRowVector {n d : ℕ} (M : Matrix (Fin n) (Fin d) ℤ) :
+    rows (matrixToRowVector M) = M := by
+  funext i j
+  rw [rows_apply]
+  simp [matrixToRowVector]
+
+/-- **LLL with `δ = 0.99` applied to a Bai–Galbraith basis (`main.tex:180-185, 210, 230`)**:
+for any modulus `NeZero q` and integer lifts `A_int`, `t_int` of `A`, `t`, running
+`lllWith (99 / 100)` on the Bai–Galbraith basis matrix preserves `baiGalbraithRealLattice A t`
+and outputs a first vector solving `γ`-SVP with `γ = (99/100 - 1/4)^(-m)`. -/
+theorem lll_baiGalbraith_delta99 {m q : ℕ} [NeZero q]
+    {A : Matrix (Fin m) (Fin m) (ZMod q)} {t : Fin m → ZMod q}
+    (A_int : Matrix (Fin m) (Fin m) ℤ) (t_int : Fin m → ℤ)
+    (hA : A_int.map (Int.cast : ℤ → ZMod q) = A)
+    (ht : (Int.cast ∘ t_int : Fin m → ZMod q) = t) :
+    let Bv := matrixToRowVector (baiGalbraithBasisMatrix q A_int t_int)
+    latticeSpan (realRows (lllWith (99 / 100) Bv)) = baiGalbraithRealLattice A t ∧
+    Cslib.Crypto.SVP.IsSolution
+      (((99 / 100 : ℝ) - 1 / 4) ^ (((1 : ℝ) - (2 * m + 1 : ℕ)) / 2))
+      (baiGalbraithRealLattice A t)
+      (realRows (lllWith (99 / 100) Bv) ⟨0, by omega⟩) := by
+  intro Bv
+  have hrows : realRows Bv =
+      fun i ↦ intToEuclidean (baiGalbraithBasisMatrix q A_int t_int i) := by
+    funext i
+    rw [realRows_eq_intToEuclidean]
+    dsimp only [Bv]
+    rw [rows_matrixToRowVector]
+  have hli : LinearIndependent ℝ (realRows Bv) := by
+    rw [hrows]
+    exact linearIndependent_rows_baiGalbraithBasisMatrix (NeZero.ne q) A_int t_int
+  have hlat : latticeSpan (realRows Bv) = baiGalbraithRealLattice A t := by
+    rw [latticeSpan, hrows, ← baiGalbraithRealLattice_eq_span_rows A_int t_int hA ht]
+  have ⟨hspan, hsol⟩ := lllWith_solves_svp (n := 2 * m + 1) (by omega)
+    (δ := 99 / 100) (by norm_num) (by norm_num) Bv hli
+  rw [hlat] at hspan hsol
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using And.intro hspan hsol
+
+/-- **Abstract success criterion (`main.tex:108`)**: if a reduced basis `b'` of
+`baiGalbraithRealLattice A t` contains `±y` (with `y = baiGalbraithTarget s e`) and `y` achieves
+the lattice minimum, then `b'` contains an exact `1`-SVP solution recovering `(s, e)`. -/
+theorem basis_contains_target_solves_svp {m q : ℕ}
+    {A : Matrix (Fin m) (Fin m) (ZMod q)} {t : Fin m → ZMod q} {s e : Fin m → ℤ}
+    (hlwe : A *ᵥ (Int.cast ∘ s) + (Int.cast ∘ e) = t)
+    (hmin : ‖intToEuclidean (baiGalbraithTarget s e)‖ =
+      ZLattice.minimum (baiGalbraithRealLattice A t))
+    {b' : Fin (2 * m + 1) → Fin (2 * m + 1) → ℤ}
+    (hsucc : ∃ i, b' i = baiGalbraithTarget s e ∨ b' i = -baiGalbraithTarget s e) :
+    ∃ i, Cslib.Crypto.SVP.IsSolution 1 (baiGalbraithRealLattice A t) (intToEuclidean (b' i)) ∧
+      splitHomog (b' i) • splitSecret (b' i) = s ∧
+      splitHomog (b' i) • splitError (b' i) = e := by
+  obtain ⟨i, hi⟩ := hsucc
+  refine ⟨i, ⟨?_, ?_, ?_⟩, ?_, ?_⟩
+  · rcases hi with h | h
+    · exact mem_baiGalbraithRealLattice_iff.2
+        ⟨baiGalbraithTarget s e, baiGalbraithTarget_mem_lattice hlwe, by rw [h]⟩
+    · exact mem_baiGalbraithRealLattice_iff.2
+        ⟨-baiGalbraithTarget s e,
+          Submodule.neg_mem _ (baiGalbraithTarget_mem_lattice hlwe), by rw [h]⟩
+  · intro h0
+    have hz : b' i = 0 := intToEuclidean_injective (by simpa using h0)
+    rcases hi with h | h
+    · exact baiGalbraithTarget_ne_zero s e (h.symm.trans hz)
+    · exact baiGalbraithTarget_ne_zero s e (neg_eq_zero.1 (h.symm.trans hz))
+  · rw [one_mul, ← hmin]
+    rcases hi with h | h
+    · rw [h]
+    · rw [h, map_neg, norm_neg]
+  · rcases hi with h | h <;> simp [h]
+  · rcases hi with h | h <;> simp [h]
+
+/-! ### Hermite's constant `γ_β` (`main.tex:214-215`) -/
+
+/-- The set of normalized squared first minima `λ₁(L)² / det(L)^{2/β}` over all full-rank
+discrete lattices `L` in `EuclideanSpace ℝ (Fin β)`. -/
+def hermiteRatioSet (β : ℕ) : Set ℝ :=
+  {r : ℝ | ∃ (L : Submodule ℤ (EuclideanSpace ℝ (Fin β)))
+    (_ : DiscreteTopology L) (_ : IsZLattice ℝ L),
+    r = ZLattice.minimum L ^ 2 / ZLattice.covolume L ^ ((2 : ℝ) / β)}
+
+/-- **Hermite's constant `γ_β` (`main.tex:215`)**:
+`γ_β = sup { λ₁(L)² / det(L)^{2/β} | L ⊆ ℝ^β full-rank discrete lattice }` for `β ≥ 1`,
+and `0` for `β = 0`. -/
+noncomputable def hermiteConstant (β : ℕ) : ℝ :=
+  if β = 0 then 0 else sSup (hermiteRatioSet β)
+
+private theorem covolume_span_basis_eq_abs_det {β : ℕ}
+    (b : Module.Basis (Fin β) ℝ (EuclideanSpace ℝ (Fin β))) :
+    ZLattice.covolume (Submodule.span ℤ (Set.range b)) =
+      |(Matrix.of fun i j ↦ b i j).det| := by
+  let L := Submodule.span ℤ (Set.range b)
+  let e : (Fin β → ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin β) := (EuclideanSpace.equiv (Fin β) ℝ).symm
+  have hcov :
+      ZLattice.covolume (ZLattice.comap ℝ L e.toLinearMap) = ZLattice.covolume L :=
+    ZLattice.covolume_comap L MeasureTheory.volume MeasureTheory.volume
+      (PiLp.volume_preserving_toLp (Fin β))
+  rw [← hcov]
+  let bL : Module.Basis (Fin β) ℤ L := Module.Basis.span (b.linearIndependent.restrict_scalars' ℤ)
+  let bC := bL.ofZLatticeComap ℝ L e.toLinearEquiv
+  rw [ZLattice.covolume_eq_det _ bC]
+  congr 2
+  ext i j
+  simp only [Matrix.of_apply, Function.comp_apply, bC, Module.Basis.ofZLatticeComap_apply]
+  have hbL : ((bL i : L) : EuclideanSpace ℝ (Fin β)) = b i := by
+    rw [Module.Basis.span_apply]
+  rw [hbL]
+  rfl
+
+/-- `1` belongs to `hermiteRatioSet β` for `1 ≤ β` (realized by the standard integer lattice
+`ℤ^β`). -/
+theorem one_mem_hermiteRatioSet {β : ℕ} (hβ : 1 ≤ β) : (1 : ℝ) ∈ hermiteRatioSet β := by
+  let b : Module.Basis (Fin β) ℝ (EuclideanSpace ℝ (Fin β)) :=
+    (EuclideanSpace.basisFun (Fin β) ℝ).toBasis
+  let L : Submodule ℤ (EuclideanSpace ℝ (Fin β)) := Submodule.span ℤ (Set.range b)
+  refine ⟨L, inferInstance, inferInstance, ?_⟩
+  have hcov : ZLattice.covolume L = 1 := by
+    rw [covolume_span_basis_eq_abs_det b]
+    have hmat : (Matrix.of fun i j : Fin β ↦ b i j) = (1 : Matrix (Fin β) (Fin β) ℝ) := by
+      ext i j
+      simp [b, EuclideanSpace.basisFun_apply, Matrix.one_apply, eq_comm]
+    rw [hmat, Matrix.det_one, abs_one]
+  have hmin : ZLattice.minimum L = 1 := by
+    have h0mem : b ⟨0, hβ⟩ ∈ L := Submodule.subset_span ⟨⟨0, hβ⟩, rfl⟩
+    have h0norm : ‖b ⟨0, hβ⟩‖ = 1 := by
+      simp [b]
+    have h0ne : b ⟨0, hβ⟩ ≠ 0 := by
+      intro h; rw [h, norm_zero] at h0norm; norm_num at h0norm
+    have hLne : L ≠ ⊥ := (Submodule.ne_bot_iff L).2 ⟨b ⟨0, hβ⟩, h0mem, h0ne⟩
+    refine le_antisymm ?_ ((ZLattice.le_minimum_iff hLne).2 fun v hv hv0 ↦ ?_)
+    · exact h0norm ▸ ZLattice.minimum_le_norm h0mem h0ne
+    · obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).1 hv
+      have hcoord : ∀ j : Fin β, (∑ i : Fin β, c i • b i) j = (c j : ℝ) := fun j ↦ by
+        have hcast : (∑ i : Fin β, c i • b i) = ∑ i : Fin β, (c i : ℝ) • b i :=
+          Finset.sum_congr rfl fun i _ ↦ (Int.cast_smul_eq_zsmul ℝ (c i) (b i)).symm
+        rw [hcast]
+        simp only [WithLp.ofLp_sum, Finset.sum_apply, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul,
+          b, OrthonormalBasis.coe_toBasis, EuclideanSpace.basisFun_apply]
+        simp
+      have hex : ∃ j : Fin β, c j ≠ 0 := by
+        by_contra hall
+        push Not at hall
+        apply hv0
+        exact Finset.sum_eq_zero fun j _ ↦ by rw [hall j, zero_zsmul]
+      obtain ⟨j, hj⟩ := hex
+      have hc1 : (1 : ℝ) ≤ |(c j : ℝ)| := by exact_mod_cast Int.one_le_abs hj
+      have hle : |(c j : ℝ)| ≤ ‖∑ i : Fin β, c i • b i‖ := by
+        rw [← hcoord j, ← Real.norm_eq_abs]
+        exact PiLp.norm_apply_le _ j
+      exact hc1.trans hle
+  rw [hmin, hcov, one_pow, Real.one_rpow, div_one]
+
+/-- Every element of `hermiteRatioSet β` is bounded above by `β` (by Minkowski's bound
+`ZLattice.minimum_le_sqrt_mul_covolume_rpow`). -/
+theorem hermiteRatioSet_bddAbove {β : ℕ} (hβ : 1 ≤ β) :
+    ∀ r ∈ hermiteRatioSet β, r ≤ (β : ℝ) := by
+  have : Nonempty (Fin β) := ⟨⟨0, hβ⟩⟩
+  rintro r ⟨L, _, _, rfl⟩
+  have hmin := ZLattice.minimum_le_sqrt_mul_covolume_rpow L
+  rw [Fintype.card_fin] at hmin
+  have hcov : 0 < ZLattice.covolume L := ZLattice.covolume_pos L
+  have hden : 0 < ZLattice.covolume L ^ ((2 : ℝ) / β) := Real.rpow_pos_of_pos hcov _
+  rw [div_le_iff₀ hden]
+  have hsq : ZLattice.minimum L ^ 2 ≤
+      (Real.sqrt (β : ℝ) * ZLattice.covolume L ^ ((β : ℝ)⁻¹)) ^ 2 :=
+    pow_le_pow_left₀ (ZLattice.minimum_nonneg L) hmin 2
+  have hrhs : (Real.sqrt (β : ℝ) * ZLattice.covolume L ^ ((β : ℝ)⁻¹)) ^ 2 =
+      (β : ℝ) * ZLattice.covolume L ^ ((2 : ℝ) / β) := by
+    rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg β), ← Real.rpow_natCast _ 2,
+      ← Real.rpow_mul hcov.le, Nat.cast_ofNat, inv_mul_eq_div]
+  rwa [hrhs] at hsq
+
+/-- For `1 ≤ β`, Hermite's constant satisfies `1 ≤ γ_β`. -/
+theorem one_le_hermiteConstant {β : ℕ} (hβ : 1 ≤ β) : 1 ≤ hermiteConstant β := by
+  have hne : β ≠ 0 := by omega
+  simp only [hermiteConstant, hne, ↓reduceIte]
+  exact le_csSup ⟨(β : ℝ), hermiteRatioSet_bddAbove hβ⟩ (one_mem_hermiteRatioSet hβ)
+
+/-- For `1 ≤ β`, Hermite's constant satisfies `γ_β ≤ β`. -/
+theorem hermiteConstant_le_dim {β : ℕ} (hβ : 1 ≤ β) : hermiteConstant β ≤ (β : ℝ) := by
+  have hne : β ≠ 0 := by omega
+  simp only [hermiteConstant, hne, ↓reduceIte]
+  exact csSup_le ⟨1, one_mem_hermiteRatioSet hβ⟩ (hermiteRatioSet_bddAbove hβ)
+
+/-- In dimension `1`, Hermite's constant is `γ_1 = 1`. -/
+theorem hermiteConstant_one : hermiteConstant 1 = 1 :=
+  le_antisymm (by simpa using hermiteConstant_le_dim (β := 1) le_rfl)
+    (one_le_hermiteConstant le_rfl)
+
+/-- **Defining inequality of Hermite's constant**: every full-rank discrete lattice `L` in
+`EuclideanSpace ℝ (Fin β)` (`1 ≤ β`) satisfies `λ₁(L)² ≤ γ_β * det(L)^{2/β}`. -/
+theorem minimum_sq_le_hermiteConstant_mul_covolume {β : ℕ} (hβ : 1 ≤ β)
+    (L : Submodule ℤ (EuclideanSpace ℝ (Fin β))) [DiscreteTopology L] [IsZLattice ℝ L] :
+    ZLattice.minimum L ^ 2 ≤ hermiteConstant β * ZLattice.covolume L ^ ((2 : ℝ) / β) := by
+  have hne : β ≠ 0 := by omega
+  have hden : 0 < ZLattice.covolume L ^ ((2 : ℝ) / β) :=
+    Real.rpow_pos_of_pos (ZLattice.covolume_pos L) _
+  rw [← div_le_iff₀ hden]
+  simp only [hermiteConstant, hne, ↓reduceIte]
+  exact le_csSup ⟨(β : ℝ), hermiteRatioSet_bddAbove hβ⟩ ⟨L, inferInstance, inferInstance, rfl⟩
+
+/-! ### Orthogonal prefix projection and BKZ-reduced bases (`main.tex:213-217`) -/
+
+/-- Orthogonal projection `π_i` onto `(span_ℝ {b_j | j < i})ᗮ`, defined directly via the
+Gram–Schmidt orthogonal family `{b*_j | j < i}`. -/
+noncomputable def orthProjPrefix {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (b : Fin n → E) (i : Fin n) : E →ₗ[ℝ] E where
+  toFun v :=
+    v - ∑ j ∈ Finset.Iio i,
+      (⟪gramSchmidt ℝ b j, v⟫ / ‖gramSchmidt ℝ b j‖ ^ 2) • gramSchmidt ℝ b j
+  map_add' u v := by
+    have hsum :
+        (∑ j ∈ Finset.Iio i,
+          (⟪gramSchmidt ℝ b j, u + v⟫ / ‖gramSchmidt ℝ b j‖ ^ 2) • gramSchmidt ℝ b j) =
+        (∑ j ∈ Finset.Iio i,
+          (⟪gramSchmidt ℝ b j, u⟫ / ‖gramSchmidt ℝ b j‖ ^ 2) • gramSchmidt ℝ b j) +
+        (∑ j ∈ Finset.Iio i,
+          (⟪gramSchmidt ℝ b j, v⟫ / ‖gramSchmidt ℝ b j‖ ^ 2) • gramSchmidt ℝ b j) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [inner_add_right, add_div, add_smul]
+    rw [hsum]
+    abel
+  map_smul' c v := by
+    simp only [RingHom.id_apply]
+    have hsum :
+        (∑ j ∈ Finset.Iio i,
+          (⟪gramSchmidt ℝ b j, c • v⟫ / ‖gramSchmidt ℝ b j‖ ^ 2) • gramSchmidt ℝ b j) =
+        c • ∑ j ∈ Finset.Iio i,
+          (⟪gramSchmidt ℝ b j, v⟫ / ‖gramSchmidt ℝ b j‖ ^ 2) • gramSchmidt ℝ b j := by
+      rw [Finset.smul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [inner_smul_right, mul_div_assoc, smul_smul]
+    rw [hsum, smul_sub]
+
+/-- `v - π_i(v)` lies in `span_ℝ {b_j | j < i}`. -/
+theorem sub_orthProjPrefix_mem_span {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (b : Fin n → E) (i : Fin n) (v : E) :
+    v - orthProjPrefix b i v ∈ Submodule.span ℝ (b '' Set.Iio i) := by
+  rw [← span_gramSchmidt_Iio ℝ b i]
+  change v - (v - ∑ j ∈ Finset.Iio i,
+    (⟪gramSchmidt ℝ b j, v⟫ / ‖gramSchmidt ℝ b j‖ ^ 2) • gramSchmidt ℝ b j) ∈ _
+  rw [sub_sub_cancel]
+  refine Submodule.sum_mem _ fun j hj ↦ ?_
+  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, Finset.mem_Iio.1 hj, rfl⟩)
+
+/-- `π_i(v)` is orthogonal to `span_ℝ {b_j | j < i}`. -/
+theorem orthProjPrefix_mem_orthogonal {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (b : Fin n → E) (i : Fin n) (v : E) :
+    orthProjPrefix b i v ∈ (Submodule.span ℝ (b '' Set.Iio i))ᗮ := by
+  rw [← span_gramSchmidt_Iio ℝ b i, Submodule.mem_orthogonal']
+  intro u hu
+  refine Submodule.span_induction ?_ (inner_zero_right _)
+    (fun x y _ _ hx hy ↦ by rw [inner_add_right, hx, hy, add_zero])
+    (fun c x _ hx ↦ by rw [inner_smul_right, hx, mul_zero]) hu
+  rintro _ ⟨l, hl, rfl⟩
+  rw [real_inner_comm]
+  change ⟪gramSchmidt ℝ b l, v - ∑ j ∈ Finset.Iio i,
+    (⟪gramSchmidt ℝ b j, v⟫ / ‖gramSchmidt ℝ b j‖ ^ 2) • gramSchmidt ℝ b j⟫ = 0
+  rw [inner_sub_right, inner_sum, Finset.sum_eq_single_of_mem l (Finset.mem_Iio.2 hl)]
+  · rw [inner_smul_right, real_inner_self_eq_norm_sq]
+    by_cases h0 : gramSchmidt ℝ b l = 0
+    · simp [h0]
+    · have hne : ‖gramSchmidt ℝ b l‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 h0)
+      rw [div_mul_cancel₀ _ hne, sub_self]
+  · intro j _ hjl
+    rw [inner_smul_right, gramSchmidt_orthogonal ℝ b (Ne.symm hjl), mul_zero]
+
+/-- `orthProjPrefix b i` agrees with Mathlib's `v - W.starProjection v` whenever the prefix
+subspace `W = span_ℝ {b_j | j < i}` has an orthogonal projection. -/
+theorem orthProjPrefix_eq_sub_starProjection {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {n : ℕ} (b : Fin n → E) (i : Fin n)
+    [(Submodule.span ℝ (b '' Set.Iio i)).HasOrthogonalProjection] (v : E) :
+    orthProjPrefix b i v = v - (Submodule.span ℝ (b '' Set.Iio i)).starProjection v := by
+  let W := Submodule.span ℝ (b '' Set.Iio i)
+  have h1 : (v - W.starProjection v) - orthProjPrefix b i v ∈ W := by
+    have hsub : (v - W.starProjection v) - orthProjPrefix b i v =
+        (v - orthProjPrefix b i v) - W.starProjection v := by abel
+    rw [hsub]
+    exact W.sub_mem (sub_orthProjPrefix_mem_span b i v) (W.starProjection_apply_mem v)
+  have h2 : (v - W.starProjection v) - orthProjPrefix b i v ∈ Wᗮ :=
+    Wᗮ.sub_mem (Submodule.sub_starProjection_mem_orthogonal v)
+      (orthProjPrefix_mem_orthogonal b i v)
+  exact (sub_eq_zero.1 (Submodule.disjoint_def.1 W.orthogonal_disjoint _ h1 h2)).symm
+
+/-- Orthogonal projection does not increase Euclidean norm: `‖π_i(v)‖ ≤ ‖v‖`. -/
+theorem norm_orthProjPrefix_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (b : Fin n → E) (i : Fin n) (v : E) :
+    ‖orthProjPrefix b i v‖ ≤ ‖v‖ := by
+  have horth : ⟪v - orthProjPrefix b i v, orthProjPrefix b i v⟫ = 0 := by
+    rw [real_inner_comm]
+    exact (Submodule.mem_orthogonal' _ _).1 (orthProjPrefix_mem_orthogonal b i v) _
+      (sub_orthProjPrefix_mem_span b i v)
+  have hpyth := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero
+    (v - orthProjPrefix b i v) (orthProjPrefix b i v) horth
+  rw [sub_add_cancel] at hpyth
+  have hsq : ‖orthProjPrefix b i v‖ ^ 2 ≤ ‖v‖ ^ 2 := by
+    nlinarith [sq_nonneg ‖v - orthProjPrefix b i v‖]
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 hsq
+
+/-- `π_i` annihilates every `b_j` with `j < i`. -/
+theorem orthProjPrefix_apply_eq_zero_of_lt {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {n : ℕ} (b : Fin n → E) {i j : Fin n} (hji : j < i) :
+    orthProjPrefix b i (b j) = 0 := by
+  have hmem : orthProjPrefix b i (b j) ∈ Submodule.span ℝ (b '' Set.Iio i) := by
+    have hsub := sub_orthProjPrefix_mem_span b i (b j)
+    have hbj : b j ∈ Submodule.span ℝ (b '' Set.Iio i) := Submodule.subset_span ⟨j, hji, rfl⟩
+    have heq : orthProjPrefix b i (b j) = b j - (b j - orthProjPrefix b i (b j)) := by abel
+    rw [heq]
+    exact Submodule.sub_mem _ hbj hsub
+  exact Submodule.disjoint_def.1 (Submodule.orthogonal_disjoint _) _ hmem
+    (orthProjPrefix_mem_orthogonal b i (b j))
+
+/-- `π_i` fixes every Gram–Schmidt vector `b*_j` with `i ≤ j`. -/
+theorem orthProjPrefix_gramSchmidt_of_le {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {n : ℕ} (b : Fin n → E) {i j : Fin n} (hij : i ≤ j) :
+    orthProjPrefix b i (gramSchmidt ℝ b j) = gramSchmidt ℝ b j := by
+  change gramSchmidt ℝ b j - ∑ l ∈ Finset.Iio i,
+    (⟪gramSchmidt ℝ b l, gramSchmidt ℝ b j⟫ / ‖gramSchmidt ℝ b l‖ ^ 2) • gramSchmidt ℝ b l = _
+  have h0 :
+      (∑ l ∈ Finset.Iio i,
+        (⟪gramSchmidt ℝ b l, gramSchmidt ℝ b j⟫ / ‖gramSchmidt ℝ b l‖ ^ 2) •
+          gramSchmidt ℝ b l) = 0 := by
+    refine Finset.sum_eq_zero fun l hl ↦ ?_
+    have hlj : l ≠ j := ne_of_lt (lt_of_lt_of_le (Finset.mem_Iio.1 hl) hij)
+    rw [gramSchmidt_orthogonal ℝ b hlj, zero_div, zero_smul]
+  rw [h0, sub_zero]
+
+/-- `π_i` annihilates every Gram–Schmidt vector `b*_j` with `j < i`. -/
+theorem orthProjPrefix_gramSchmidt_of_lt {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {n : ℕ} (b : Fin n → E) {i j : Fin n} (hji : j < i) :
+    orthProjPrefix b i (gramSchmidt ℝ b j) = 0 := by
+  have hmem : orthProjPrefix b i (gramSchmidt ℝ b j) ∈ Submodule.span ℝ (b '' Set.Iio i) := by
+    have hsub := sub_orthProjPrefix_mem_span b i (gramSchmidt ℝ b j)
+    have hbj : gramSchmidt ℝ b j ∈ Submodule.span ℝ (b '' Set.Iio i) := by
+      rw [← span_gramSchmidt_Iio ℝ b i]
+      exact Submodule.subset_span ⟨j, hji, rfl⟩
+    have heq :
+        orthProjPrefix b i (gramSchmidt ℝ b j) =
+          gramSchmidt ℝ b j - (gramSchmidt ℝ b j - orthProjPrefix b i (gramSchmidt ℝ b j)) := by
+      abel
+    rw [heq]
+    exact Submodule.sub_mem _ hbj hsub
+  exact Submodule.disjoint_def.1 (Submodule.orthogonal_disjoint _) _ hmem
+    (orthProjPrefix_mem_orthogonal b i (gramSchmidt ℝ b j))
+
+/-- Formula for `π_i(b_j)` (`i ≤ j`) in the Gram–Schmidt basis:
+`π_i(b_j) = b*_j + ∑_{i ≤ l < j} μ_{j, l} b*_l`. -/
+theorem orthProjPrefix_apply_basis {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (b : Fin n → E) {i j : Fin n} (hij : i ≤ j) :
+    orthProjPrefix b i (b j) =
+      gramSchmidt ℝ b j +
+        ∑ l ∈ Finset.Ico i j, gramSchmidtCoeff ℝ b j l • gramSchmidt ℝ b l := by
+  conv_lhs => rw [gramSchmidt_add_sum_coeff (𝕜 := ℝ) b j]
+  rw [map_add, map_sum, orthProjPrefix_gramSchmidt_of_le b hij]
+  congr 1
+  have hsplit :
+      (∑ l ∈ Finset.Iio j,
+        orthProjPrefix b i (gramSchmidtCoeff ℝ b j l • gramSchmidt ℝ b l)) =
+      ∑ l ∈ Finset.Iio j,
+        if i ≤ l then gramSchmidtCoeff ℝ b j l • gramSchmidt ℝ b l else 0 := by
+    refine Finset.sum_congr rfl fun l _ ↦ ?_
+    rw [map_smul]
+    split_ifs with h
+    · rw [orthProjPrefix_gramSchmidt_of_le b h]
+    · rw [orthProjPrefix_gramSchmidt_of_lt b (lt_of_not_ge h), smul_zero]
+  rw [hsplit, ← Finset.sum_filter]
+  refine Finset.sum_congr ?_ fun _ _ ↦ rfl
+  ext l
+  simp only [Finset.mem_filter, Finset.mem_Iio, Finset.mem_Ico, and_comm]
+
+/-- On `b_i` itself, `π_i(b_i) = b*_i`. -/
+theorem orthProjPrefix_self {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (b : Fin n → E) (i : Fin n) :
+    orthProjPrefix b i (b i) = gramSchmidt ℝ b i := by
+  rw [orthProjPrefix_apply_basis b le_rfl, Finset.Ico_self, Finset.sum_empty, add_zero]
+
+/-- The projected block lattice `L_{[i, k]} = π_i(span_ℤ {b_j | i ≤ j ≤ k})` used in BKZ
+reduction (`main.tex:213-216`). -/
+noncomputable def projectedBlockLattice {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {n : ℕ} (b : Fin n → E) (i : Fin n) (k : ℕ) : Submodule ℤ E :=
+  Submodule.span ℤ
+    ((fun j : Fin n ↦ orthProjPrefix b i (b j)) '' {j : Fin n | (i : ℕ) ≤ j ∧ (j : ℕ) ≤ k})
+
+/-- Monotonicity of `projectedBlockLattice` in the upper index `k`. -/
+theorem projectedBlockLattice_mono {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (b : Fin n → E) (i : Fin n) {k k' : ℕ} (h : k ≤ k') :
+    projectedBlockLattice b i k ≤ projectedBlockLattice b i k' :=
+  Submodule.span_mono (Set.image_mono fun _ hj ↦ ⟨hj.1, hj.2.trans h⟩)
+
+/-- **BKZ reduction (`main.tex:213-216`)**: a family `b : Fin n → E` is `(β, δ)`-BKZ reduced if it
+is size-reduced (`IsSizeReduced b`) and every Gram–Schmidt vector satisfies
+`δ ‖b*_i‖² ≤ λ₁(L_{[i, min(i + β - 1, n - 1)]})²`. At `δ = 1`, this is exact `β`-BKZ
+reduction (`‖b*_i‖ = λ₁(L_{[i, min(i + β - 1, n - 1)]})`). -/
+structure IsBKZReduced {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (β : ℕ) (δ : ℝ) (b : Fin n → E) : Prop where
+  /-- Size-reduction condition `|μ_{i, j}| ≤ 1 / 2` for `j < i`. -/
+  sizeReduced : IsSizeReduced b
+  /-- Block shortest-vector condition on every projected block of size `min(β, n - i)`. -/
+  blockMin : ∀ i : Fin n,
+    δ * ‖gramSchmidt ℝ b i‖ ^ 2 ≤
+      ZLattice.minimum (projectedBlockLattice b i (min ((i : ℕ) + β - 1) (n - 1))) ^ 2
+
+private theorem gramSchmidt_ne_zero_of_li {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {n : ℕ} {b : Fin n → E} (hli : LinearIndependent ℝ b) (j : Fin n) :
+    gramSchmidt ℝ b j ≠ 0 := by
+  intro h0
+  have hmem : -b j ∈ Submodule.span ℝ (b '' Set.Iio j) := by
+    simpa [h0] using gramSchmidt_sub_mem_span_Iio ℝ b j
+  have hbj : b j ∈ Submodule.span ℝ (b '' Set.Iio j) := by
+    simpa using Submodule.neg_mem _ hmem
+  exact (linearIndependent_iff_notMem_span.1 hli j)
+    (Submodule.span_mono (Set.image_mono (t := Set.univ \ {j})
+      fun _ hl ↦ ⟨Set.mem_univ _, ne_of_lt hl⟩) hbj)
+
+/-- Every `(2, δ)`-BKZ reduced linearly independent basis is `δ`-LLL reduced. -/
+theorem IsBKZReduced.toIsReduced_two {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} {δ : ℝ} {b : Fin n → E} (hli : LinearIndependent ℝ b) (hb : IsBKZReduced 2 δ b) :
+    IsReduced δ b where
+  sizeReduced := hb.sizeReduced
+  exchange i j hij := by
+    have hlt : i < j := Fin.lt_def.2 (by omega)
+    have hproj_eq :
+        orthProjPrefix b i (b j) =
+          gramSchmidt ℝ b j + gramSchmidtCoeff ℝ b j i • gramSchmidt ℝ b i := by
+      rw [orthProjPrefix_apply_basis b hlt.le]
+      have hico : Finset.Ico i j = {i} := by
+        ext l
+        simp only [Finset.mem_Ico, Finset.mem_singleton, Fin.le_iff_val_le_val,
+          Fin.lt_def, Fin.ext_iff]
+        omega
+      rw [hico, Finset.sum_singleton]
+    have hmem : orthProjPrefix b i (b j) ∈
+        projectedBlockLattice b i (min ((i : ℕ) + 2 - 1) (n - 1)) := by
+      refine Submodule.subset_span ⟨j, ⟨by omega, by omega⟩, rfl⟩
+    have hne : orthProjPrefix b i (b j) ≠ 0 := by
+      rw [hproj_eq]
+      intro h0
+      have hinner : ⟪gramSchmidt ℝ b j, gramSchmidt ℝ b j +
+          gramSchmidtCoeff ℝ b j i • gramSchmidt ℝ b i⟫ = 0 := by rw [h0, inner_zero_right]
+      rw [inner_add_right, inner_smul_right, gramSchmidt_orthogonal ℝ b hlt.ne', mul_zero,
+        add_zero, real_inner_self_eq_norm_sq] at hinner
+      have hgj : gramSchmidt ℝ b j ≠ 0 := gramSchmidt_ne_zero_of_li hli j
+      exact pow_ne_zero 2 (norm_ne_zero_iff.2 hgj) hinner
+    have hmin_le :
+        ZLattice.minimum (projectedBlockLattice b i (min ((i : ℕ) + 2 - 1) (n - 1))) ≤
+          ‖orthProjPrefix b i (b j)‖ :=
+      ZLattice.minimum_le_norm hmem hne
+    have hsq := pow_le_pow_left₀ (ZLattice.minimum_nonneg _) hmin_le 2
+    rw [hproj_eq] at hsq
+    exact (hb.blockMin i).trans hsq
+
+/-- Helper: isometric embedding of `EuclideanSpace ℝ (Fin β)` onto the span of the Gram–Schmidt
+vectors `b*_{i}, …, b*_{i + β - 1}`. -/
+private noncomputable def blockGramSchmidtIsometry {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {n β : ℕ} {b : Fin n → E} (hli : LinearIndependent ℝ b)
+    (i : Fin n) (hiβ : (i : ℕ) + β ≤ n) :
+    EuclideanSpace ℝ (Fin β) →ₗᵢ[ℝ] E := by
+  let e : Fin β → E := fun t ↦
+    (‖gramSchmidt ℝ b ⟨(i : ℕ) + t, by omega⟩‖)⁻¹ • gramSchmidt ℝ b ⟨(i : ℕ) + t, by omega⟩
+  have he_orth : Orthonormal ℝ e := by
+    rw [orthonormal_iff_ite]
+    intro s t
+    simp only [e, inner_smul_left, inner_smul_right, RCLike.conj_to_real]
+    by_cases hst : s = t
+    · subst hst
+      have hne : ‖gramSchmidt ℝ b ⟨(i : ℕ) + s, by omega⟩‖ ≠ 0 :=
+        norm_ne_zero_iff.2 (gramSchmidt_ne_zero_of_li hli _)
+      rw [real_inner_self_eq_norm_sq]
+      simp only [↓reduceIte]
+      field_simp [hne]
+    · have hidx : (⟨(i : ℕ) + s, by omega⟩ : Fin n) ≠ ⟨(i : ℕ) + t, by omega⟩ := by
+        intro h
+        exact hst (Fin.ext (by simpa [Fin.ext_iff] using h))
+      simp only [hst, ↓reduceIte, gramSchmidt_orthogonal ℝ b hidx, mul_zero]
+  refine
+    { toFun := fun x ↦ ∑ t : Fin β, x t • e t
+      map_add' := fun x y ↦ by
+        simp only [PiLp.add_apply, add_smul, Finset.sum_add_distrib]
+      map_smul' := fun c x ↦ by
+        simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.smul_sum, smul_smul]
+      norm_map' := fun x ↦ ?_ }
+  have hsq : ‖∑ t : Fin β, x t • e t‖ ^ 2 = ‖x‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, sum_inner]
+    have hinner :
+        (∑ s : Fin β, ⟪x s • e s, ∑ t : Fin β, x t • e t⟫) = ∑ s : Fin β, (x s) ^ 2 := by
+      refine Finset.sum_congr rfl fun s _ ↦ ?_
+      rw [inner_sum, Finset.sum_eq_single_of_mem s (Finset.mem_univ s)]
+      · rw [inner_smul_left, inner_smul_right, RCLike.conj_to_real,
+          (orthonormal_iff_ite.1 he_orth) s s]
+        simp only [↓reduceIte]
+        ring
+      · intro t _ hts
+        rw [inner_smul_left, inner_smul_right, RCLike.conj_to_real,
+          (orthonormal_iff_ite.1 he_orth) s t]
+        simp [hts.symm]
+    rw [hinner, EuclideanSpace.norm_sq_eq]
+    refine Finset.sum_congr rfl fun s _ ↦ ?_
+    rw [Real.norm_eq_abs, sq_abs]
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 hsq.le |>.antisymm
+    ((pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 hsq.ge)
+
+/-- **Block Hermite inequality for a full projected block of size `β`**: for linearly independent
+`b : Fin n → E`, `1 ≤ β`, and `(i : ℕ) + β ≤ n`,
+`λ₁(L_{[i, i + β - 1]})² ≤ γ_β * (∏_{t < β} ‖b*_{i + t}‖)^{2 / β}`. -/
+theorem minimum_projectedBlockLattice_sq_le {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {n β : ℕ} (hβ : 1 ≤ β) {b : Fin n → E}
+    (hli : LinearIndependent ℝ b) (i : Fin n) (hiβ : (i : ℕ) + β ≤ n) :
+    ZLattice.minimum (projectedBlockLattice b i ((i : ℕ) + β - 1)) ^ 2 ≤
+      hermiteConstant β *
+        (∏ t : Fin β, ‖gramSchmidt ℝ b ⟨(i : ℕ) + t, by omega⟩‖) ^ ((2 : ℝ) / β) := by
+  let Φ := blockGramSchmidtIsometry hli i hiβ
+  let W : Matrix (Fin β) (Fin β) ℝ := Matrix.of fun t s ↦
+    if s < t then
+      gramSchmidtCoeff ℝ b ⟨(i : ℕ) + t, by omega⟩ ⟨(i : ℕ) + s, by omega⟩ *
+        ‖gramSchmidt ℝ b ⟨(i : ℕ) + s, by omega⟩‖
+    else if s = t then
+      ‖gramSchmidt ℝ b ⟨(i : ℕ) + t, by omega⟩‖
+    else 0
+  let w : Fin β → EuclideanSpace ℝ (Fin β) := fun t ↦ WithLp.toLp 2 (W t)
+  have hΦw : ∀ t : Fin β,
+      Φ (w t) = orthProjPrefix b i (b ⟨(i : ℕ) + t, by omega⟩) := fun t ↦ by
+    have hij : i ≤ ⟨(i : ℕ) + t, by omega⟩ := Fin.le_iff_val_le_val.2 (by simp)
+    rw [orthProjPrefix_apply_basis b hij]
+    change ∑ s : Fin β, (W t s) • ((‖gramSchmidt ℝ b ⟨(i : ℕ) + s, by omega⟩‖)⁻¹ •
+      gramSchmidt ℝ b ⟨(i : ℕ) + s, by omega⟩) = _
+    have hterm : ∀ s : Fin β,
+        W t s • ((‖gramSchmidt ℝ b ⟨(i : ℕ) + s, by omega⟩‖)⁻¹ •
+          gramSchmidt ℝ b ⟨(i : ℕ) + s, by omega⟩) =
+        (if s < t then
+          gramSchmidtCoeff ℝ b ⟨(i : ℕ) + t, by omega⟩ ⟨(i : ℕ) + s, by omega⟩ •
+            gramSchmidt ℝ b ⟨(i : ℕ) + s, by omega⟩
+        else 0) +
+        (if s = t then gramSchmidt ℝ b ⟨(i : ℕ) + t, by omega⟩ else 0) := fun s ↦ by
+      simp only [W, Matrix.of_apply]
+      by_cases hst : s < t
+      · have hne : s ≠ t := ne_of_lt hst
+        have hgn : ‖gramSchmidt ℝ b ⟨(i : ℕ) + s, by omega⟩‖ ≠ 0 :=
+          norm_ne_zero_iff.2 (gramSchmidt_ne_zero_of_li hli _)
+        simp only [hst, hne, ↓reduceIte, add_zero, smul_smul, mul_assoc, mul_inv_cancel₀ hgn,
+          mul_one]
+      · by_cases heq : s = t
+        · subst heq
+          have hgn : ‖gramSchmidt ℝ b ⟨(i : ℕ) + s, by omega⟩‖ ≠ 0 :=
+            norm_ne_zero_iff.2 (gramSchmidt_ne_zero_of_li hli _)
+          simp only [lt_irrefl, ↓reduceIte, zero_add, smul_smul, mul_inv_cancel₀ hgn, one_smul]
+        · simp only [hst, heq, ↓reduceIte, zero_smul, add_zero]
+    rw [Finset.sum_congr rfl fun s _ ↦ hterm s, Finset.sum_add_distrib]
+    simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+    rw [add_comm]
+    congr 1
+    rw [← Finset.sum_filter]
+    refine Finset.sum_bij (fun (s : Fin β) _ ↦ (⟨(i : ℕ) + s, by omega⟩ : Fin n)) ?_ ?_ ?_ ?_
+    · intro s hs
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def] at hs
+      simp only [Finset.mem_Ico, Fin.le_iff_val_le_val, Fin.lt_def]
+      omega
+    · intro s₁ _ s₂ _ h
+      ext
+      have hv := congr_arg Fin.val h
+      simp at hv
+      omega
+    · intro l hl
+      simp only [Finset.mem_Ico, Fin.le_iff_val_le_val, Fin.lt_def] at hl
+      refine ⟨⟨l.val - i.val, by omega⟩, ?_, ?_⟩
+      · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def]
+        omega
+      · ext; dsimp; omega
+    · intro s _
+      rfl
+  have hW_tri : W.IsLowerTriangular := fun t s (hts : t < s) ↦ by
+    simp only [W, Matrix.of_apply, hts.not_gt, hts.ne', ↓reduceIte]
+  have hW_det : W.det = ∏ t : Fin β, ‖gramSchmidt ℝ b ⟨(i : ℕ) + t, by omega⟩‖ := by
+    rw [Matrix.det_of_isLowerTriangular W hW_tri]
+    refine Finset.prod_congr rfl fun t _ ↦ ?_
+    simp only [W, Matrix.of_apply, lt_irrefl, ↓reduceIte]
+  have hW_det_pos : 0 < W.det := by
+    rw [hW_det]
+    exact Finset.prod_pos fun t _ ↦ norm_pos_iff.2 (gramSchmidt_ne_zero_of_li hli _)
+  have hw_li : LinearIndependent ℝ w := by
+    have hunit : IsUnit W :=
+      (Matrix.isUnit_iff_isUnit_det W).2 (isUnit_iff_ne_zero.2 hW_det_pos.ne')
+    rw [Fintype.linearIndependent_iff]
+    intro c hc
+    have hvec : c ᵥ* W = 0 := by
+      funext s
+      have hcs := congr_arg (fun v : EuclideanSpace ℝ (Fin β) ↦ v s) hc
+      simpa only [WithLp.ofLp_sum, Finset.sum_apply, WithLp.ofLp_smul, Pi.smul_apply,
+        smul_eq_mul, PiLp.zero_apply, w, PiLp.toLp_apply, Matrix.vecMul, dotProduct,
+        Pi.zero_apply] using hcs
+    obtain ⟨u, hu⟩ := hunit
+    have hc0 : c = 0 := by
+      calc c = c ᵥ* (1 : Matrix (Fin β) (Fin β) ℝ) := by simp
+        _ = c ᵥ* (W * (↑u⁻¹ : Matrix _ _ ℝ)) := by rw [← hu, Units.mul_inv]
+        _ = (c ᵥ* W) ᵥ* (↑u⁻¹ : Matrix _ _ ℝ) := by rw [Matrix.vecMul_vecMul]
+        _ = 0 := by rw [hvec, Matrix.zero_vecMul]
+    exact congr_fun hc0
+  have : Nonempty (Fin β) := ⟨⟨0, hβ⟩⟩
+  let wb : Module.Basis (Fin β) ℝ (EuclideanSpace ℝ (Fin β)) :=
+    basisOfLinearIndependentOfCardEqFinrank hw_li
+      (by rw [Fintype.card_fin, finrank_euclideanSpace_fin])
+  let L' : Submodule ℤ (EuclideanSpace ℝ (Fin β)) := Submodule.span ℤ (Set.range wb)
+  have hcov : ZLattice.covolume L' = ∏ t : Fin β, ‖gramSchmidt ℝ b ⟨(i : ℕ) + t, by omega⟩‖ := by
+    rw [covolume_span_basis_eq_abs_det wb]
+    have hmat : (Matrix.of fun t s ↦ wb t s) = W := by
+      ext t s
+      simp [wb, w]
+    rw [hmat, abs_of_pos hW_det_pos, hW_det]
+  have hmap : L'.map (Φ.toLinearMap.restrictScalars ℤ) =
+      projectedBlockLattice b i ((i : ℕ) + β - 1) := by
+    rw [Submodule.map_span, projectedBlockLattice]
+    congr 1
+    ext y
+    constructor
+    · rintro ⟨_, ⟨t, rfl⟩, rfl⟩
+      refine ⟨⟨(i : ℕ) + t, by omega⟩, ⟨by simp, by dsimp; omega⟩, ?_⟩
+      simpa only [wb, coe_basisOfLinearIndependentOfCardEqFinrank,
+        LinearMap.coe_restrictScalars, LinearIsometry.coe_toLinearMap] using (hΦw t).symm
+    · rintro ⟨j, ⟨hj1, hj2⟩, rfl⟩
+      refine ⟨wb ⟨j.val - i.val, by omega⟩, ⟨⟨j.val - i.val, by omega⟩, rfl⟩, ?_⟩
+      have hj_eq : (⟨(i : ℕ) + (⟨j.val - i.val, by omega⟩ : Fin β), by omega⟩ : Fin n) = j := by
+        ext; dsimp; omega
+      simpa only [wb, coe_basisOfLinearIndependentOfCardEqFinrank,
+        LinearMap.coe_restrictScalars, LinearIsometry.coe_toLinearMap, hj_eq] using
+        hΦw ⟨j.val - i.val, by omega⟩
+  have hmin_eq :
+      ZLattice.minimum (projectedBlockLattice b i ((i : ℕ) + β - 1)) = ZLattice.minimum L' := by
+    have hL'ne : L' ≠ ⊥ := by
+      rw [Submodule.ne_bot_iff]
+      exact ⟨wb ⟨0, hβ⟩, Submodule.subset_span ⟨⟨0, hβ⟩, rfl⟩, wb.ne_zero _⟩
+    have hPne : projectedBlockLattice b i ((i : ℕ) + β - 1) ≠ ⊥ := by
+      rw [← hmap, Submodule.ne_bot_iff]
+      exact ⟨Φ (wb ⟨0, hβ⟩), ⟨wb ⟨0, hβ⟩, Submodule.subset_span ⟨⟨0, hβ⟩, rfl⟩, rfl⟩,
+        (map_ne_zero_iff Φ Φ.injective).2 (wb.ne_zero _)⟩
+    refine le_antisymm ?_ ?_
+    · rw [ZLattice.le_minimum_iff hL'ne]
+      intro x hx hx0
+      have hΦx : Φ x ∈ projectedBlockLattice b i ((i : ℕ) + β - 1) := by
+        rw [← hmap]
+        exact ⟨x, hx, rfl⟩
+      have hΦx0 : Φ x ≠ 0 := (map_ne_zero_iff Φ Φ.injective).2 hx0
+      simpa only [Φ.norm_map] using ZLattice.minimum_le_norm hΦx hΦx0
+    · rw [ZLattice.le_minimum_iff hPne]
+      intro y hy hy0
+      rw [← hmap] at hy
+      obtain ⟨x, hx, rfl⟩ := hy
+      have hx0 : x ≠ 0 := fun h ↦ hy0 (by simp [h])
+      change ZLattice.minimum L' ≤ ‖Φ x‖
+      rw [Φ.norm_map]
+      exact ZLattice.minimum_le_norm hx hx0
+  rw [hmin_eq, ← hcov]
+  exact minimum_sq_le_hermiteConstant_mul_covolume hβ L'
+
+/-- Tail-projection lower bound for any nonzero lattice vector `v = ∑ c_j b_j` with last nonzero
+index `r`: for every `s` with `s ≤ r ≤ k`, `λ₁(L_{[s, k]}) ≤ ‖v‖`. -/
+private theorem minimum_projectedBlockLattice_le_norm_of_last {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {n : ℕ} {b : Fin n → E} (hli : LinearIndependent ℝ b)
+    (c : Fin n → ℤ) {r : Fin n} (hcr : c r ≠ 0) (hc : ∀ j : Fin n, r < j → c j = 0)
+    {s : Fin n} (hsr : s ≤ r) {k : ℕ} (hrk : (r : ℕ) ≤ k) :
+    ZLattice.minimum (projectedBlockLattice b s k) ≤ ‖∑ j : Fin n, c j • b j‖ := by
+  let v := ∑ j : Fin n, c j • b j
+  have hproj_mem : orthProjPrefix b s v ∈ projectedBlockLattice b s k := by
+    have hv : orthProjPrefix b s v = ∑ j : Fin n, c j • orthProjPrefix b s (b j) := by
+      simp only [v, map_sum, map_zsmul]
+    rw [hv]
+    refine Submodule.sum_mem _ fun j _ ↦ ?_
+    by_cases hjs : j < s
+    · rw [orthProjPrefix_apply_eq_zero_of_lt b hjs, smul_zero]
+      exact Submodule.zero_mem _
+    · by_cases hjr : r < j
+      · rw [hc j hjr, zero_zsmul]
+        exact Submodule.zero_mem _
+      · exact Submodule.smul_mem _ (c j)
+          (Submodule.subset_span ⟨j, ⟨by omega, by omega⟩, rfl⟩)
+  have hproj_ne : orthProjPrefix b s v ≠ 0 := by
+    intro h0
+    have hinner1 : ⟪gramSchmidt ℝ b r, orthProjPrefix b s v⟫ = 0 := by
+      rw [h0, inner_zero_right]
+    have hgs_orth : gramSchmidt ℝ b r ∈ (Submodule.span ℝ (b '' Set.Iio s))ᗮ := by
+      refine Submodule.orthogonal_le ?_ (gramSchmidt_mem_orthogonal_span_Iio ℝ b r)
+      exact Submodule.span_mono (Set.image_mono fun j hj ↦ lt_of_lt_of_le hj hsr)
+    have hsub0 : ⟪gramSchmidt ℝ b r, v - orthProjPrefix b s v⟫ = 0 :=
+      (Submodule.mem_orthogonal' _ _).1 hgs_orth _ (sub_orthProjPrefix_mem_span b s v)
+    have hinner2 : ⟪gramSchmidt ℝ b r, v⟫ = 0 := by
+      rw [inner_sub_right, hinner1, sub_zero] at hsub0
+      exact hsub0
+    rw [inner_gramSchmidt_sum_zsmul b c hc] at hinner2
+    have hcrR : (c r : ℝ) ≠ 0 := Int.cast_ne_zero.2 hcr
+    have hgr : ‖gramSchmidt ℝ b r‖ ^ 2 ≠ 0 :=
+      pow_ne_zero 2 (norm_ne_zero_iff.2 (gramSchmidt_ne_zero_of_li hli r))
+    exact mul_ne_zero hcrR hgr hinner2
+  exact (ZLattice.minimum_le_norm hproj_mem hproj_ne).trans (norm_orthProjPrefix_le b s v)
+
+/-- **BKZ first-vector bound (`main.tex:214`)**: for `1 ≤ n`, `2 ≤ β`, and a linearly independent
+`(β, 1)`-BKZ reduced basis `b : Fin n → E`, the first vector satisfies
+`‖b₀‖ ≤ γ_β ^ ((n - 1) / (β - 1)) * λ₁(Λ(b))` and hence solves `γ`-SVP with
+`γ = γ_β ^ ((n - 1) / (β - 1))`. -/
+theorem bkz_first_vector_bound {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n β : ℕ} (hn : 1 ≤ n) (hβ : 2 ≤ β) {b : Fin n → E}
+    (hli : LinearIndependent ℝ b) (hb : IsBKZReduced β 1 b) :
+    Cslib.Crypto.SVP.IsSolution (hermiteConstant β ^ (((n : ℝ) - 1) / ((β : ℝ) - 1)))
+      (latticeSpan b) (b ⟨0, hn⟩) := by
+  have hβ1 : 1 ≤ β := by omega
+  have hγ1 : 1 ≤ hermiteConstant β := one_le_hermiteConstant hβ1
+  have hγpos : 0 < hermiteConstant β := lt_of_lt_of_le zero_lt_one hγ1
+  have hfactor_pos : 0 < hermiteConstant β ^ (((n : ℝ) - 1) / ((β : ℝ) - 1)) :=
+    Real.rpow_pos_of_pos hγpos _
+  have hb0_mem : b ⟨0, hn⟩ ∈ latticeSpan b := Submodule.subset_span ⟨⟨0, hn⟩, rfl⟩
+  have hb0_ne : b ⟨0, hn⟩ ≠ 0 := hli.ne_zero ⟨0, hn⟩
+  have hL : latticeSpan b ≠ ⊥ := (Submodule.ne_bot_iff _).2 ⟨b ⟨0, hn⟩, hb0_mem, hb0_ne⟩
+  refine ⟨hb0_mem, hb0_ne, (div_le_iff₀' hfactor_pos).1 <|
+    (ZLattice.le_minimum_iff hL).2 fun v hv hv0 ↦ ?_⟩
+  rw [div_le_iff₀' hfactor_pos]
+  classical
+  obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).1 hv
+  have hne : (Finset.univ.filter fun j : Fin n ↦ c j ≠ 0).Nonempty :=
+    Finset.nonempty_iff_ne_empty.2 fun h ↦ hv0 <| Finset.sum_eq_zero fun j _ ↦ by
+      simp [not_not.1 (Finset.filter_eq_empty_iff.1 h (Finset.mem_univ j))]
+  let r : Fin n := (Finset.univ.filter fun j : Fin n ↦ c j ≠ 0).max' hne
+  have hcr : c r ≠ 0 := (Finset.mem_filter.1 (Finset.max'_mem _ hne)).2
+  have hc : ∀ j : Fin n, r < j → c j = 0 := fun j hrj ↦ by
+    by_contra hcj
+    exact hrj.not_ge (Finset.le_max' _ j (Finset.mem_filter.2 ⟨Finset.mem_univ j, hcj⟩))
+  have hvpos : 0 < ‖∑ j : Fin n, c j • b j‖ := norm_pos_iff.2 hv0
+  have hb0_eq_gs : b ⟨0, hn⟩ = gramSchmidt ℝ b ⟨0, hn⟩ := by
+    have hIio : Finset.Iio (⟨0, hn⟩ : Fin n) = ∅ := by
+      ext k
+      simp [Fin.lt_def]
+    rw [gramSchmidt_add_sum_coeff (𝕜 := ℝ) b ⟨0, hn⟩, hIio, Finset.sum_empty, add_zero]
+  have hgs_pos : ∀ j : Fin n, 0 < ‖gramSchmidt ℝ b j‖ :=
+    fun j ↦ norm_pos_iff.2 (gramSchmidt_ne_zero_of_li hli j)
+  let x : Fin n → ℝ := fun j ↦ Real.log (‖gramSchmidt ℝ b j‖ ^ 2)
+  let y : ℝ := Real.log (‖∑ j : Fin n, c j • b j‖ ^ 2)
+  let g : ℝ := Real.log (hermiteConstant β)
+  have hg_nonneg : 0 ≤ g := Real.log_nonneg hγ1
+  have hβ_sub_pos : (0 : ℝ) < (β : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ (β : ℝ) := by exact_mod_cast hβ
+    linarith
+  -- Step 1: Affine barrier `x (r - d) ≤ y + (2 g / (β - 1)) * d` by strong induction on `d ≤ r`.
+  have hbarrier : ∀ d : ℕ, d ≤ (r : ℕ) →
+      x ⟨(r : ℕ) - d, by omega⟩ ≤ y + (2 * g / ((β : ℝ) - 1)) * (d : ℝ) := by
+    intro d
+    induction d using Nat.strong_induction_on with
+    | ind d ih =>
+      intro hdr
+      by_cases hdβ : d < β
+      · -- Base range `r - β + 1 ≤ s ≤ r`: `‖b*_s‖ ≤ λ₁(L_{[s, min(s+β-1, n-1)]}) ≤ ‖v‖`.
+        let s : Fin n := ⟨(r : ℕ) - d, by omega⟩
+        have hsr : s ≤ r := Fin.le_iff_val_le_val.2 (by dsimp [s]; omega)
+        have hrk : (r : ℕ) ≤ min ((s : ℕ) + β - 1) (n - 1) := by dsimp [s]; omega
+        have hmin_v := minimum_projectedBlockLattice_le_norm_of_last hli c hcr hc hsr hrk
+        have hbkz_s := hb.blockMin s
+        rw [one_mul] at hbkz_s
+        have hsq_le : ‖gramSchmidt ℝ b s‖ ^ 2 ≤ ‖∑ j : Fin n, c j • b j‖ ^ 2 :=
+          hbkz_s.trans (pow_le_pow_left₀ (ZLattice.minimum_nonneg _) hmin_v 2)
+        have hxs : x s ≤ y := Real.log_le_log (sq_pos_of_pos (hgs_pos s)) hsq_le
+        have hadd : 0 ≤ (2 * g / ((β : ℝ) - 1)) * (d : ℝ) := by positivity
+        linarith
+      · -- Inductive step `d ≥ β`: full block `[i, i + β - 1]` has size `β`.
+        let i : Fin n := ⟨(r : ℕ) - d, by omega⟩
+        have hiβ : (i : ℕ) + β ≤ n := by dsimp [i]; omega
+        have hmin_eq : min ((i : ℕ) + β - 1) (n - 1) = (i : ℕ) + β - 1 := by omega
+        have hbkz_i := hb.blockMin i
+        rw [one_mul, hmin_eq] at hbkz_i
+        have hblock := hbkz_i.trans (minimum_projectedBlockLattice_sq_le hβ1 hli i hiβ)
+        have hprod_pos :
+            0 < ∏ t : Fin β, ‖gramSchmidt ℝ b ⟨(i : ℕ) + t, by omega⟩‖ :=
+          Finset.prod_pos fun t _ ↦ hgs_pos _
+        have hlog_step :
+            x i ≤ g + (1 / (β : ℝ)) *
+              ∑ t : Fin β, x ⟨(i : ℕ) + t, by omega⟩ := by
+          have hlog := Real.log_le_log (sq_pos_of_pos (hgs_pos i)) hblock
+          rw [Real.log_mul hγpos.ne' (Real.rpow_pos_of_pos hprod_pos _).ne',
+            Real.log_rpow hprod_pos,
+            Real.log_prod (fun t _ ↦ (hgs_pos _).ne')] at hlog
+          have hsum_eq :
+              (2 : ℝ) / (β : ℝ) *
+                ∑ t : Fin β, Real.log ‖gramSchmidt ℝ b ⟨(i : ℕ) + t, by omega⟩‖ =
+              (1 / (β : ℝ)) * ∑ t : Fin β, x ⟨(i : ℕ) + t, by omega⟩ := by
+            rw [Finset.mul_sum, Finset.mul_sum]
+            refine Finset.sum_congr rfl fun t _ ↦ ?_
+            simp only [x, Real.log_pow, Nat.cast_ofNat]
+            ring
+          linarith
+        let xNat : ℕ → ℝ := fun k ↦ if hk : k < n then x ⟨k, hk⟩ else 0
+        have hsplit_sum :
+            ∑ t : Fin β, x ⟨(i : ℕ) + t, by omega⟩ =
+              x i + ∑ t ∈ Finset.Ico 1 β, xNat ((i : ℕ) + t) := by
+          have hrange :
+              ∑ t : Fin β, x ⟨(i : ℕ) + t, by omega⟩ =
+                ∑ t ∈ Finset.range β, xNat ((i : ℕ) + t) := by
+            rw [← Fin.sum_univ_eq_sum_range (fun t ↦ xNat ((i : ℕ) + t))]
+            refine Finset.sum_congr rfl fun t _ ↦ ?_
+            have hlt : (i : ℕ) + t < n := by omega
+            simp only [xNat, hlt, ↓reduceDIte]
+          rw [hrange, Finset.sum_range_eq_add_Ico _ hβ1]
+          congr 1
+          simp only [xNat, add_zero, i.isLt, ↓reduceDIte]
+        have hβ_pos : (0 : ℝ) < (β : ℝ) := by exact_mod_cast hβ1
+        have hstep_alg :
+            ((β : ℝ) - 1) * x i ≤
+              (β : ℝ) * g + ∑ t ∈ Finset.Ico 1 β, xNat ((i : ℕ) + t) := by
+          rw [hsplit_sum] at hlog_step
+          have hmul := mul_le_mul_of_nonneg_left hlog_step hβ_pos.le
+          field_simp [hβ_pos.ne'] at hmul
+          linarith
+        have hsum_ih :
+            ∑ t ∈ Finset.Ico 1 β, xNat ((i : ℕ) + t) ≤
+              ∑ t ∈ Finset.Ico 1 β,
+                (y + (2 * g / ((β : ℝ) - 1)) * ((d : ℝ) - (t : ℝ))) := by
+          refine Finset.sum_le_sum fun t ht ↦ ?_
+          simp only [Finset.mem_Ico] at ht
+          have hlt_it : (i : ℕ) + t < n := by omega
+          simp only [xNat, hlt_it, ↓reduceDIte]
+          have hdt_lt : d - t < d := by omega
+          have hdt_le : d - t ≤ (r : ℕ) := by omega
+          have hidx : (⟨(i : ℕ) + t, hlt_it⟩ : Fin n) = ⟨(r : ℕ) - (d - t), by omega⟩ := by
+            ext; dsimp [i]; omega
+          have hcast : ((d - t : ℕ) : ℝ) = (d : ℝ) - (t : ℝ) := by
+            rw [Nat.cast_sub (by omega)]
+          rw [hidx, ← hcast]
+          exact ih (d - t) hdt_lt hdt_le
+        have hcard_ico : ((Finset.Ico 1 β).card : ℝ) = (β : ℝ) - 1 := by
+          rw [Nat.card_Ico, Nat.cast_sub hβ1, Nat.cast_one]
+        have hsum_t :
+            ∑ t ∈ Finset.Ico 1 β, (t : ℝ) = ((β : ℝ) - 1) * (β : ℝ) / 2 := by
+          have hnat : 2 * ∑ t ∈ Finset.Ico 1 β, t = (β - 1) * β := by
+            have h0 : ∑ t ∈ Finset.range β, t = ∑ t ∈ Finset.Ico 1 β, t := by
+              rw [Finset.sum_range_eq_add_Ico _ hβ1, zero_add]
+            rw [← h0, mul_comm 2, Finset.sum_range_id_mul_two, mul_comm]
+          have hreal : (2 : ℝ) * ∑ t ∈ Finset.Ico 1 β, (t : ℝ) = ((β : ℝ) - 1) * (β : ℝ) := by
+            have h' : ((2 * ∑ t ∈ Finset.Ico 1 β, t : ℕ) : ℝ) = (((β - 1) * β : ℕ) : ℝ) :=
+              congr_arg Nat.cast hnat
+            simpa [Nat.cast_sub hβ1] using h'
+          linarith
+        have hsum_eval :
+            ∑ t ∈ Finset.Ico 1 β,
+              (y + (2 * g / ((β : ℝ) - 1)) * ((d : ℝ) - (t : ℝ))) =
+              ((β : ℝ) - 1) * y + 2 * g * (d : ℝ) - (β : ℝ) * g := by
+          rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, hcard_ico,
+            ← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, hcard_ico,
+            hsum_t]
+          field_simp [hβ_sub_pos.ne']
+          ring
+        have hcombined :
+            ((β : ℝ) - 1) * x i ≤
+              ((β : ℝ) - 1) * (y + (2 * g / ((β : ℝ) - 1)) * (d : ℝ)) := by
+          have h2 :
+              ((β : ℝ) - 1) * (y + (2 * g / ((β : ℝ) - 1)) * (d : ℝ)) =
+                (β : ℝ) * g + (((β : ℝ) - 1) * y + 2 * g * (d : ℝ) - (β : ℝ) * g) := by
+            field_simp [hβ_sub_pos.ne']
+            ring
+          linarith [hstep_alg, hsum_ih, hsum_eval, h2]
+        exact le_of_mul_le_mul_left hcombined hβ_sub_pos
+  -- Step 2: Evaluate at `d = r` and exponentiate.
+  have h0 := hbarrier (r : ℕ) le_rfl
+  have hidx0 : (⟨(r : ℕ) - (r : ℕ), by omega⟩ : Fin n) = ⟨0, hn⟩ := by ext; simp
+  rw [hidx0] at h0
+  have hr_le : ((r : ℕ) : ℝ) ≤ (n : ℝ) - 1 := by
+    have hlt : (r : ℕ) + 1 ≤ n := r.isLt
+    have hltR : ((r : ℕ) : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast hlt
+    linarith
+  have h0' : x ⟨0, hn⟩ ≤ y + 2 * (((n : ℝ) - 1) / ((β : ℝ) - 1)) * g := by
+    have h1 : (2 * g / ((β : ℝ) - 1)) * ((r : ℕ) : ℝ) ≤
+        (2 * g / ((β : ℝ) - 1)) * ((n : ℝ) - 1) :=
+      mul_le_mul_of_nonneg_left hr_le (by positivity)
+    have h2 : (2 * g / ((β : ℝ) - 1)) * ((n : ℝ) - 1) =
+        2 * (((n : ℝ) - 1) / ((β : ℝ) - 1)) * g := by ring
+    linarith
+  have hexp := Real.exp_le_exp.2 h0'
+  rw [Real.exp_log (sq_pos_of_pos (hgs_pos ⟨0, hn⟩)), Real.exp_add,
+    Real.exp_log (sq_pos_of_pos hvpos), mul_comm (2 * (((n : ℝ) - 1) / ((β : ℝ) - 1))) g,
+    ← Real.rpow_def_of_pos hγpos] at hexp
+  have hrpow_sq :
+      hermiteConstant β ^ (2 * (((n : ℝ) - 1) / ((β : ℝ) - 1))) =
+        (hermiteConstant β ^ (((n : ℝ) - 1) / ((β : ℝ) - 1))) ^ 2 := by
+    rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hγpos.le, Nat.cast_ofNat, mul_comm]
+  rw [hrpow_sq, mul_comm, ← mul_pow, ← hb0_eq_gs] at hexp
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg hfactor_pos.le hvpos.le) two_ne_zero).1
+    hexp
+
+/-! ### Non-degenerate non-orthogonal witness for `IsBKZReduced` in `ℝ³` -/
+
+/-- A concrete non-orthogonal sheared basis in `EuclideanSpace ℝ (Fin 3)` with
+`b 0 = (2, 0, 0)`, `b 1 = (1, 2, 0)`, `b 2 = (0, 1, 2)` (`⟪b 0, b 1⟫ = 2 ≠ 0`,
+`⟪b 1, b 2⟫ = 2 ≠ 0`, `μ_{1, 0} = μ_{2, 1} = 1 / 2`) witnessing that all hypotheses of
+`bkz_first_vector_bound`, `IsBKZReduced.toIsReduced_two`, and `lll_first_vector_bound` are
+jointly inhabited on a non-degenerate non-orthogonal intended-domain lattice. -/
+theorem bkz_nonvacuity :
+    ∃ b : Fin 3 → EuclideanSpace ℝ (Fin 3),
+      ⟪b 0, b 1⟫ ≠ 0 ∧
+      LinearIndependent ℝ b ∧
+      IsBKZReduced 2 1 b ∧
+      IsBKZReduced 3 1 b := by
+  let b : Fin 3 → EuclideanSpace ℝ (Fin 3) :=
+    ![WithLp.toLp 2 ![2, 0, 0], WithLp.toLp 2 ![1, 2, 0], WithLp.toLp 2 ![0, 1, 2]]
+  have hinner01 : ⟪b 0, b 1⟫ ≠ 0 := by
+    have hval : ⟪b 0, b 1⟫ = (2 : ℝ) := by
+      simp [b, PiLp.inner_apply, Fin.sum_univ_three]
+    rw [hval]
+    norm_num
+  have hli : LinearIndependent ℝ b := by
+    rw [Fintype.linearIndependent_iff]
+    intro c hc
+    have h0 := congr_arg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 0) hc
+    have h1 := congr_arg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 1) hc
+    have h2 := congr_arg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 2) hc
+    simp only [Fin.sum_univ_three, PiLp.add_apply, PiLp.smul_apply, PiLp.zero_apply,
+      smul_eq_mul, b, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons] at h0 h1 h2
+    intro i
+    fin_cases i
+    · change c 0 = 0; linarith
+    · change c 1 = 0; linarith
+    · change c 2 = 0; linarith
+  have hgs0 : gramSchmidt ℝ b 0 = WithLp.toLp 2 ![2, 0, 0] := by
+    have hbot : (0 : Fin 3) = ⊥ := rfl
+    rw [hbot, gramSchmidt_bot]
+    rfl
+  have hgs1 : gramSchmidt ℝ b 1 = WithLp.toLp 2 ![0, 2, 0] := by
+    symm
+    refine eq_gramSchmidt_of_sub_mem_of_mem_orthogonal ?_ ?_
+    · have hsub : WithLp.toLp 2 ![(0 : ℝ), 2, 0] - b 1 = (-1 / 2 : ℝ) • b 0 := by
+        ext k; fin_cases k <;> simp [b]
+      rw [hsub]
+      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, by decide, rfl⟩)
+    · rw [Submodule.mem_orthogonal']
+      intro u hu
+      refine Submodule.span_induction ?_ (inner_zero_right _)
+        (fun _ _ _ _ hx hy ↦ by rw [inner_add_right, hx, hy, add_zero])
+        (fun _ _ _ hx ↦ by rw [inner_smul_right, hx, mul_zero]) hu
+      rintro _ ⟨j, hj, rfl⟩
+      fin_cases j
+      · simp [b, PiLp.inner_apply, Fin.sum_univ_three]
+      · exact absurd hj (by decide)
+      · exact absurd hj (by decide)
+  have hgs2 : gramSchmidt ℝ b 2 = WithLp.toLp 2 ![0, 0, 2] := by
+    symm
+    refine eq_gramSchmidt_of_sub_mem_of_mem_orthogonal ?_ ?_
+    · have hsub :
+          WithLp.toLp 2 ![(0 : ℝ), 0, 2] - b 2 = (1 / 4 : ℝ) • b 0 + (-1 / 2 : ℝ) • b 1 := by
+        ext k; fin_cases k <;> simp [b]; norm_num
+      rw [hsub]
+      exact Submodule.add_mem _
+        (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, by decide, rfl⟩))
+        (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, by decide, rfl⟩))
+    · rw [Submodule.mem_orthogonal']
+      intro u hu
+      refine Submodule.span_induction ?_ (inner_zero_right _)
+        (fun _ _ _ _ hx hy ↦ by rw [inner_add_right, hx, hy, add_zero])
+        (fun _ _ _ hx ↦ by rw [inner_smul_right, hx, mul_zero]) hu
+      rintro _ ⟨j, hj, rfl⟩
+      fin_cases j
+      · simp [b, PiLp.inner_apply, Fin.sum_univ_three]
+      · simp [b, PiLp.inner_apply, Fin.sum_univ_three]
+      · exact absurd hj (by decide)
+  have hgs_norm : ∀ j : Fin 3, ‖gramSchmidt ℝ b j‖ = 2 := by
+    intro j
+    have hsq : ‖gramSchmidt ℝ b j‖ ^ 2 = 4 := by
+      fin_cases j
+      · change ‖gramSchmidt ℝ b 0‖ ^ 2 = 4
+        rw [hgs0, EuclideanSpace.norm_sq_eq]; simp [Fin.sum_univ_three]; norm_num
+      · change ‖gramSchmidt ℝ b 1‖ ^ 2 = 4
+        rw [hgs1, EuclideanSpace.norm_sq_eq]; simp [Fin.sum_univ_three]; norm_num
+      · change ‖gramSchmidt ℝ b 2‖ ^ 2 = 4
+        rw [hgs2, EuclideanSpace.norm_sq_eq]; simp [Fin.sum_univ_three]; norm_num
+    nlinarith [norm_nonneg (gramSchmidt ℝ b j)]
+  have hsize : IsSizeReduced b := by
+    intro i j hji
+    fin_cases i <;> fin_cases j <;> simp only [Fin.lt_def] at hji
+    · omega
+    · omega
+    · omega
+    · -- i = 1, j = 0
+      change |gramSchmidtCoeff ℝ b 1 0| ≤ 1 / 2
+      have hc : gramSchmidtCoeff ℝ b 1 0 = 1 / 2 := by
+        rw [gramSchmidtCoeff, hgs_norm 0, hgs0]
+        simp [b, PiLp.inner_apply, Fin.sum_univ_three]
+        norm_num
+      rw [hc]; norm_num
+    · omega
+    · omega
+    · -- i = 2, j = 0
+      change |gramSchmidtCoeff ℝ b 2 0| ≤ 1 / 2
+      have hc : gramSchmidtCoeff ℝ b 2 0 = 0 := by
+        rw [gramSchmidtCoeff, hgs_norm 0, hgs0]
+        simp [b, PiLp.inner_apply, Fin.sum_univ_three]
+      rw [hc]; norm_num
+    · -- i = 2, j = 1
+      change |gramSchmidtCoeff ℝ b 2 1| ≤ 1 / 2
+      have hc : gramSchmidtCoeff ℝ b 2 1 = 1 / 2 := by
+        rw [gramSchmidtCoeff, hgs_norm 1, hgs1]
+        simp [b, PiLp.inner_apply, Fin.sum_univ_three]
+        norm_num
+      rw [hc]; norm_num
+    · omega
+  have hblock_all : ∀ (i : Fin 3) (k : ℕ), (i : ℕ) ≤ k →
+      (1 : ℝ) * ‖gramSchmidt ℝ b i‖ ^ 2 ≤
+        ZLattice.minimum (projectedBlockLattice b i k) ^ 2 := by
+    intro i k hik
+    rw [one_mul, hgs_norm i]
+    have hmem_i : gramSchmidt ℝ b i ∈ projectedBlockLattice b i k := by
+      rw [← orthProjPrefix_self b i]
+      exact Submodule.subset_span ⟨i, ⟨le_rfl, hik⟩, rfl⟩
+    have hPne : projectedBlockLattice b i k ≠ ⊥ :=
+      (Submodule.ne_bot_iff _).2 ⟨gramSchmidt ℝ b i, hmem_i, gramSchmidt_ne_zero_of_li hli i⟩
+    have hmin_ge : (2 : ℝ) ≤ ZLattice.minimum (projectedBlockLattice b i k) := by
+      rw [ZLattice.le_minimum_iff hPne]
+      intro v hv hv0
+      have hsub : projectedBlockLattice b i k ≤
+          Submodule.span ℤ (Set.range (fun j : Fin 3 ↦ orthProjPrefix b i (b j))) :=
+        Submodule.span_mono (Set.image_subset_range _ _)
+      obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).1 (hsub hv)
+      have hne_c : (Finset.univ.filter fun j : Fin 3 ↦ c j ≠ 0 ∧ i ≤ j).Nonempty := by
+        by_contra hempty
+        rw [Finset.not_nonempty_iff_eq_empty] at hempty
+        apply hv0
+        refine Finset.sum_eq_zero fun j _ ↦ ?_
+        by_cases hji : j < i
+        · rw [orthProjPrefix_apply_eq_zero_of_lt b hji, smul_zero]
+        · have hij : i ≤ j := le_of_not_gt hji
+          have hcj : c j = 0 := by
+            by_contra hnz
+            have hmem : j ∈ Finset.univ.filter (fun j : Fin 3 ↦ c j ≠ 0 ∧ i ≤ j) :=
+              Finset.mem_filter.2 ⟨Finset.mem_univ j, hnz, hij⟩
+            rw [hempty] at hmem
+            exact Finset.notMem_empty _ hmem
+          rw [hcj, zero_zsmul]
+      let r : Fin 3 := (Finset.univ.filter fun j : Fin 3 ↦ c j ≠ 0 ∧ i ≤ j).max' hne_c
+      have hrmem := Finset.mem_filter.1 (Finset.max'_mem _ hne_c)
+      have hcr : c r ≠ 0 := hrmem.2.1
+      have hir : i ≤ r := hrmem.2.2
+      have hmax : ∀ j : Fin 3, r < j → c j = 0 := fun j hrj ↦ by
+        by_contra hcj
+        have hij : i ≤ j := hir.trans hrj.le
+        exact hrj.not_ge (Finset.le_max' _ j (Finset.mem_filter.2 ⟨Finset.mem_univ j, hcj, hij⟩))
+      have hcs := norm_inner_le_norm (𝕜 := ℝ) (gramSchmidt ℝ b r)
+        (∑ j : Fin 3, c j • orthProjPrefix b i (b j))
+      have hinner :
+          ⟪gramSchmidt ℝ b r, ∑ j : Fin 3, c j • orthProjPrefix b i (b j)⟫ =
+            (c r : ℝ) * ‖gramSchmidt ℝ b r‖ ^ 2 := by
+        rw [inner_sum, Finset.sum_eq_single_of_mem r (Finset.mem_univ r)]
+        · rw [← Int.cast_smul_eq_zsmul ℝ, inner_smul_right,
+            orthProjPrefix_apply_basis b hir, inner_add_right, real_inner_self_eq_norm_sq,
+            inner_sum, Finset.sum_eq_zero, add_zero]
+          intro l hl
+          rw [inner_smul_right, gramSchmidt_orthogonal ℝ b (ne_of_gt (Finset.mem_Ico.1 hl).2),
+            mul_zero]
+        · intro j _ hjr
+          by_cases hji : j < i
+          · rw [orthProjPrefix_apply_eq_zero_of_lt b hji, smul_zero, inner_zero_right]
+          · by_cases hlt : r < j
+            · rw [hmax j hlt, zero_zsmul, inner_zero_right]
+            · have hjr' : j < r := lt_of_le_of_ne (le_of_not_gt hlt) hjr
+              rw [← Int.cast_smul_eq_zsmul ℝ, inner_smul_right,
+                orthProjPrefix_apply_basis b (le_of_not_gt hji), inner_add_right,
+                gramSchmidt_orthogonal ℝ b (ne_of_gt hjr'), zero_add, inner_sum,
+                Finset.sum_eq_zero, mul_zero]
+              intro l hl
+              have hlr : l < r := (Finset.mem_Ico.1 hl).2.trans hjr'
+              rw [inner_smul_right, gramSchmidt_orthogonal ℝ b (ne_of_gt hlr), mul_zero]
+      rw [hinner, hgs_norm r, Real.norm_eq_abs, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤
+        2 ^ 2)] at hcs
+      have hc1 : (1 : ℝ) ≤ |(c r : ℝ)| := by exact_mod_cast Int.one_le_abs hcr
+      nlinarith
+    nlinarith
+  refine ⟨b, hinner01, hli,
+    IsBKZReduced.mk hsize (fun i ↦ hblock_all i _ (by omega)),
+    IsBKZReduced.mk hsize (fun i ↦ hblock_all i _ (by omega))⟩
+
+end Papers.arxiv_2502_05160

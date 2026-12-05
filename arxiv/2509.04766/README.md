@@ -1,0 +1,40 @@
+# Stability and Self-Organized Patterns in Coupled Ecohydrological--Fire Dynamics: A Model of Vegetation--Rainfall--Bushfire Interactions
+
+## Source & Attribution
+
+- **Title**: *Stability and Self-Organized Patterns in Coupled Ecohydrological--Fire Dynamics: A Model of Vegetation--Rainfall--Bushfire Interactions*
+- **Author(s)**: Serena Dipierro, Enrico Valdinoci
+- **Copyright**: Copyright © 2026 Serena Dipierro, Enrico Valdinoci (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2509.04766 (`arXiv:2509.04766v2`); arXiv math.AP (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Scope
+
+This formalization covers the mathematical definitions, lemmas, propositions, and theorems of `arXiv:2509.04766v2` (`FTuring-250804.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with all declarations contained inside `namespace Papers.arxiv_2509_04766`.
+
+Specifically, the formalization covers:
+- **Section 1**: The coupled fire–vegetation–water reaction-diffusion system (`IsPDESolution`), the spatially homogeneous ODE system (`IsODESolution`), the segregated-state reduction (`IsSegregatedState`, `isSegregatedState_iff`), the barren-state equilibrium $E_0 = (0, 0, \gamma/\varepsilon)$ and coexistence equilibrium $E_1 = (f_\star, v_\star, w_\star)$, and the stability threshold parameter $\Upsilon$.
+- **Section 2**: Instability of $E_0$ (`not_isHurwitzStable_jacobian_E₀`), the linear stability characterization of $E_1$ (`theorem_STAL`, Theorem 1.1: $E_1$ is linearly asymptotically stable in the ODE system if and only if $\Upsilon > 0$, with exponential decay of linearized perturbations `linearized_ODE_exp_decay_of_upsilon_pos`), and the asymptotic limits of $\Upsilon(\alpha)$ as $\alpha \to +\infty$ and $\alpha \to 0^+$ (`tendsto_upsilonOfAlpha_atTop`, `tendsto_upsilonOfAlpha_nhdsGT_zero`).
+- **Section 3**: Diffusive stabilization in the reaction-diffusion system (`theorem_TUT`, `theorem_TUT_matrix`, `theorem_TUT_linearizedPDE`, Theorem 1.2): when $\Upsilon \ge 0$, the Fourier mode matrix $A(|k|^2)$ is Hurwitz stable for every wavevector $k \in \mathbb{R}^n$, every single-mode perturbation `singleModePerturbation` decays exponentially to $E_1$ as $t \to +\infty$, and even when $\Upsilon < 0$ sufficiently high-wavenumber modes become linearly stable.
+- **Section 4**: Hopf-type traveling-wave bifurcation and exponential attractivity (`theorem_traveling_wave_bifurcation`, Theorem 1.3): when $\Upsilon < 0$ and $n \ge 1$, there exist a critical wavenumber $\mu_\star > 0$ ($|k|^2 = \mu_\star$, $k \in (0, +\infty)^n$), a positive wave speed $\sigma > 0$, and a nonzero complex amplitude $X_0 \in \mathbb{C}^3 \setminus \{0\}$ such that monochromatic traveling waves $E_1 + \rho \operatorname{Re}(X_0 e^{i(k\cdot x + \sigma t)})$ solve the linearized PDE, and every monochromatic wave solution $Y(x, t) = \theta(t) e^{i k\cdot x}$ of `IsComplexLinearizedPDESolution` decomposes in the eigenbasis $\{X_0, \overline{X_0}, \omega_\star\}$ and converges exponentially fast as $t \to +\infty$ to the superposition of pure left- and right-moving traveling trains.
+- **Section 5**: Plant competition and Turing instability (`theorem_TR5r3ee`, `theorem_TR5r3ee_competition_induced_instability`, Theorem 1.4): introducing short-range plant competition $-\ell v \Delta v$ in the vegetation equation (equation (1.9)) yields a rescaled characteristic polynomial converging as $(\gamma, \|k\|) \to (0, 0)$ (with $\ell = \varsigma / (\|k\|^2 v_\star)$ and $0 < \varsigma < \varepsilon$) to $\lambda(\lambda - \varsigma)(\lambda + \varepsilon)$, so for every $\Upsilon > 0$ sufficiently small rainfall $\gamma \in (0, \gamma_0)$ and sufficiently small nonzero wavenumber $\|k\| \in (0, k_0)$ destabilize $E_1$ via a strictly positive real eigenvalue and an exponentially growing single-mode linearized PDE perturbation.
+- **Appendix A**: The Routh–Hurwitz stability criterion for monic real cubics (`cubic_routhHurwitz_iff`, Lemma A.1), the purely imaginary root criterion (`cubic_purelyImaginary_root_iff`, `cubic_hopf_factorization`, Lemma A.2), and the instability criterion for cubics with $a_1 a_2 < a_0$ (`cubic_exists_re_pos_of_hopf_lt`, Lemma A.3).
+- **Appendix B**: Pizzetti's spherical expansion (`integral_toSphere_eq_pizzetti_add_remainder`, `spherePizzettiRemainder_isBigO`) and the polar-coordinate iterated-Laplacian asymptotics linking the nonlocal radial plant competition integral (equation (1.7)) to the higher-order differential operator expansion (equation (1.8)) (`integral_radialKernel_eq_sum_add_remainder`, `abs_radialKernel_remainder_le`, `abs_radialKernel_rescaled_remainder_le`).
+
+## Formalization Notes
+
+None.
+
+## Section-to-Module Mapping
+
+| Source Section | Lean Module | Key Declarations |
+| :--- | :--- | :--- |
+| Section 1 (Introduction) | `Papers/arxiv_2509_04766/Model.lean` | `ModelParams`, `wStar`, `vStar`, `fStar`, `E₀`, `E₁`, `upsilon`, `odeRHS`, `IsODESolution`, `IsPDESolution`, `IsLinearizedPDESolution`, `IsCompetitionPDESolution`, `IsLinearizedCompetitionPDESolution`, `IsSegregatedState`, `isSegregatedState_iff`, `jacobian_E₀`, `jacobian_E₁` |
+| Section 2 & Appendix A | `Papers/arxiv_2509_04766/CubicAndODEStability.lean` | `cubic_routhHurwitz_iff`, `cubic_purelyImaginary_root_iff`, `cubic_hopf_factorization`, `cubic_exists_re_pos_of_hopf_lt`, `charpoly_jacobian_E₀`, `not_isHurwitzStable_jacobian_E₀`, `charpoly_jacobian_E₁`, `isHurwitzStable_jacobian_E₁_iff`, `theorem_STAL`, `linearized_ODE_exp_decay_of_upsilon_pos`, `upsilonOfAlpha`, `tendsto_upsilonOfAlpha_atTop`, `tendsto_upsilonOfAlpha_nhdsGT_zero` |
+| Section 3 | `Papers/arxiv_2509_04766/DiffusiveStabilization.lean` | `singleModePerturbation`, `modeMatrix`, `isLinearizedPDESolution_singleModePerturbation`, `isLinearizedPDESolution_singleModePerturbation_iff`, `charpoly_modeMatrix`, `hurwitzPoly`, `isHurwitzStable_modeMatrix_of_upsilon_nonneg`, `theorem_TUT_matrix`, `theorem_TUT`, `theorem_TUT_linearizedPDE`, `tendsto_singleModePerturbation_atTop_E₁` |
+| Section 4 | `Papers/arxiv_2509_04766/TravelingWaves.lean` | `travelingWaveAnsatz`, `IsTravelingWaveODESolution`, `isLinearizedPDESolution_travelingWaveAnsatz`, `monoProfile`, `monoProfile_periodic`, `monoProfile_mem_span`, `exists_critical_wavenumber`, `isLinearizedPDESolution_monoTravelingWave`, `IsComplexLinearizedPDESolution`, `isComplexLinearizedPDESolution_monochromatic_iff`, `modeAmplitudeEvolution`, `monochromaticWaveEvolution`, `theorem_traveling_wave_bifurcation` |
+| Section 5 | `Papers/arxiv_2509_04766/PlantCompetition.lean` | `competitionMatrix`, `isLinearizedCompetitionPDESolution_singleMode`, `isLinearizedCompetitionPDESolution_singleMode_iff`, `exists_growing_singleMode_of_pos_eigenvalue`, `charpoly_competitionMatrix`, `pWithGamma`, `scaledCompCoeffA₂`, `tendsto_scaledCubic_zero`, `theorem_TR5r3ee`, `theorem_TR5r3ee_competition_induced_instability` |
+| Appendix B | `Papers/arxiv_2509_04766/KernelAsymptotics.lean` | `pizzettiSurfaceCoeff`, `spherePizzettiRemainder`, `integral_toSphere_eq_pizzetti_add_remainder`, `abs_spherePizzettiRemainder_le`, `spherePizzettiRemainder_isBigO`, `kernelCoeff`, `kernelCoeff_pos`, `integral_radialKernel_eq_sum_add_remainder`, `abs_radialKernel_remainder_le`, `kernelCoeff_rescaled`, `abs_radialKernel_rescaled_remainder_le`, `planarLinearHatKernel_witness` |
+| Root Export | `Papers/arxiv_2509_04766.lean` | Re-exports all six modules above |

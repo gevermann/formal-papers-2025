@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.01466"
+  description: "Lean 4 formalization of \"Proximal and Descriptive Topological Rings: Structure and Properties\" (arXiv:2509.01466)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Proximal and Descriptive Topological Rings: Structure and Properties"
+    authors:
+      - "Maram Almahariq"
+    id: "https://arxiv.org/abs/2509.01466"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.01466"
+    source_category: "arxiv"
+    arxiv: "2509.01466"
+    arxiv_version: "v1"
+    submitted_date: "2025-09-01"
+    updated_date: "2025-09-03"
+
+classification:
+  arxiv:
+    - "math.AT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

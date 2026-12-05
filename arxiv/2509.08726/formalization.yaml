@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.08726"
+  description: "Lean 4 formalization of \"Decentralized Stochastic Nonconvex Optimization under the $(L_0,L_1)$-Smoothness\" (arXiv:2509.08726v1, KDD '26)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Decentralized Stochastic Nonconvex Optimization under the $(L_0,L_1)$-Smoothness"
+    authors:
+      - "Luo Luo"
+      - "Xue Cui"
+      - "Tingkai Jia"
+      - "Cheng Chen"
+    id: "https://arxiv.org/abs/2509.08726"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.08726"
+    source_category: "arxiv"
+    arxiv: "2509.08726"
+    arxiv_version: "v1"
+    doi: "10.1145/3770855.3817843"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.LG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

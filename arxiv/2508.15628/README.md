@@ -1,0 +1,66 @@
+# Interplay between $\mathbb{Z}_2$-Gradings and Automorphisms in the Grassmann Algebra: A Survey
+
+Lean 4 formalization of Alan Guimarães, *Interplay between $\mathbb{Z}_2$-gradings and automorphisms in the Grassmann algebra: a survey* (`arXiv:2508.15628`), verified under standard Lean axioms.
+
+## Formalization Notes
+
+The following mathematical discrepancies were identified in *Interplay between $\mathbb{Z}_2$-gradings and automorphisms in the Grassmann algebra: a survey* by Alan Guimarães (`arXiv:2508.15628`, `Automorphism_and_gradings_-_a_survey.tex`) under the paper's standing assumptions ($F$ a field with $\operatorname{char}(F) \neq 2$ and $E$ the Grassmann algebra of an infinite-dimensional $F$-vector space $L$ with countable basis $B_E = \{e_1, e_2, \dots\}$):
+
+1. **Section 2.2, line 284 — Omitted parentheses in $a_i = (e_i + \varphi(e_i))/2$**:
+   - **Compiled claim**: For an involutive automorphism $\varphi$ of $E$, the paper decomposes each generator $e_i = a_i + (e_i - a_i)$ into its $+1$- and $-1$-eigenspace parts by writing $a_i = e_i + \varphi(e_i)/2$, and states $\varphi(e_i) = -e_i + 2a_i$ with $a_i \in E_{0,\varphi}$.
+   - **Counterexample**: On `ExteriorAlgebra ℚ (ℕ+ →₀ ℚ)` with standard basis `Finsupp.basisSingleOne` and the canonical parity involution $\varphi$ ($\varphi(e_1) = -e_1$), the literal unparenthesized expression $a_{\mathrm{lit}} = e_1 + \frac{1}{2}\varphi(e_1) = \frac{1}{2}e_1$ satisfies $-e_1 + 2a_{\mathrm{lit}} = 0 \neq \varphi(e_1)$ and $\varphi(a_{\mathrm{lit}}) = -a_{\mathrm{lit}} \neq a_{\mathrm{lit}}$ (formalized in `Papers.arxiv_2508_15628.erratum_unparenthesized_generatorEvenPart`).
+   - **Formalization**: Parenthesize the sum as $a_i = (e_i + \varphi(e_i))/2$ (`Papers.arxiv_2508_15628.generatorEvenPart`), which satisfies $\varphi(e_i) = -e_i + 2a_i$ (`Papers.arxiv_2508_15628.map_grassmannGen_eq_neg_add_two_smul`) and $a_i \in E_{0,\varphi}$ (`Papers.arxiv_2508_15628.generatorEvenPart_mem_inducedZ2Grading_zero`).
+
+2. **Section 3.2, line 547 — Missing factor of $1/2$ in the odd span generators of Method A**:
+   - **Compiled claim**: For an involutive automorphism $\varphi$ constructed via Method A ($\varphi(e_j) = -e_j + d_j$ with $\varphi(d_j) = d_j$ for $j \in J$), the paper states $E_{1,\varphi} \supseteq \operatorname{span}_F \{e_i, e_j - d_j \mid i \in I^-,\, j \in J\}$.
+   - **Counterexample**: On `ExteriorAlgebra ℚ (ℕ+ →₀ ℚ)` with `b = Finsupp.basisSingleOne` and the Example 9 automorphism $\varphi$ ($I = I^+ = \{2, 3, \dots\}$, $J = \{1\}$, $d_1 = e_2 e_3 e_4$, $\varphi(e_1) = -e_1 + d_1$, $\varphi(d_1) = d_1$), we have $\varphi(e_1 - d_1) = (-e_1 + d_1) - d_1 = -e_1 \neq -(e_1 - d_1)$, so $e_1 - d_1 \notin E_{1,\varphi}$ (formalized in `Papers.arxiv_2508_15628.erratum_methodA_odd_span_generator`).
+   - **Formalization**: Replace $e_j - d_j$ by $e_j - \frac{1}{2}d_j = \frac{1}{2}(e_j - \varphi(e_j))$, giving $E_{1,\varphi} \supseteq \operatorname{span}_F \{e_i, e_j - 2^{-1}d_j \mid i \in I^-,\, j \in J\}$ (`Papers.arxiv_2508_15628.methodAAut_inducedZ2Grading_one_superset`).
+
+3. **Section 3.3, lines 584–599 — Missing constancy hypothesis on $\lambda_n$ when $k$ is even in Method B**:
+   - **Compiled claim**: For any integer $k \ge 0$, any odd integer $t \ge 1$, and any family of nonzero scalars $\lambda_n \in F^\times$ ($n > k + t$), the paper defines $\varphi(e_n) = e_n$ ($1 \le n \le k$), $\varphi(e_n) = -e_n$ ($k < n \le k+t$), and $\varphi(e_n) = -e_n + \lambda_n e_1 \cdots e_{k+t} e_n$ ($n > k+t$), stating that this extends to an algebra automorphism of $E$.
+   - **Counterexample**: For any $i, j > k + t$, the anticommutator of the assigned images is
+     $$\varphi(e_i)\varphi(e_j) + \varphi(e_j)\varphi(e_i) = (1 - (-1)^{k+t})(\lambda_j - \lambda_i) e_1 \cdots e_{k+t} e_i e_j$$
+     (`Papers.arxiv_2508_15628.methodBGenMap_mul_add_of_gt`). When $k$ is even and $t$ is odd, $1 - (-1)^{k+t} = 2 \neq 0$. On `ExteriorAlgebra ℚ (ℕ+ →₀ ℚ)` with $k = 0$, $t = 1$, $\lambda_2 = 1$, and $\lambda_3 = 2$ (all nonzero), $\varphi(e_2)\varphi(e_3) + \varphi(e_3)\varphi(e_2) = 2 e_1 e_2 e_3 \neq 0$, so $\varphi$ does not preserve the exterior algebra relations (formalized in `Papers.arxiv_2508_15628.erratum_methodB_even_k_nonconstant_lam`).
+   - **Formalization**: Require that either $k$ is odd or $\lambda_n$ is constant for all $n > k + t$ (`Papers.arxiv_2508_15628.methodB_antiComm`, `Papers.arxiv_2508_15628.methodBAut`). In Example 10 ($k = 0$, $t = 1$, $\lambda_n = 2$ for all $n > 1$), $\lambda_n$ is constant and the construction holds unconditionally.
+
+## Source & Attribution
+
+- **Title**: *Interplay between $\mathbb{Z}_2$-gradings and automorphisms in the Grassmann algebra: a survey*
+- **Author(s)**: Alan Guimarães
+- **Copyright**: Copyright © 2025 Alan Guimarães (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2508.15628 (`arXiv:2508.15628`); arXiv math.RA (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Scope
+
+Over a field $F$ with $\operatorname{char}(F) \neq 2$ and an infinite-dimensional $F$-vector space $L$ with countable basis $\{e_1, e_2, \dots\}$, the Grassmann algebra $E = \bigwedge(L)$ (`ExteriorAlgebra F L`) carries a correspondence between $\mathbb{Z}_2$-gradings and involutive $F$-algebra automorphisms. This formalization covers all definitions, lemmas, examples, constructions, and theorems of `arXiv:2508.15628` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+
+- **Standing setup and basic $\mathbb{Z}_2$-gradings (Sections 1 and 2.1)**: exterior monomial basis, homogeneous subspaces (Definition 1), the trivial grading (Example 2), the $M_2(F)$ grading (Example 3), the canonical Grassmann grading $E_{\mathrm{can}}$ (Example 4), the free associative superalgebra $F\langle Y \cup Z\rangle$, and $T_2$-ideals.
+- **Duality, adapted bases, types 1–4, and endomorphism criterion (Section 2.2 and Section 3 opening)**: correspondence between $\mathbb{Z}_2$-gradings and involutive automorphisms, generator decomposition $a_i = (e_i + \varphi(e_i))/2$, canonical type (Definition 5), adapted bases, the four types of involutive automorphisms, Lemma 6 (characterization of type-4 automorphisms), and Lemma 7 (linear maps extending to algebra endomorphisms of $E$).
+- **Type 1 homogeneous gradings (Section 3.1)**: the homogeneous $\mathbb{Z}_2$-gradings $E_k$, $E_{k^*}$, and $E_\infty$ and their corresponding diagonal involutive automorphisms.
+- **Type 2 and Method A (Section 3.2)**: finite-dimensional extension remark (Remark 8), Method A construction of involutive automorphisms from partitions $I = I^+ \sqcup I^-$, homogeneous component inclusions, and Example 9 of a type-2 automorphism.
+- **Type 3 and Method B (Section 3.3)**: Method B construction of type-3 involutive automorphisms, exact tail anticommutation identity, homogeneous component inclusions, parity criterion for canonical type, and Example 10 ($k = 0$, $t = 1$, $\lambda_n = 2$) proving $E_{0,\varphi} = Z(E)$ and $E_\varphi \simeq E_{\mathrm{can}}$ as superalgebras.
+- **Type 4, the $\epsilon$-sequence, and Method C (Section 3.4)**: Definition 11 of the sign sequence $\{\epsilon_n\}_{n \ge 1}$, Remark 12 (initial values of $\epsilon_n$), Lemma 13 ($\epsilon_1 \cdots \epsilon_{2n+1} = -\epsilon_n$), the Method C construction $\varphi(e_i) = \epsilon_i e_i + w_i$, and Theorem 14 showing Method C produces type-4 automorphisms.
+- **Classification theorem and open conjecture equivalence (Section 3.5)**: Theorem 15 proving that every superalgebra $E_\varphi$ arising from Method A, Method B, or Method C is $\mathbb{Z}_2$-graded isomorphic to a type-1 superalgebra ($E_k$, $E_{k^*}$, or $E_\infty$), together with the equivalence between Conjecture 1 (that every $\mathbb{Z}_2$-grading on $E$ admits a homogeneous basis, `Superalgebra.GrassmannHomogeneousGradingConjectureAt` / `Superalgebra.GrassmannHomogeneousGradingConjecture`) and the statement that every $\mathbb{Z}_2$-grading on $E$ is graded isomorphic to $E_k$, $E_{k^*}$, or $E_\infty$.
+
+See `## Formalization Notes` for three verified mathematical discrepancies in `arXiv:2508.15628` together with formalized counterexamples and repairs.
+
+## Module Map
+
+- [`Papers/arxiv_2508_15628.lean`](Papers/arxiv_2508_15628/): Root umbrella importing all modules of the formalization.
+- [`Papers/arxiv_2508_15628/Preliminaries.lean`](Papers/arxiv_2508_15628/Preliminaries.lean): Sections 1 and 2.1 standing Grassmann algebra setup, Definition 1, Examples 2–4 (trivial, $M_2(F)$, and canonical $E_{\mathrm{can}}$ gradings), free associative superalgebra $F\langle Y \cup Z \rangle$, and $T_2$-ideals.
+- [`Papers/arxiv_2508_15628/DualityAndTypes.lean`](Papers/arxiv_2508_15628/DualityAndTypes.lean): Section 2.2 and Section 3 opening duality between $\mathbb{Z}_2$-gradings and involutive automorphisms, generator decomposition $a_i = (e_i + \varphi(e_i))/2$, canonical type (Definition 5), adapted bases, types 1–4, Lemma 6, and Lemma 7.
+- [`Papers/arxiv_2508_15628/Type1Gradings.lean`](Papers/arxiv_2508_15628/Type1Gradings.lean): Section 3.1 homogeneous $\mathbb{Z}_2$-gradings $E_k$, $E_{k^*}$, and $E_\infty$ and type-1 diagonal automorphisms.
+- [`Papers/arxiv_2508_15628/Type2AndMethodA.lean`](Papers/arxiv_2508_15628/Type2AndMethodA.lean): Section 3.2 finite-dimensional extension remark (Remark 8), Method A construction, component inclusions, and Example 9 of type 2.
+- [`Papers/arxiv_2508_15628/MethodB.lean`](Papers/arxiv_2508_15628/MethodB.lean): Section 3.3 Method B construction of type-3 automorphisms, tail anticommutation identity, component inclusions, and canonical-type parity criterion.
+- [`Papers/arxiv_2508_15628/ExamplePropMinus.lean`](Papers/arxiv_2508_15628/ExamplePropMinus.lean): Section 3.3 Example 10 ($k = 0$, $t = 1$, $\lambda_n = 2$), identification $E_{0,\varphi} = Z(E)$, and superalgebra isomorphism $E_\varphi \simeq E_{\mathrm{can}}$.
+- [`Papers/arxiv_2508_15628/EpsilonSequence.lean`](Papers/arxiv_2508_15628/EpsilonSequence.lean): Section 3.4 Definition 11, Remark 12, and Lemma 13 ($\epsilon_1 \cdots \epsilon_{2n+1} = -\epsilon_n$).
+- [`Papers/arxiv_2508_15628/Type4AndMethodC.lean`](Papers/arxiv_2508_15628/Type4AndMethodC.lean): Section 3.4 Method C construction $\varphi(e_i) = \epsilon_i e_i + w_i$ and Theorem 14 proving $\varphi$ is of type 4.
+- [`Papers/arxiv_2508_15628/ClassificationTheorem.lean`](Papers/arxiv_2508_15628/ClassificationTheorem.lean): Section 3.5 Theorem 15 proving every Method A, Method B, or Method C superalgebra is $\mathbb{Z}_2$-graded isomorphic to a type-1 superalgebra, and equivalence with Conjecture 1 (the open Grassmann homogeneous grading conjecture).
+
+### Reusable `PaperLib` Modules
+
+- [`PaperLib/Algebra/Superalgebra/AutomorphismDuality.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Algebra/Superalgebra/AutomorphismDuality.lean): Duality between $\mathbb{Z}_2$-gradings and involutive automorphisms, conjugation-induced graded equivalences, universal extension of anticommuting generator assignments on exterior algebras, and center of infinite-dimensional exterior algebras.
+- [`PaperLib/Algebra/Superalgebra/GrassmannConjecture.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Algebra/Superalgebra/GrassmannConjecture.lean): Canonical statement of the open conjecture that every $\mathbb{Z}_2$-grading on a countable-dimensional exterior algebra admits a homogeneous basis, together with a shear grading showing a non-homogeneous basis can exist even when a homogeneous basis does.

@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.08782"
+  description: "Lean 4 formalization of \"First to reach $n$ game\" (arXiv:2506.08782v4)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "First to reach $n$ game"
+    authors:
+      - "Stanislav Volkov"
+      - "Magnus Wiktorsson"
+    id: "https://arxiv.org/abs/2506.08782"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.08782"
+    source_category: "arxiv"
+    arxiv: "2506.08782"
+    arxiv_version: "v4"
+    submitted_date: "2026-06-17"
+    updated_date: "2026-06-18"
+    venue: "arXiv math.PR (2026)"
+    note: "source_tarball_sha256=6361c1c3430ca5fcc2ddd5ecb573fa3cb78f0ad16c48018e3593b38674224ec9"
+
+classification:
+  arxiv:
+    - "math.PR"
+  msc2020:
+    - "60C05"
+    - "60J10"
+    - "91A05"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all three models (Constant, Pólya, Anti-OK Corral), martingale bounds, Catalan expectation identities, negative binomial approximations, central limit theorems, and symmetric Pólya profit asymptotics."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2506_08782.expected_netProfit_eq_catalan_sum"
+      file: "Papers/arxiv-2506.08782/ConstantExact.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2506_08782.constRoundMeasure_real_opponentWins_sub_le"
+      file: "Papers/arxiv-2506.08782/ConstantTailBounds.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2506_08782.tendstoInDistribution_netProfit_std"
+      file: "Papers/arxiv-2506.08782/ConstantAsymptotics.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2506_08782.tendsto_polyaUrnMeasure_real_player1Wins"
+      file: "Papers/arxiv-2506.08782/PolyaModel.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2506_08782.tendstoInDistribution_polyaUrnMeasure_netProfit_div_n"
+      file: "Papers/arxiv-2506.08782/PolyaAsymptotics.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2506_08782.isBigO_polya_symm_expected_win_sub"
+      file: "Papers/arxiv-2506.08782/PolyaAsymptotics.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2506_08782.antiOKCorralMeasure_real_player1Wins_and_opponentWins"
+      file: "Papers/arxiv-2506.08782/AntiOKCorral.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2506_08782.tendsto_antiOKCorralMeasure_real_netProfit"
+      file: "Papers/arxiv-2506.08782/AntiOKCorral.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (no megatheorems used)."

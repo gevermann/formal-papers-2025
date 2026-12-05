@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.22548"
+  description: "Lean 4 formalization of \"The cycloid as brachistochrone: A one-page proof, from first principles, without calculus\" (arXiv:2507.22548)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The cycloid as brachistochrone: A one-page proof, from first principles, without calculus"
+    authors:
+      - "Gavin R. Putland"
+    id: "https://arxiv.org/abs/2507.22548"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.22548"
+    source_category: "arxiv"
+    arxiv: "2507.22548"
+    arxiv_version: "v1"
+    submitted_date: "2025-11-04"
+    updated_date: "2025-11-05"
+
+classification:
+  arxiv:
+    - "physics.class-ph"
+    - "math.HO"
+    - "physics.pop-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

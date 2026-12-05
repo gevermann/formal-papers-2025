@@ -1,0 +1,60 @@
+# Linear Codes Derived from the Structure of Unit Graphs Over $\mathbb{Z}_n$
+
+Lean 4 formalization of Apurba Sarkar, Kalyan Hansda, and Makhan Maji, *"Linear Codes Derived from the Structure of Unit Graphs Over $\mathbb{Z}_n$"* (`arXiv:2503.03421v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Formalization Notes
+
+The notes below record boundary-case discrepancies in the compiled source `Apurba_1.tex` (`arXiv:2503.03421v1`), together with compiling Lean 4 counterexamples on the paper's exact carriers and the sharp amended statements.
+
+### 1. Dual Minimum Distance in Theorem 2.6 and Corollary 2.7 ($n = 3$)
+
+- **Source location**: `Apurba_1.tex`, Section 2, Theorem 2.6 (lines 223–237) and Corollary 2.7 (lines 240–248), `arXiv:2503.03421v1`.
+- **Note**: Theorem 2.6 states without a lower bound on $N = p_1^{n_1}\cdots p_r^{n_r}$ (where $r \ge 1$, $p_i$ are distinct odd primes, and $n_i \ge 1$) that the Euclidean dual binary incidence code $C_2(H)^\perp$ of $G(\mathbb{Z}_{p_1^{n_1}} \oplus \cdots \oplus \mathbb{Z}_{p_r^{n_r}})$ has minimum Hamming distance $3$ (and Corollary 2.7 concludes $2$-error-detection and $1$-error-correction capabilities). When $r = 1$, $p_1 = 3$, and $n_1 = 1$ ($N = 3$), the unit graph $G(\mathbb{Z}_3)$ has vertices $\{0, 1, 2\}$ and edges $\{0, 1\}$ and $\{0, 2\}$ (since $1 + 2 = 0 \notin U(\mathbb{Z}_3)$ and $a + a = 2a \in U(\mathbb{Z}_3)$ for $a \in \{1, 2\}$). Hence $G(\mathbb{Z}_3)$ is isomorphic to the $3$-vertex path $P_3$, which is acyclic: $C_2(H) = \mathbb{F}_2^2$, and $C_2(H)^\perp = \{0\}$ has dimension $0$ and minimum Hamming distance $0 \ne 3$.
+- **Lean counterexample**: [`Papers.arxiv_2503_03421.finrank_dualBinaryCode_unitGraph_zmod_three`](Papers/arxiv_2503_03421/BinaryCodes.lean) and [`Papers.arxiv_2503_03421.hammingMinDist_dualBinaryCode_unitGraph_zmod_three`](Papers/arxiv_2503_03421/BinaryCodes.lean) prove $\dim_{\mathbb{F}_2}(C_2(H)^\perp) = 0$ and $d(C_2(H)^\perp) = 0$ for `unitGraph (ZMod 3)`.
+- **Formalized statement**: Adding the sharp order condition $3 < \prod_{i=1}^r p_i^{n_i}$ ensures $\mathrm{girth}(G) = 3$ ([`Papers.arxiv_2503_03421.girth_unitGraph_pi_odd_prime_pow`](Papers/arxiv_2503_03421/BinaryCodes.lean)), $d(C_2(H)^\perp) = 3$ ([`Papers.arxiv_2503_03421.hammingMinDist_dualBinaryCode_unitGraph_pi_odd_prime_pow`](Papers/arxiv_2503_03421/BinaryCodes.lean)), and both $2$-error-detection and $1$-error-correction capabilities ([`Papers.arxiv_2503_03421.dualBinaryCode_error_detection_and_correction`](Papers/arxiv_2503_03421/BinaryCodes.lean)).
+
+### 2. Dual Minimum Distance in Theorem 2.9 and Corollary 2.10 ($n = 2$ and $n = 6$)
+
+- **Source location**: `Apurba_1.tex`, Section 2, Theorem 2.9 (lines 301–313) and Corollary 2.10 (lines 316–318), `arXiv:2503.03421v1`.
+- **Note**: Theorem 2.9 states without a lower bound on $2^m N$ (where $N = p_1^{n_1}\cdots p_r^{n_r}$ for distinct odd primes $p_i$ and $n_i, m \ge 1$) that the Euclidean dual incidence code $C_q(H)^\perp$ of $G(\mathbb{Z}_{p_1^{n_1}} \oplus \cdots \oplus \mathbb{Z}_{p_r^{n_r}} \oplus \mathbb{Z}_{2^m})$ over $\mathbb{F}_q$ has minimum Hamming distance $4$ (and Corollary 2.10 concludes $3$-error-detection and $1$-error-correction capabilities). Two boundary cases violate $d(C_q(H)^\perp) = 4$ over every field $F$:
+  1. **$n = 2$ ($r = 0$, $m = 1$)**: $G(\mathbb{Z}_2) \cong K_2$ has $2$ vertices and $1$ edge $\{0, 1\}$, so it is acyclic. Consequently $C_q(H)^\perp = \{0\}$ has dimension $0$ and minimum Hamming distance $0 \ne 4$.
+  2. **$n = 6$ ($r = 1$, $p_1 = 3$, $n_1 = 1$, $m = 1$)**: $G(\mathbb{Z}_3 \times \mathbb{Z}_2)$ is $2$-regular on $6$ vertices and connected, hence isomorphic to the $6$-cycle $C_6$. Its girth is $6 \ne 4$, and its Euclidean dual incidence code over any field $F$ has dimension $1$ (spanned by the alternating $\pm 1$ cycle vector) and minimum Hamming distance $6 \ne 4$.
+- **Lean counterexamples**:
+  - For $n = 2$: [`Papers.arxiv_2503_03421.finrank_dualQaryCode_unitGraph_zmod_two`](Papers/arxiv_2503_03421/QaryCodes.lean) and [`Papers.arxiv_2503_03421.hammingMinDist_dualQaryCode_unitGraph_zmod_two`](Papers/arxiv_2503_03421/QaryCodes.lean) prove $\dim_F(C_q(H)^\perp) = 0$ and $d(C_q(H)^\perp) = 0$ over every field $F$.
+  - For $n = 6$: [`Papers.arxiv_2503_03421.girth_unitGraph_zmod_three_prod_zmod_two`](Papers/arxiv_2503_03421/QaryCodes.lean), [`Papers.arxiv_2503_03421.finrank_dualQaryCode_unitGraph_zmod_three_prod_zmod_two`](Papers/arxiv_2503_03421/QaryCodes.lean), and [`Papers.arxiv_2503_03421.hammingMinDist_dualQaryCode_unitGraph_zmod_three_prod_zmod_two`](Papers/arxiv_2503_03421/QaryCodes.lean) prove $\mathrm{girth}(G(\mathbb{Z}_3 \times \mathbb{Z}_2)) = 6$, $\dim_F(C_q(H)^\perp) = 1$, and $d(C_q(H)^\perp) = 6$ over every field $F$.
+- **Formalized statement**: Adding the sharp order condition $6 < 2^m \prod_{i=1}^r p_i^{n_i}$ ensures $\mathrm{girth}(G) = 4$ ([`Papers.arxiv_2503_03421.girth_unitGraph_pi_odd_prod_two_pow`](Papers/arxiv_2503_03421/QaryCodes.lean)), $d(C_q(H)^\perp) = 4$ over every field $F$ ([`Papers.arxiv_2503_03421.hammingMinDist_dualQaryCode_unitGraph_pi_odd_prod_two_pow`](Papers/arxiv_2503_03421/QaryCodes.lean)), and both $3$-error-detection and $1$-error-correction capabilities ([`Papers.arxiv_2503_03421.dualQaryCode_error_detection_and_correction`](Papers/arxiv_2503_03421/QaryCodes.lean)).
+
+## Source & Attribution
+
+- **Title**: *Linear Codes Derived from the Structure of Unit Graphs Over $\mathbb{Z}_n$*
+- **Author(s)**: Apurba Sarkar, Kalyan Hansda, Makhan Maji
+- **Copyright**: Copyright © 2025 Apurba Sarkar, Kalyan Hansda, Makhan Maji (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2503.03421 (`arXiv:2503.03421v1`); arXiv cs.IT (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Summary of Results
+
+All formalizable definitions, propositions, theorems, corollaries, and conjecture resolutions from `arXiv:2503.03421v1` (`Apurba_1.tex`) are proved in Lean 4 under standard Lean axioms:
+
+- **Section 1 (Preliminaries)**: Unit characterization in $\mathbb{Z}_{p^n}$ (`Lemma 1.1`), the Chinese Remainder Theorem for pairwise comaximal ideals (`Theorem 1.2`), and explicit CRT ring and unit-graph isomorphisms for every positive integer $n \ge 1$.
+- **Section 2.1 (Graph-Theoretic Structure)**: Exact edge counts (`Theorem 2.3`), bipartiteness (`Theorem 2.4`), connectivity, diameter bounds ($\mathrm{diam} \le 2$ when $2 \in U(\mathbb{Z}_n)$ and $\mathrm{diam} \le 3$ when $2 \in N_U(\mathbb{Z}_n)$), minimum degrees, and global edge connectivity (`Theorems 2.5 and 2.8`).
+- **Section 2 (Linear Incidence Codes & Duals)**: Parameters of the primal and Euclidean dual linear codes generated by the $|V| \times |E|$ incidence matrix of $G(\mathbb{Z}_n)$ in the odd prime-power regime (`Theorem 2.6`, `Corollary 2.7`) and the mixed odd and $2$-power regime (`Theorem 2.9`, `Corollary 2.10`), including the sharp order thresholds $N > 3$ and $2^m N > 6$ needed for the dual minimum-distance claims (see `## Formalization Notes`).
+- **Section 2 (Conjectures 2.1 & 2.2)**: Unconditional proofs for all positive integers $n \ge 1$ of the two conjectures of Jain, Reddy, and Shaikh (2023) on the connectivity, diameter bounds, and primal incidence code parameters of $G(\mathbb{Z}_n)$.
+
+## Section-to-Module Mapping
+
+| Source Reference (`arXiv:2503.03421v1`) | Lean Module | Key Declarations (`Papers.arxiv_2503_03421`) |
+|:--- |:--- |:--- |
+| Section 1, Lemma 1.1 | [`Preliminaries.lean`](Papers/arxiv_2503_03421/Preliminaries.lean) | `isUnit_zmod_prime_pow_iff`, `unit_add_nonUnit_isUnit`, `nonUnit_add_unit_isUnit` |
+| Section 1, Theorem 1.2 | [`Preliminaries.lean`](Papers/arxiv_2503_03421/Preliminaries.lean) | `crtPiHom`, `ker_crtPiHom`, `crtQuotientEquiv`, `zmodEquivPiPrimePow`, `unitGraphZModEquivPiPrimePow`, `zmodEquivPiOddProdTwoPow`, `unitGraphZModEquivPiOddProdTwoPow` |
+| Section 2.1, Theorem 2.3 | [`Structure.lean`](Papers/arxiv_2503_03421/Structure.lean) | `two_mul_card_edgeFinset_unitGraph_pi_zmod_of_all_odd`, `card_edgeFinset_unitGraph_pi_zmod_of_all_odd`, `two_mul_card_edgeFinset_unitGraph_pi_zmod_of_exists_even`, `card_edgeFinset_unitGraph_pi_zmod_of_exists_even` |
+| Section 2.1, Theorem 2.4 | [`Structure.lean`](Papers/arxiv_2503_03421/Structure.lean) | `isBipartite_unitGraph_pi_zmod_of_exists_even`, `isBipartite_unitGraph_pi_zmod_of_existsUnique_even` |
+| Section 2.1, Theorem 2.5 | [`Structure.lean`](Papers/arxiv_2503_03421/Structure.lean) | `ediam_unitGraph_pi_odd_prime_pow_le_two`, `connected_unitGraph_pi_odd_prime_pow`, `diam_unitGraph_pi_odd_prime_pow_le_two`, `minDegree_unitGraph_pi_odd_prime_pow`, `edgeConnectivity_unitGraph_pi_odd_prime_pow`, `edgeConnectivity_toNat_unitGraph_pi_odd_prime_pow` |
+| Section 2, Theorem 2.6 & Corollary 2.7 | [`BinaryCodes.lean`](Papers/arxiv_2503_03421/BinaryCodes.lean) | `card_edgeSet_unitGraph_pi_odd_prime_pow`, `finrank_binaryCode_unitGraph_pi_odd_prime_pow`, `hammingMinDist_binaryCode_unitGraph_pi_odd_prime_pow`, `finrank_dualBinaryCode_unitGraph_pi_odd_prime_pow`, `girth_unitGraph_pi_odd_prime_pow`, `hammingMinDist_dualBinaryCode_unitGraph_pi_odd_prime_pow`, `dualBinaryCode_error_detection_and_correction` |
+| Section 2, Theorem 2.8 | [`Structure.lean`](Papers/arxiv_2503_03421/Structure.lean) | `ediam_unitGraph_pi_odd_prod_two_pow_le_three`, `connected_unitGraph_pi_odd_prod_two_pow`, `diam_unitGraph_pi_odd_prod_two_pow_le_three`, `isBipartite_unitGraph_pi_odd_prod_two_pow`, `minDegree_unitGraph_pi_odd_prod_two_pow`, `edgeConnectivity_unitGraph_pi_odd_prod_two_pow`, `edgeConnectivity_toNat_unitGraph_pi_odd_prod_two_pow` |
+| Section 2, Theorem 2.9 & Corollary 2.10 | [`QaryCodes.lean`](Papers/arxiv_2503_03421/QaryCodes.lean) | `card_edgeSet_unitGraph_pi_odd_prod_two_pow`, `finrank_qaryCode_unitGraph_pi_odd_prod_two_pow`, `hammingMinDist_qaryCode_unitGraph_pi_odd_prod_two_pow`, `finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow`, `finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow_of_two_le`, `girth_unitGraph_pi_odd_prod_two_pow`, `hammingMinDist_dualQaryCode_unitGraph_pi_odd_prod_two_pow`, `dualQaryCode_error_detection_and_correction` |
+| Section 2, Conjecture 2.1 | [`Conjectures.lean`](Papers/arxiv_2503_03421/Conjectures.lean) | `connected_unitGraph_zmod`, `ediam_unitGraph_zmod_le_two_of_isUnit_two`, `diam_unitGraph_zmod_le_two_of_isUnit_two`, `edgeConnectivity_unitGraph_zmod_of_isUnit_two`, `ediam_unitGraph_zmod_le_three_of_not_isUnit_two`, `diam_unitGraph_zmod_le_three_of_not_isUnit_two`, `edgeConnectivity_unitGraph_zmod_of_not_isUnit_two` |
+| Section 2, Conjecture 2.2 | [`Conjectures.lean`](Papers/arxiv_2503_03421/Conjectures.lean) | `card_edgeSet_unitGraph_zmod_of_isUnit_two`, `finrank_binaryCode_unitGraph_zmod_of_isUnit_two`, `hammingMinDist_binaryCode_unitGraph_zmod_of_isUnit_two`, `card_edgeSet_unitGraph_zmod_of_not_isUnit_two`, `finrank_qaryCode_unitGraph_zmod_of_not_isUnit_two`, `hammingMinDist_qaryCode_unitGraph_zmod_of_not_isUnit_two` |
+| Root Barrel Export | [`../arxiv_2503_03421.lean`](Papers/arxiv_2503_03421/) | Re-exports all modules above |

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.26135"
+  description: "Lean 4 formalization of \"Progress in the study of the (non)existence of genuinely unextendible product bases\" (arXiv:2509.26135)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Progress in the study of the (non)existence of genuinely unextendible product bases"
+    authors:
+      - "Maciej Demianowicz"
+    id: "https://arxiv.org/abs/2509.26135"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2509.26135"
+    source_category: "arxiv"
+    arxiv: "2509.26135"
+    arxiv_version: "v3"
+    submitted_date: "2026-02-13"
+    updated_date: "2026-02-16"
+    doi: "10.1007/s11128-026-05072-w"
+    venue: "Quantum Information Processing 25, 67 (2026)"
+    note: "source_tarball_sha256=8c3c4d1eee51bb4815166d088b63fbf5bfef475fe0152116fb4984f5efb492ae"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

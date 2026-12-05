@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.07046"
+  description: "Lean 4 formalization of \"Geometry-Controlled Freezing and Revival of Bell Nonlocality through Environmental Memory\" (arXiv:2508.07046)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Geometry-Controlled Freezing and Revival of Bell Nonlocality through Environmental Memory"
+    authors:
+      - "Mohamed Hatifi"
+    id: "https://arxiv.org/abs/2508.07046"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2508.07046"
+    source_category: "arxiv"
+    arxiv: "2508.07046"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-11"
+    updated_date: "2026-02-06"
+    doi: "10.1103/mycc-r3bx"
+    venue: "arXiv quant-ph (2026)"
+    note: "source_tarball_sha256=a9be6b3aa184c7847b914fec4b61c5a90c1995f326cfb52ad16215e112b98283"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2511.05454"
+  description: "Lean 4 formalization of \"Finite groupoids of configurations of lines in $\\mathbb{P}^{3}_{\\mathbb{C}}$\" (arxiv:2511.05454)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Finite groupoids of configurations of lines in $\\mathbb{P}^{3}_{\\mathbb{C}}$"
+    authors:
+      - "Jake Kettinger"
+    id: "arxiv:2511.05454"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2511.05454"
+    source_category: "arxiv"
+    arxiv: "2511.05454"
+    submitted_date: "2025-11-07"
+
+classification:
+  arxiv:
+    - "math.AG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Formalization Notes in Papers/arxiv-2511.05454/README.md"
+
+review:
+  status: "agent-reviewed"

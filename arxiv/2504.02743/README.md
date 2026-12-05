@@ -1,0 +1,71 @@
+# Sequential Binary Hypothesis Testing with Competing Agents under Information Asymmetry
+
+Lean 4 formalization of Aneesh Raghavan, M. Umar B. Niazi, and Karl H. Johansson, *"Sequential Binary Hypothesis Testing with Competing Agents under Information Asymmetry"* (`arXiv:2504.02743v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Formalization Notes
+
+The notes below record mathematical statement discrepancies identified during the formalization of Aneesh Raghavan, M. Umar B. Niazi, and Karl H. Johansson, *"Sequential Binary Hypothesis Testing with Competing Agents under Information Asymmetry"* (`arXiv:2504.02743v1`, `main-cdc2025.tex`), together with formal Lean 4 counterexamples and amended statements proved under standard Lean axioms.
+
+*Numbering note*: In `main-cdc2025.tex`, Proposition 1 carries the internal label `Proposition 2`, Lemma 1 carries `Proposition 1`, Proposition 2 carries `Proposition 3`, Proposition 3 carries `prop:prob-error`, and Remark 2 is unlabeled. Throughout this document, all items are cited by their compiled PDF numbering (Proposition 1, Lemma 1, Proposition 2, Proposition 3, Remark 1, Remark 2, Algorithm 1, Table I). For API stability, existing Lean declaration prefixes (`proposition2_*`, `proposition3_*`, `proposition4_*`) are retained as identifiers while their docstrings and this README document the compiled PDF numbering.
+
+### 1. Additional Structural Hypotheses Required in Proposition 1 (Problem (7))
+
+- **Compiled source location (`arXiv:2504.02743v1`)**: `main-cdc2025.tex`, Section II-C (Problem (7), lines 279–286) and Section III-A (Proposition 1, lines 307–351).
+
+- **Statement in source**: Proposition 1 states that for the belief signaling policy Eq. (1) parameterized by $0 \le \alpha^i \le 1$, for *any* belief fusion parameter sequence $\{w^{\sim i}_n\}$ (with $0 \le w^{\sim i}_n \le 1$) and *any* thresholds $T^{\sim i}_U, T^{\sim i}_L \in [0, 1]$ of agent $\sim i$, the choice $\alpha^i = 0.5$ is optimal with respect to Problem (7) (maximizing $\mathbb{P}(\mu^{\sim i}_n(\bar{\pi}^{\sim i}_n) \ne \theta \mid \{Y^{\sim i}_t, \tilde{\pi}^i_t\}_{t=1}^n)$).
+
+- **Note**: In the proof of Proposition 1 (lines 332–335), the reduction from arbitrary $w^{\sim i}_n \in [0, 1]$ and arbitrary thresholds $(T^{\sim i}_{\theta^0}, T^{\sim i}_{\theta^1})$ to comparing the two entries of $\tilde{\pi}^i_n$ at $w^{\sim i}_n = 0$ with MAP thresholds $T^{\sim i}_{\theta^0} = T^{\sim i}_{\theta^1} = 1/2$ does not hold without further conditions, and the subjective fused error Eq. (5) differs from the true conditional error under the joint probability measure $\mathbb{P}$:
+  1. **Sub-MAP stopping thresholds ($T^{\sim i}_{\theta^0}, T^{\sim i}_{\theta^1} < 1/2$)**: Even when $w^{\sim i}_n = 0$, if $T^{\sim i}_{\theta^0} = T^{\sim i}_{\theta^1} = 1/5 < 1/2$ and $\pi^i_n = [1/10, 9/10]^T$, choosing $\alpha^i = 1/2$ yields $\bar{\pi}^{\sim i}_n = [1/2, 1/2]^T$, so $\mu^{\sim i}_n(\bar{\pi}^{\sim i}_n) = \varnothing$ (the continuation action, which incurs zero stopping error in Eq. (5)), whereas choosing $\alpha^i = 0$ yields $\bar{\pi}^{\sim i}_n = [9/10, 1/10]^T$, so $\mu^{\sim i}_n(\bar{\pi}^{\sim i}_n) = \theta^0$ with positive conditional error probability $1/10 > 0$.
+  2. **Positive fusion weights ($w^{\sim i}_n > 0$) under distributional fusion**: Even when $T^{\sim i}_{\theta^0} = T^{\sim i}_{\theta^1} = 1/2$ (the MAP rule), if $w^{\sim i}_n = 1/2$, $\pi^{\sim i}_n = [9/20, 11/20]^T$, and $\pi^i_n = [1/10, 9/10]^T$, choosing $\alpha^i = 1/2$ gives $\bar{\pi}^{\sim i}_n = [19/40, 21/40]^T$ with error $19/40$, whereas choosing $\alpha^i = 7/16$ shifts $\bar{\pi}^{\sim i}_n$ to $[1/2, 1/2]^T$ and achieves strictly larger error $1/2 > 19/40$.
+  3. **True conditional and unconditional error probability under $\mathbb{P}$**: Under the true joint distribution $\mathbb{P}$, agent $i$'s posterior $\pi^i_n$ is correlated with $\theta$. Consequently, when $w^{\sim i}_n = 0$ and $T^{\sim i}_{\theta^0} = T^{\sim i}_{\theta^1} = 1/2$, choosing $\alpha^i = 0$ (always inverting $\pi^i_n$) systematically induces $\sim i$ to declare the less likely state, yielding a strictly larger true error probability than $\alpha^i = 1/2$. On the conditionally i.i.d. experiment `asymmetricSignalingSpec` (with uniform prior and binary observation laws $(0.1, 0.9)$ for $\mathsf{A}$ and $(0.4, 0.6)$ for $\mathsf{B}$), the unconditional error $\mathbb{P}(D^{\mathsf{B}}_1 \ne \theta)$ is $9/10$ at $\alpha^{\mathsf{A}} = 0$ versus $1/2$ at $\alpha^{\mathsf{A}} = 1/2$, and on the positive-probability event $\{Y^{\mathsf{A}}_0 = \mathrm{true}, Y^{\mathsf{B}}_0 = \mathrm{true}\}$ the conditional error probability is $27/29$ at $\alpha^{\mathsf{A}} = 0$ versus $2/29$ at $\alpha^{\mathsf{A}} = 1/2$.
+
+- **Formal counterexamples (`Papers/arxiv_2504_02743/SignalingCounterexamples.lean`)**:
+  - `Papers.arxiv_2504_02743.proposition2_counterexample_threshold` (sub-MAP threshold counterexample).
+  - `Papers.arxiv_2504_02743.proposition2_counterexample_weight` (positive fusion-weight counterexample under MAP thresholds).
+  - `Papers.arxiv_2504_02743.proposition2_counterexample_true_error` and `Papers.arxiv_2504_02743.proposition2_counterexample_cond_error` (unconditional and conditional true-error counterexamples on `asymmetricSignalingSpec.toSpace`).
+
+- **Amended statements (`Papers/arxiv_2504_02743/SignalingAndEntropy.lean`)**:
+  - `Papers.arxiv_2504_02743.proposition2_repaired_zero_weight_map`: when $w^{\sim i}_n = 0$ and $T^{\sim i}_{\theta^0} = T^{\sim i}_{\theta^1} = 1/2$, the subjective fused error is concave on $[0, 1]$ and maximized at $\alpha^i = 1/2$ (strictly whenever $\pi^i_n \ne [1/2, 1/2]^T$).
+  - `Papers.arxiv_2504_02743.proposition2_repaired_minimax_map`: for arbitrary $w^{\sim i}_n \in [0, 1]$ under MAP thresholds, taking the worst case (infimum) over unknown counterpart beliefs $\pi^{\sim i}_n \in \Delta(\Theta)$ yields $(1 - w^{\sim i}_n) \min(\tilde{\pi}^i_n(\theta^0), \tilde{\pi}^i_n(\theta^1))$, which attains its global maximum $(1 - w^{\sim i}_n)/2$ at $\alpha^i = 1/2$.
+  - `Papers.arxiv_2504_02743.proposition2_repaired_bayes_risk`: proves the algebraic maximization showing that the closed-form Bayes-optimal error expression $\min(\alpha^i \pi^i_n(\theta^0) + (1-\alpha^i)\pi^i_n(\theta^1), \alpha^i \pi^i_n(\theta^1) + (1-\alpha^i)\pi^i_n(\theta^0))$ is globally maximized at $\alpha^i = 1/2$ with value $1/2$.
+
+## Source & Attribution
+
+- **Title**: *Sequential Binary Hypothesis Testing with Competing Agents under Information Asymmetry*
+- **Author(s)**: Aneesh Raghavan, M. Umar B. Niazi, Karl H. Johansson
+- **Copyright**: Copyright © 2025 Aneesh Raghavan, M. Umar B. Niazi, Karl H. Johansson (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2504.02743 (`arXiv:2504.02743v1`); arXiv eess.SY (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Formalized scope**:
+  - **Section II (`Problem Formulation`)**: Binary states $\Theta = \{\theta^0, \theta^1\}$, competing agents $\{\mathsf{A}, \mathsf{B}\}$, belief simplex $\Delta(\Theta)$ (`BinaryBelief`), randomized belief signaling $\nu^i(\pi)$ (`signaledBelief`, `inducedSignaledBelief`), convex belief fusion $\bar{\pi}^i_n$ (`fusedBelief`, `pathwiseFusedBelief`), threshold and MAP decision policies (`decisionPolicy`, `mapDecisionPolicy`), conditional error probability (`fusedErrorProb`), stage cost (`stageCost`), general measure-theoretic competitive hypothesis spaces (`CompetitiveHypothesisSpace`), and conditionally i.i.d. product spaces (`CondIIDHypothesisSpec`).
+  - **Section III-A (`Optimal Signaling`, Proposition 1, Entropy Interpretation, Remark 1)**: Formal counterexamples showing why the unrestricted statement of Proposition 1 (Problem (7)) fails without structural hypotheses (`proposition2_counterexample_threshold`, `proposition2_counterexample_weight`, `proposition2_counterexample_true_error`, `proposition2_counterexample_cond_error`), three repaired optimality theorems (`proposition2_repaired_zero_weight_map`, `proposition2_repaired_minimax_map`, `proposition2_repaired_bayes_risk`), binary/joint Shannon entropy identities and concavity (`beliefEntropyNats_invert`, `inducedSignaledBelief_entropy_concave_and_max`, `joint_entropy_signaledBelief`, `signaledBelief_entropy_eq_add`), and belief-fusion error degradation (`remark1_fusedBelief_half`, `remark1_fusedErrorProb_map_ge`).
+  - **Section III-B (`Optimal Belief Fusion and Stopping Time`, Lemma 1, Proposition 2, Entropy Concavity)**: Doob martingale posterior convergence and asymptotic identifiability (`lemma1_asymptotic_accuracy`, `CondIIDHypothesisSpec.lemma1_asymptotic_accuracy`), pathwise stopping-time synchronization $\tau^{\mathsf{A}}_{\mathrm{obs}}(\omega) = \tau(\omega) = \tau^{\mathsf{B}}_{\mathrm{obs}}(\omega)$ (`observedStoppingTime_eq_systemStoppingTime`, `CondIIDHypothesisSpec.proposition3_ae_synchronized_finite`), optimality of $w^i_n = 1$ and thresholds $T^i_{\theta^0} = T^i_{\theta^1} = \beta$ (`proposition3_stopping_agent_optimality`, `proposition3_problem4_min_stoppingTime`, `proposition3_alternate_agent_optimality`, `proposition3_continuation_invariant`), and entropy concavity/extremality (`fusedBelief_entropy_concave`, `fusedBelief_entropy_min_extremal`).
+  - **Section III-C (`Conditional Probability of Error`, Proposition 3, Remark 2, Algorithm 1)**: Conditional error bounds $\le \beta$ for the stopping initiator and $\le 1/2$ for the alternate agent (`proposition4_error_bounds`), unconditional and synchronized true Bayes error bounds $\mathbb{P}(D^i_{\tau^i} \ne \theta) \le \beta$ (`proposition4_true_error_le`, `proposition4_synchronized_true_error_le`), pathwise and expected stopping-time bounds $\tau \le \tau^i$ (`remark2_stopping_time_le`, `remark2_lintegral_stopping_time_le`, `remark2_expected_stopping_time_le`), and recursive Algorithm 1 (`sbhtRunFrom`, `algorithm1_eq_systemStoppingTime`, `algorithm1_ae_terminates`).
+  - **Section IV (`Numerical Example`, Table I)**: Exact `CondIIDHypothesisSpec (Fin 5) (Fin 5)` realization `table1Spec`, certified Kullback–Leibler divergence identities and bounds $0.1398 < D_{\mathrm{KL}}^{\mathsf{A}} < 0.1400$ and $0.4958 < D_{\mathrm{KL}}^{\mathsf{B}} < 0.4960$ (`table1_klA_eq`, `table1_klB_eq`, `table1_kl_bounds`), and joint end-to-end instantiation `table1_end_to_end_sbht` for $\beta \in \{0.05, 0.01\}$. Empirical 100-trial Monte Carlo sample averages reported in Section IV prose ($\tau_{\text{avg}} = 6.95$, etc.) are simulation outputs rather than mathematical theorems and are not formalized.
+- **Source discrepancies**: See `## Formalization Notes` for the counterexamples and amended formulations of Proposition 1 (Problem (7)).
+
+## Module Inventory
+
+| Source Section / Item | Lean Module | Key Declarations |
+|:--- |:--- |:--- |
+| Reusable Bayesian Martingale Foundation | `PaperLib.Statistics.Bayesian.SequentialPosterior` | `ProbabilityTheory.posteriorProb`, `ProbabilityTheory.IsAsymptoticallyIdentifiable`, `ProbabilityTheory.discretePosteriorProb`, `ProbabilityTheory.bayesThresholdTime` |
+| Section II-A–C (Carriers & Policies) | `Papers.arxiv_2504_02743.Defs` | `State`, `Agent`, `BinaryBelief`, `Decision`, `signaledBelief`, `inducedSignaledBelief`, `fusedBelief`, `decisionPolicy`, `mapDecisionPolicy`, `fusedErrorProb`, `stageCost` |
+| Section II-A–B, III-A (Probability Space) | `Papers.arxiv_2504_02743.HypothesisSpace` | `CompetitiveHypothesisSpace`, `filtration`, `posterior1`, `posterior0`, `localBelief`, `localBelief_ae_eq`, `inducedSignaledBelief_eq_condProb` |
+| Section II-A–B, IV (Product Space) | `Papers.arxiv_2504_02743.CondIIDSpace` | `CondIIDHypothesisSpec`, `SampleOmega`, `condMeasureGivenState`, `toSpace`, `isAsymptoticallyIdentifiable_toSpace`, `localBelief_toSpace_ae_eq_discretePosteriorProb` |
+| Section II-C, III-A (Proposition 1 Counterexamples) | `Papers.arxiv_2504_02743.SignalingCounterexamples` | `fusedSignalingObjective`, `proposition2_counterexample_threshold`, `proposition2_counterexample_weight`, `asymmetricSignalingSpec`, `proposition2_counterexample_true_error`, `proposition2_counterexample_cond_error` |
+| Section III-A (Repaired Proposition 1, Entropy, Remark 1) | `Papers.arxiv_2504_02743.SignalingAndEntropy` | `proposition2_repaired_zero_weight_map`, `proposition2_repaired_minimax_map`, `proposition2_repaired_bayes_risk`, `joint_entropy_signaledBelief`, `signaledBelief_entropy_eq_add`, `remark1_fusedBelief_half`, `remark1_fusedErrorProb_map_ge` |
+| Section II-C, III-B (Lemma 1, Proposition 2, Entropy Concavity) | `Papers.arxiv_2504_02743.StoppingAndFusion` | `lemma1_asymptotic_accuracy`, `agentStoppingTime`, `systemStoppingTime`, `observedStoppingTime_eq_systemStoppingTime`, `proposition3_stopping_agent_optimality`, `proposition3_problem4_min_stoppingTime`, `proposition3_alternate_agent_optimality`, `fusedBelief_entropy_concave`, `fusedBelief_entropy_min_extremal` |
+| Section III-C (Proposition 3, Remark 2) | `Papers.arxiv_2504_02743.ErrorBounds` | `sbhtTerminalDecisions`, `proposition4_error_bounds`, `proposition4_true_error_le`, `proposition4_synchronized_true_error_le`, `remark2_stopping_time_le`, `remark2_lintegral_stopping_time_le`, `remark2_expected_stopping_time_le` |
+| Section III-C, IV (Algorithm 1, Table I) | `Papers.arxiv_2504_02743.AlgorithmAndExample` | `sbhtRunFrom`, `algorithm1_eq_systemStoppingTime`, `algorithm1_ae_terminates`, `table1Spec`, `table1_klA_eq`, `table1_klB_eq`, `table1_kl_bounds`, `table1_end_to_end_sbht` |
+| Root Export Module | `Papers.arxiv_2504_02743` | Publicly re-exports all eight submodules above |
+
+## Building
+
+```bash
+lake build
+```

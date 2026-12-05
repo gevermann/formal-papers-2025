@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2506.14419"
+  description: "Lean 4 formalization of Cheng Yeaw Ku and Leyou Xu, 'Proof of a conjecture on eigenvalues of transposition graph' (arXiv:2506.14419v1), proving Kravchuk's quadratic-interval eigenvalue conjecture unconditionally on SimpleGraph.transpositionGraph n under standard Lean axioms."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Proof of a conjecture on eigenvalues of transposition graph"
+    authors:
+      - "Cheng Yeaw Ku"
+      - "Leyou Xu"
+    id: "https://arxiv.org/abs/2506.14419"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.14419v1"
+    source_category: "arxiv"
+    arxiv: "2506.14419"
+    arxiv_version: "v1"
+    submitted_date: "2025-06-17"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05C50"
+    - "05E10"
+    - "20C30"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete unconditional formalization of all theorems, lemmas, corollaries, sharpness remarks, and Kravchuk's eigenvalue conjecture for the transposition Cayley graph under standard Lean axioms."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.«arxiv-2506.14419».theorem_c"
+      file: "Papers/arxiv-2506.14419/MainTheorem.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2506.14419».conjecture_kravchuk"
+      file: "Papers/arxiv-2506.14419/MainTheorem.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2506.14419».theorem_x"
+      file: "Papers/arxiv-2506.14419/MainTheorem.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Lemma 3.2 (odd1) sharpens the upper bound from floor((n-1)/3) to floor((n-3)/3) at the boundary n = 3a + 1 where the printed tuple is not weakly decreasing (counterexamples formalized in odd1_ten_counterexample and odd1_boundary_counterexample), without affecting any downstream results; four proof-level partition typos in Section 3.2 are repaired with explicit valid partitions."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel with warningAsError enabled and Formal Papers static and axiom gates."

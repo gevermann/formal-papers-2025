@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.02037"
+  description: "Lean 4 formalization of \"Relativistic BGK model for reactive gas mixtures\" (arXiv:2509.02037)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Relativistic BGK model for reactive gas mixtures"
+    authors:
+      - "Seung-Yeon Cho"
+      - "Byung-Hoon Hwang"
+      - "Myeong-Su Lee"
+      - "Seok-Bae Yun"
+    id: "https://arxiv.org/abs/2509.02037"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.02037"
+    source_category: "arxiv"
+    arxiv: "2509.02037"
+    arxiv_version: "v2"
+    submitted_date: "2025-09-02"
+    updated_date: "2026-08-19"
+    doi: "10.3934/krm.2026018"
+    note: "source_tarball_sha256=8c89661edd6698de29d890707a95d840e90f0e9515aaf027c73ccc329566c238"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

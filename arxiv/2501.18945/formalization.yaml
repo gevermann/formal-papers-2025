@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.18945"
+  description: "Lean 4 formalization of \"Solving Inverse Problem for Multi-armed Bandits via Convex Optimization\" (arXiv:2501.18945)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Solving Inverse Problem for Multi-armed Bandits via Convex Optimization"
+    authors:
+      - "Hao Zhu"
+      - "Joschka Boedecker"
+    id: "https://arxiv.org/abs/2501.18945"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.18945"
+    source_category: "arxiv"
+    arxiv: "2501.18945"
+    arxiv_version: "v3"
+    submitted_date: "2025-06-26"
+    updated_date: "2025-06-27"
+    note: "source_tarball_sha256=c6cdaa00ef345141ff4149fa242dcb4be60579006848466b923dc4b2fe126239"
+
+classification:
+  arxiv:
+    - "cs.CE"
+    - "cs.LG"
+    - "math.OC"
+    - "q-bio.NC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

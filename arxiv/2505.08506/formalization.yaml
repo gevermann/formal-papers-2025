@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.08506"
+  description: "Lean 4 formalization of \"On the hull-variation problem of equivalent vector rank metric codes\" (arXiv:2505.08506)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the hull-variation problem of equivalent vector rank metric codes"
+    authors:
+      - "Duy Ho"
+      - "Trygve Johnsen"
+    id: "https://arxiv.org/abs/2505.08506"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.08506"
+    source_category: "arxiv"
+    arxiv: "2505.08506"
+    arxiv_version: "v1"
+    submitted_date: "2025-12-12"
+    updated_date: "2026-03-17"
+    doi: "10.3934/amc.2026005"
+    venue: "Advances in Mathematics of Communications, 2026, 22: 163-174"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.CO"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

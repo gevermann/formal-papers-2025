@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.16169"
+  description: "Lean 4 formalization of \"An easier way to compute 2-cocycles coming from a reduction for semidirect products\" (arXiv:2509.16169)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An easier way to compute 2-cocycles coming from a reduction for semidirect products"
+    authors:
+      - "Viacheslav Goncharov"
+    id: "https://arxiv.org/abs/2509.16169"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.16169"
+    source_category: "arxiv"
+    arxiv: "2509.16169"
+    arxiv_version: "v1"
+    submitted_date: "2025-09-30"
+    updated_date: "2025-10-01"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Theorem 1 shifting-trick orbit term repair (-a * gamma_g(x, y) = eta([x, y])) and Section 3.1.3 (Eqs. (3.21)-(3.23)) sign-convention and 1/4-factor repair (combinedRightMomentum/combinedLeftMomentum vs the paper's additive r_f + N_f formula where [N_f, N_g] was flipped to [N_g, N_f], and (1/2) * int f'' g' = (1/4) c_3) documented in README.md under ## Formalization Notes."
+
+review:
+  status: "agent-reviewed"

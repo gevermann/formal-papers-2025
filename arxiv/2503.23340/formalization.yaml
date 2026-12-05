@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.23340"
+  description: "Lean 4 formalization of \"Information-theoretic coordinate subset and partition selection of multivariate Markov chains via submodular optimization\" (arXiv:2503.23340)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Information-theoretic coordinate subset and partition selection of multivariate Markov chains via submodular optimization"
+    authors:
+      - "Zheyuan Lai"
+      - "Michael C. H. Choi"
+    id: "https://arxiv.org/abs/2503.23340"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.23340"
+    source_category: "arxiv"
+    arxiv: "2503.23340"
+    arxiv_version: "v3"
+    submitted_date: "2026-03-25"
+    updated_date: "2026-04-21"
+    doi: "10.1007/s10878-026-01417-4"
+    note: "source_tarball_sha256=407735843a96e91a329eee39ce6e23905ff317cbd76f424cc6037e48bd77fb4f"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "cs.IT"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

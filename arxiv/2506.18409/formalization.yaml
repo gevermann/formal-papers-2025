@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.18409"
+  description: "Lean 4 formalization of \"On the Maximization of Real Sequences\" (arXiv:2506.18409)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Maximization of Real Sequences"
+    authors:
+      - "Assalé Adjé"
+    id: "https://arxiv.org/abs/2506.18409"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.18409"
+    source_category: "arxiv"
+    arxiv: "2506.18409"
+    arxiv_version: "v2"
+    submitted_date: "2026-03-01"
+    updated_date: "2026-03-03"
+    note: "source_tarball_sha256=e6e42cb563965b1e6de05fdb06d36b1519571cbf94a67dda41464e7212b76253"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

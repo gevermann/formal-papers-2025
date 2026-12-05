@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.15501"
+  description: "Lean 4 formalization of \"Arithmetic sensitivity of cumulant growth in lacunary sums: transcendental versus algebraic ratio limits\" (arXiv:2512.15501)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Arithmetic sensitivity of cumulant growth in lacunary sums: transcendental versus algebraic ratio limits"
+    authors:
+      - "Christoph Aistleitner"
+      - "Zakhar Kabluchko"
+      - "Joscha Prochno"
+    id: "https://arxiv.org/abs/2512.15501"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.15501"
+    source_category: "arxiv"
+    arxiv: "2512.15501"
+    arxiv_version: "v1"
+    venue: "arXiv math.NT (2025)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

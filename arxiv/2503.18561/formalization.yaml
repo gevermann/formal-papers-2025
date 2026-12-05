@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.18561"
+  description: "Lean 4 formalization of \"Optimization under uncertainty: understanding orders and testing programs with specifications\" (arXiv:2503.18561)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Optimization under uncertainty: understanding orders and testing programs with specifications"
+    authors:
+      - "Patrik Jansson"
+      - "Nicola Botta"
+      - "Tim Richter"
+    id: "https://arxiv.org/abs/2503.18561"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.18561"
+    source_category: "arxiv"
+    arxiv: "2503.18561"
+    arxiv_version: "v4"
+    submitted_date: "2026-03-14"
+    updated_date: "2026-03-17"
+    note: "source_tarball_sha256=af29a2b8f90f631d19ef3e9a07ccec50c2abff4a837e85f4a3d53c984a4c20a6"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.SE"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

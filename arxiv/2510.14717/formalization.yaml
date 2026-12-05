@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.14717"
+  description: "Lean 4 formalization of \"Seesaw: Accelerating Training by Balancing Learning Rate and Batch Size Scheduling\" (arXiv:2510.14717)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Seesaw: Accelerating Training by Balancing Learning Rate and Batch Size Scheduling"
+    authors:
+      - "Alexandru Meterez"
+      - "Depen Morwani"
+      - "Jingfeng Wu"
+      - "Costin-Andrei Oncescu"
+      - "Cengiz Pehlevan"
+      - "Sham Kakade"
+    id: "https://arxiv.org/abs/2510.14717"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.14717"
+    source_category: "arxiv"
+    arxiv: "2510.14717"
+    arxiv_version: "v1"
+    note: "source_tarball_sha256=f1bfaaf12732c2b62ef0bff9a8e7558d3bc3063658054db4c16542fdfe0802cd"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.AI"
+    - "math.OC"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

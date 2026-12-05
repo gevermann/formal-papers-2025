@@ -1,0 +1,864 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sayanho Biswas, Soumitro Banerjee, Viktor
+   Avrutin, Iryna Sushko, "Doubling bifurcations of invariant closed curves in 3D maps",
+   arXiv:2509.12943 (v1), https://arxiv.org/abs/2509.12943v1. Original paper copyright (c) 2025 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2509_12943.CertifiedOrbits
+public import Papers.arxiv_2509_12943.InvariantCurves
+public import Papers.arxiv_2509_12943.KamiyamaCylinder.Certifiers
+public import Papers.arxiv_2509_12943.KamiyamaCylinder.IntervalFunctions
+public import Papers.arxiv_2509_12943.KamiyamaCylinder.Map
+public import PaperLib.Dynamics.DiscreteStability.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Dynamics.PeriodicPts.Defs
+
+/-!
+# Section 5.5 Saddle-Focus Loop Doubling, Obstruction, and Cylindrical Holonomy
+
+Rigorous O(1)-depth checkpointed interval certifications for `kamiyamaCylinderMap` in the
+Section 5.5 saddle-focus loop-doubling regime (`R = 119/100`, `θ = 85`, `E = 1/10`, `D = 0`,
+Fig. 14) under standard Lean axioms:
+
+* Pre-bifurcation (`C = -999/1000`, Fig. 14a,b): certified attracting period-5 focus-node
+  (`kamiyamaCylSF_A_P5`, real doubling multiplier `(-999/1000)^5 ∈ Ioo (-0.99502) (-0.99500)` and
+  complex conjugate pair `μ, star μ` with `μ.im ≠ 0`, `‖μ‖ < 1`), non-existence of any smooth
+  forward-parameterized `f^[5]`-invariant curve through this focus-node
+  (`kamiyamaCylSF_A_P5_no_smooth_invariant_curve`), tangential period-5 saddle `Q₅^{uss}`
+  (`kamiyamaCylSF_A_Q5`), and cylindrical doubling eigenvector holonomy along both the 5-cycle
+  (`kamiyamaCylSF_A_orbitChain5`) and the 10-point interleaved cycle
+  (`kamiyamaCylSF_A_eigChain10`).
+* Post-bifurcation (`C = -103/100`, Fig. 14c): flip-bifurcated period-5 focus-saddle
+  (`kamiyamaCylSF_C_P5`), doubly unstable saddle `Q₅^{uus}` (`kamiyamaCylSF_C_Q5`), and emergent
+  off-plane period-10 orbits `P₁₀^{sss}` (`kamiyamaCylSF_C_P10`) and `Q₁₀^{uss}`
+  (`kamiyamaCylSF_C_Q10`) alternating strictly across `{p | 0 < p 2}` and `{p | p 2 < 0}`.
+
+## Main declarations
+
+* `kamiyamaCylSF_A_P5X0`, `kamiyamaCylSF_A_Q5X0`, `kamiyamaCylSF_C_P5X0`,
+  `kamiyamaCylSF_C_Q5X0`, `kamiyamaCylSF_C_P10X0`, `kamiyamaCylSF_C_Q10X0`.
+* `kamiyamaCylSF_A_P5`, `kamiyamaCylSF_A_P5_no_smooth_invariant_curve`, `kamiyamaCylSF_A_Q5`,
+  `kamiyamaCylSF_A_orbitChain5`, `kamiyamaCylSF_A_eigChain10`.
+* `kamiyamaCylSF_C_P5`, `kamiyamaCylSF_C_Q5`, `kamiyamaCylSF_C_P10`, `kamiyamaCylSF_C_Q10`.
+
+## Source correspondence
+
+* Specification file: `main.tex`.
+* Section 5.5 (Fig. 14, lines 678–719): all theorems in this
+  module.
+
+## Formalization Notes
+
+None.
+-/
+
+public section
+
+namespace Papers.arxiv_2509_12943
+
+open Dynamics Matrix Set
+open scoped Topology
+
+private def k3 (a0 b0 a1 b1 a2 b2 : ℤ) : ScaledVec3 := ⟨⟨a0, b0⟩, ⟨a1, b1⟩, ⟨a2, b2⟩⟩
+private def ks (v r0 r1 r2 : ScaledVec3) : ScaledVec3 × ScaledMat3 := (v, ⟨r0, r1, r2⟩)
+
+/-! ### Section 1: Pre-bifurcation saddle-focus orbits, obstruction, and holonomy -/
+private def cylSFARat : KamiyamaCylRat :=
+  ⟨119, 100, 85, 1, 1, 10, -999, 1000, 0, 1⟩
+private def cylSFAPre : KamiyamaPreIv :=
+  ⟨⟨1037153338697132265256, 1037153338697132265411⟩,
+    ⟨11854716907291771834241, 11854716907291771834397⟩,
+    ⟨2900000000000000000000, 2900000000000000000000⟩,
+    ⟨5800000000000000000000, 5800000000000000000000⟩,
+    ⟨1000000000000000000000, 1000000000000000000000⟩,
+    ⟨-9990000000000000000000, -9990000000000000000000⟩, ⟨0, 0⟩⟩
+private lemma cylSFAPre_ok : kamiyamaCheckPreIv cylSFARat cylSFAPre = true := by decide
+/-- Scaled fixed-point center for the period-5 attracting focus-node at `C = -999/1000`. -/
+def kamiyamaCylSF_A_P5X0 : Fin 3 → ℤ
+  | 0 => -7577165177095350824097 | 1 => 6450551622360975214992 | 2 => 0
+
+/-- Definitional unfolding of `kamiyamaCylSF_A_P5X0`. -/
+lemma kamiyamaCylSF_A_P5X0_def (i : Fin 3) :
+    kamiyamaCylSF_A_P5X0 i = match i with
+      | 0 => -7577165177095350824097 | 1 => 6450551622360975214992
+      | 2 => 0 := by fin_cases i <;> rfl
+
+/-- Coordinate evaluation of `kamiyamaCylSF_A_P5X0`. -/
+@[simp, grind =] lemma kamiyamaCylSF_A_P5X0_apply (i : Fin 3) :
+    kamiyamaCylSF_A_P5X0 i = match i with
+      | 0 => -7577165177095350824097 | 1 => 6450551622360975214992
+      | 2 => 0 := kamiyamaCylSF_A_P5X0_def i
+
+private def kamiyamaCylSF_A_P5Bint : Fin 3 → Fin 3 → ℤ := !![
+  21584536900794063261381, -53952067734465976858146, 5787191310789918356685;
+  17826888335966677383048, -39593857652139922535079, 4085290861377131130863;
+  0, 0, -5012506228089084647323]
+/-- Scaled fixed-point center for the period-5 saddle `Q₅^{uss}` at `C = -999/1000`. -/
+def kamiyamaCylSF_A_Q5X0 : Fin 3 → ℤ
+  | 0 => -12013319621562253962340 | 1 => -566509371360577044176 | 2 => 0
+
+/-- Definitional unfolding of `kamiyamaCylSF_A_Q5X0`. -/
+lemma kamiyamaCylSF_A_Q5X0_def (i : Fin 3) :
+    kamiyamaCylSF_A_Q5X0 i = match i with
+      | 0 => -12013319621562253962340 | 1 => -566509371360577044176
+      | 2 => 0 := by fin_cases i <;> rfl
+
+/-- Coordinate evaluation of `kamiyamaCylSF_A_Q5X0`. -/
+@[simp, grind =] lemma kamiyamaCylSF_A_Q5X0_apply (i : Fin 3) :
+    kamiyamaCylSF_A_Q5X0 i = match i with
+      | 0 => -12013319621562253962340 | 1 => -566509371360577044176
+      | 2 => 0 := kamiyamaCylSF_A_Q5X0_def i
+
+private def kamiyamaCylSF_A_Q5Bint : Fin 3 → Fin 3 → ℤ := !![
+  -14659660128296556495131, 4666494172651802400991, -231261530995888130544;
+  -53821151788201795251137, 24698611749509581971468, -2289150192139167056446;
+  0, 0, -5012506228089084647323]
+private def cylSFA_pSeq : Fin 5 → ScaledVec3
+  | 0 => ScaledVec3.ball kamiyamaCylSF_A_P5X0 1000000000000
+  | 1 => k3 (-11304482958485482428424) (-11304482954079893230268) (-11185162102629453168850)
+      (-11185162098423863970694) (-999000000001) 999000000001
+  | 2 => k3 4753168399131926374985 4753168410391160552097 (-21895293747878850715299)
+      (-21895293736603065266817) (-998001000002) 998001000002
+  | 3 => k3 11891328883238086722544 11891328915395979496517 (-11194029571857128893929)
+      (-11194029539916740762978) (-997002999003) 997002999003
+  | 4 => k3 6768928228474765919404 6768928312790479275333 5201251200373759776208
+      5201251284725359562572 (-996005996005) 996005996005
+private def cylSFA_qSeq : Fin 5 → ScaledVec3
+  | 0 => ScaledVec3.ball kamiyamaCylSF_A_Q5X0 1000000000000
+  | 1 => k3 (-4768967290003885025456) (-4768967285766250812881) (-18494788688385113296507)
+      (-18494788684347479083930) (-999000000001) 999000000001
+  | 2 => k3 10851225904922662841341 10851225915851762713964 (-18150876371571908646929)
+      (-18150876360626257502939) (-998001000002) 998001000002
+  | 3 => k3 9673889513917528820617 9673889546627906788867 (-1987602173967824643007)
+      (-1987602141474951317775) (-997002999003) 997002999003
+  | 4 => k3 531070412298986753276 531070476509466911984 8433470995410599148348
+      8433471059656965737485 (-996005996005) 996005996005
+private def cylSFA_jac10 : Fin 10 → ScaledMat3
+  | 0 => ⟨
+      ( k3 (-26940631873078923898563) (-26940631534701608511917) 50336682770231652449935
+        50336683353997586450029 (-1624439200401507972200) (-1624439159298649543988)),
+      ( k3 (-16632289974685940274213) (-16632289709922307561018) 30138134200076980986463
+        30138134667509276472924 (-2789843271128654011032) (-2789843236989184735120)),
+      ( k3 0 0 0 0 (-9950099900049990000000) (-9950099900049989999499))⟩
+  | 1 => ⟨
+      ( k3 (-12267619680117432796358) (-12267619317170479092130) 4207188459946079107428
+        4207188646193334069478 (-894012409598409261172) (-894012384315238507524)),
+      ( k3 (-48523736706932264773989) (-48523736337558603838930) 23216764353749303440506
+        23216764544718562669897 (-3797199340638671645428) (-3797199315261861842353)),
+      ( k3 0 0 0 0 (-9950099900049990000000) (-9950099900049989999499))⟩
+  | 2 => ⟨
+      ( k3 12101512367770012344285 12101513492752049236804 2912366553764073219256
+        2912366809281898880286 (-1264772730009742463446) (-1264772681435398990343)),
+      ( k3 (-45676225951050518729542) (-45676224810666879230589) (-8904010333507311407907)
+        (-8904010067209026193716) (-2685099746087758112075) (-2685099695757925248666)),
+      ( k3 0 0 0 0 (-9950099900049990000000) (-9950099900049989999500))⟩
+  | 3 => ⟨
+      ( k3 22084623424813995762348 22084623940125155211843 15104623703013683804191
+        15104624082822044910167 (-458045292388315973147) (-458045249622748674879)),
+      ( k3 (-10940817795681333701669) (-10940817269843768740093) (-11135478924616695811113)
+        (-11135478539142502112965) 1108370708285661479584 1108370752506296579419),
+      ( k3 0 0 0 0 (-9950099900049990000000) (-9950099900049989999500))⟩
+  | 4 => ⟨
+      ( k3 8009252467223997429698 8009253129906939259012 15003524920077298884056
+        15003526085247347710448 1316509209437770952881 1316509330916155495407),
+      ( k3 (-4253163888006481454976) (-4253162849432289823465) (-4811750971712342891541)
+        (-4811749165612865374251) 3927640338352373409728 3927640519583296037016),
+      ( k3 0 0 0 0 (-9950099900049990000000) (-9950099900049989999501))⟩
+  | 5 => ⟨
+      ( k3 1792253735458698230153 1792253983750584966862 6122367154173699477074
+        6122367617550361458522 1474907292448614266739 1474907332361568399448),
+      ( k3 15856185814406332237826 15856186438280333407966 9156890512451318899032
+        9156891669519351266822 952364167292179945664 952364283817960910661),
+      ( k3 0 0 0 0 (-9950099900049990000000) (-9950099900049989999501))⟩
+  | 6 => ⟨
+      ( k3 (-1059559454431646150970) (-1059558569892531468791) (-2109010406072460144962)
+        (-2109009415879181344798) 784526300245306064516 784526538908752404508),
+      ( k3 14122516737216633030268 14122519329486078634261 4257060172202012546700
+        4257063311927894651449 (-5185851845428256282449) (-5185851342739716898153)),
+      ( k3 0 0 0 0 (-9950099900049990000000) (-9950099900049989999502))⟩
+  | 7 => ⟨
+      ( k3 1980404135792733147982 1980405473447648848010 (-3606441540108731657920)
+        (-3606440792995003293515) 2096839345506692970771 2096839550082782092249),
+      ( k3 (-27292186179318216626322) (-27292183804934462538231) 8968739239783203999586
+        8968741052156401977745 (-4655447922836013657240) (-4655447621875084585672)),
+      ( k3 0 0 0 0 (-9950099900049990000000) (-9950099900049989999502))⟩
+  | 8 => ⟨
+      ( k3 26887043311031373527716 26887054217243664328258 17756963516767486814446
+        17756972108080775068880 1364050071891586150834 1364050381542107544962),
+      ( k3 (-37293304320302531352594) (-37293292759132645606931) (-23689550717995713102958)
+        (-23689541350473810172133) (-213706276588745805790) (-213705933247936847238)),
+      ( k3 0 0 0 0 (-9950099900049990000000) (-9950099900049989999503))⟩
+  | 9 => ⟨
+      ( k3 19648196733223749291957 19648201588535165056121 59720362882600813918227
+        59720374670050092249794 (-1064420070623575504816) (-1064419385728166346276)),
+      ( k3 (-1511292324365485984882) (-1511288683759504636660) (-8699058809405731292816)
+        (-8699049611173308150125) (-441282368894940699889) (-441281805467313554325)),
+      ( k3 0 0 0 0 (-9950099900049990000000) (-9950099900049989999503))⟩
+
+private def cylSFA_jac5 : Fin 5 → ScaledMat3
+  | k => cylSFA_jac10 ⟨2 * k.1, by omega⟩
+
+private def cylSFA_P5_fx0 : ScaledVec3 :=
+  k3 (-7577165177095350832573) (-7577165177095350815762) 6450551622360975206565
+    6450551622360975223373 0 0
+private def cylSFA_Q5_fx0 : ScaledVec3 :=
+  k3 (-12013319621562253968155) (-12013319621562253956604) (-566509371360577050028)
+    (-566509371360577038477) 0 0
+
+private lemma cylSFA_P5_kraw_ok :
+    kamiyamaCheckKrawczyk cylSFARat cylSFAPre 5 kamiyamaCylSF_A_P5X0 (10 ^ 12)
+      kamiyamaCylSF_A_P5Bint cylSFA_P5_fx0 (cylSFA_jac10 0) = true := by decide +kernel
+
+private lemma cylSFA_P5_np1_ok :
+    kamiyamaCheckNotPeriod cylSFARat cylSFAPre 1 kamiyamaCylSF_A_P5X0 (10 ^ 12) = true := by
+  decide
+
+private lemma cylSFA_P5_focus_ok :
+    kamiyamaCheckFocusAttracting cylSFARat cylSFAPre 2 kamiyamaCylSF_A_P5X0 (10 ^ 12)
+      (cylSFA_jac10 0) = true := by decide +kernel
+
+/-- Certified pre-bifurcation attracting period-5 focus-node at
+`(R, θ, E, C, D) = (119/100, 85, 1/10, -999/1000, 0)` on `z = 0`, with real doubling multiplier
+`(-999/1000)^5 ∈ Ioo (-0.99502) (-0.99500)` and complex conjugate pair `μ, star μ` inside the
+unit disk (`IsSaddleFocusJacobian`). -/
+theorem kamiyamaCylSF_A_P5 :
+    let f := kamiyamaCylinderMap (119 / 100) 85 (1 / 10) (-999 / 1000) 0
+    let B := Metric.closedBall (scaledVec3 kamiyamaCylSF_A_P5X0) ((10 ^ 12 : ℝ) / ivScale)
+    (∃! x : Fin 3 → ℝ, x ∈ B ∧ Function.IsFixedPt (f^[5]) x) ∧
+      ∀ x ∈ B, Function.IsFixedPt (f^[5]) x →
+        x 2 = 0 ∧ Function.minimalPeriod f x = 5 ∧
+          Dynamics.IsDiscreteAttractingPt (f^[5]) x ∧
+          ((-999 / 1000 : ℝ) ^ 5 ∈ Set.Ioo (-0.99502) (-0.99500)) ∧
+          (∃ μ : ℂ, μ.im ≠ 0 ∧ ‖μ‖ < 1 ∧
+            Dynamics.complexifiedSpectrum (fderiv ℝ (f^[5]) x).toLinearMap =
+              {μ, star μ, (((-999 / 1000 : ℝ) ^ 5 : ℝ) : ℂ)}) ∧
+          ∃ α β : ℝ, IsSaddleFocusJacobian (Dynamics.jacobianMatrix (f^[5]) x)
+            ((-999 / 1000) ^ 5) α β := by
+  intro f B
+  have huniq := existsUnique_kamiyama_of_check cylSFA_P5_kraw_ok
+  have hf : f = cylSFARat.toMap := by
+    rw [cylSFARat, KamiyamaCylRat.toMap_def]; dsimp [f]; norm_num
+  have hB :
+      B = Metric.closedBall (scaledVec3 kamiyamaCylSF_A_P5X0) (((10 ^ 12 : ℤ) : ℝ) / ivScale) := by
+    dsimp [B]; norm_num
+  have hC : (cylSFARat.cNum : ℝ) / cylSFARat.cDen = -999 / 1000 := by
+    dsimp [cylSFARat]; norm_num
+  rw [hf, hB]
+  refine ⟨huniq, fun x hx hfp ↦ ?_⟩
+  have hmp := minimalPeriod_kamiyama5_of_check cylSFA_P5_np1_ok hx hfp
+  obtain ⟨hx2, hatt, hspec, α, β, hsf⟩ :=
+    certify_kamiyama_focus_attracting cylSFA_P5_focus_ok hx hfp
+  rw [show 2 * 2 + 1 = 5 from rfl, hC] at hspec hsf
+  exact ⟨hx2, hmp, hatt, by norm_num [Set.mem_Ioo], hspec, α, β, hsf⟩
+
+/-- **Saddle-focus ICC obstruction**: no smooth (`C^1`) locally `f^[5]`-invariant
+curve `γ` with forward tangential derivative `τ'(0) = lamTan > 0` can pass through the
+certified attracting period-5 focus-node of `kamiyamaCylSF_A_P5`. -/
+theorem kamiyamaCylSF_A_P5_no_smooth_invariant_curve :
+    let f := kamiyamaCylinderMap (119 / 100) 85 (1 / 10) (-999 / 1000) 0
+    let B := Metric.closedBall (scaledVec3 kamiyamaCylSF_A_P5X0) ((10 ^ 12 : ℝ) / ivScale)
+    ∀ x ∈ B, Function.IsFixedPt (f^[5]) x →
+      ∀ (γ : ℝ → Fin 3 → ℝ) (τ : ℝ → ℝ) (v₀ : Fin 3 → ℝ) (lamTan : ℝ),
+        γ 0 = x → HasDerivAt γ v₀ 0 → v₀ ≠ 0 →
+        HasDerivAt τ lamTan 0 → τ 0 = 0 → 0 < lamTan →
+        (fun t ↦ (f^[5]) (γ t)) =ᶠ[𝓝 0] (fun t ↦ γ (τ t)) → False := by
+  intro f B x hx hfp γ τ v₀ lamTan hγ0 hγ hv₀ hτ hτ0 htan hinv
+  obtain ⟨_, _, _, _, _, α, β, hsf⟩ := kamiyamaCylSF_A_P5.2 x hx hfp
+  rw [← hγ0] at hsf
+  exact not_exists_smooth_invariant_curve_of_saddleFocus_neg_real hsf (by norm_num)
+    (differentiable_kamiyamaCylinderMap_iterate _ _ _ _ _ 5 (γ 0)) hγ hv₀ hτ hτ0 htan hinv
+
+private lemma cylSFA_Q5_kraw_ok :
+    kamiyamaCheckKrawczyk cylSFARat cylSFAPre 5 kamiyamaCylSF_A_Q5X0 (10 ^ 12)
+      kamiyamaCylSF_A_Q5Bint cylSFA_Q5_fx0 (cylSFA_jac10 1) = true := by decide +kernel
+
+private lemma cylSFA_Q5_np1_ok :
+    kamiyamaCheckNotPeriod cylSFARat cylSFAPre 1 kamiyamaCylSF_A_Q5X0 (10 ^ 12) = true := by
+  decide
+
+private lemma cylSFA_Q5_cp6_ok :
+    kamiyamaCheckCharpoly6 cylSFARat cylSFAPre 5 kamiyamaCylSF_A_Q5X0 (10 ^ 12) (cylSFA_jac10 1)
+      (-99502 * 10 ^ 17) (-99500 * 10 ^ 17) (-50440 * 10 ^ 17) (-50437 * 10 ^ 17)
+      (159928 * 10 ^ 17) (159931 * 10 ^ 17) = true := by decide +kernel
+
+/-- Certified pre-bifurcation period-5 tangential saddle `Q₅^{uss}` at
+`(R, θ, E, C, D) = (119/100, 85, 1/10, -999/1000, 0)` on `z = 0`. -/
+theorem kamiyamaCylSF_A_Q5 :
+    let f := kamiyamaCylinderMap (119 / 100) 85 (1 / 10) (-999 / 1000) 0
+    let B := Metric.closedBall (scaledVec3 kamiyamaCylSF_A_Q5X0) ((10 ^ 12 : ℝ) / ivScale)
+    (∃! x : Fin 3 → ℝ, x ∈ B ∧ Function.IsFixedPt (f^[5]) x) ∧
+      ∀ x ∈ B, Function.IsFixedPt (f^[5]) x →
+        x 2 = 0 ∧ Function.minimalPeriod f x = 5 ∧ IsQUSSPt f 5 x ∧
+          Dynamics.IsDiscreteSaddlePt (f^[5]) x := by
+  intro f B
+  have hcore := certify_kamiyama5_threeReal cylSFA_Q5_kraw_ok cylSFA_Q5_np1_ok cylSFA_Q5_cp6_ok
+  have hqu := kamiyamaCyl_isQUSS_of_core (by decide) (by decide) (by decide) (by decide)
+    (by decide) hcore
+  have hf : f = cylSFARat.toMap := by
+    rw [cylSFARat, KamiyamaCylRat.toMap_def]; dsimp [f]; norm_num
+  have hB :
+      B = Metric.closedBall (scaledVec3 kamiyamaCylSF_A_Q5X0) (((10 ^ 12 : ℤ) : ℝ) / ivScale) := by
+    dsimp [B]; norm_num
+  rw [hf, hB]
+  refine ⟨hqu.1, fun x hx hfp ↦ ?_⟩
+  have hx2 : x 2 = 0 := third_coord_eq_zero_of_isFixedPt_odd_iterate
+    (R := 119 / 100) (θDeg := 85) (E := 1 / 10) (C := -999 / 1000) (m := 2) (by norm_num)
+    (by change Function.IsFixedPt (f^[5]) x; rw [hf]; exact hfp)
+  obtain ⟨hmp, hqs, hsd⟩ := hqu.2 x hx hfp
+  exact ⟨hx2, hmp, hqs, hsd⟩
+
+private lemma cylSFA_orbit5_ok :
+    kamiyamaCheckOrbitChain5 cylSFARat cylSFAPre kamiyamaCylSF_A_P5X0 (10 ^ 12)
+      cylSFA_pSeq cylSFA_jac5 = true := by decide +kernel
+
+/-- Certified cylindrical doubling eigenvector holonomy (`chainHolonomySign v = 1`,
+`IsCylindricalDoubling`) along the 5-cycle of the pre-bifurcation attracting focus-node at
+`(119/100, 85, 1/10, -999/1000, 0)`. -/
+theorem kamiyamaCylSF_A_orbitChain5 :
+    let f := kamiyamaCylinderMap (119 / 100) 85 (1 / 10) (-999 / 1000) 0
+    let B := Metric.closedBall (scaledVec3 kamiyamaCylSF_A_P5X0) ((10 ^ 12 : ℝ) / ivScale)
+    ∀ x ∈ B, Function.IsFixedPt (f^[5]) x →
+      ∃ v : Fin 5 → EuclideanSpace ℝ (Fin 3),
+        (∀ k : Fin 5, v k ≠ 0) ∧
+        (∀ k : Fin 5,
+          Dynamics.jacobianMatrix (f^[5]) ((f^[k.1]) x) *ᵥ (v k).ofLp =
+            ((-999 / 1000 : ℝ) ^ 5) • (v k).ofLp) ∧
+        chainHolonomySign v = 1 ∧
+        IsCylindricalDoubling (chainToOrthogonalCocycle v) := by
+  intro f B x hx hfp
+  have hf : f = cylSFARat.toMap := by
+    rw [cylSFARat, KamiyamaCylRat.toMap_def]; dsimp [f]; norm_num
+  have hB :
+      B = Metric.closedBall (scaledVec3 kamiyamaCylSF_A_P5X0) (((10 ^ 12 : ℤ) : ℝ) / ivScale) := by
+    dsimp [B]; norm_num
+  have hC : (cylSFARat.cNum : ℝ) / cylSFARat.cDen = -999 / 1000 := by
+    dsimp [cylSFARat]; norm_num
+  rw [hB] at hx
+  rw [hf] at hfp ⊢
+  obtain ⟨v, hv_ne, hv_eig, hhol, hcyl⟩ :=
+    certify_kamiyama_orbit_cylindricalChain5 cylSFA_orbit5_ok hx hfp
+  rw [hC] at hv_eig
+  exact ⟨v, hv_ne, hv_eig, hhol, hcyl⟩
+
+private lemma cylSFA_eig10_ok :
+    kamiyamaCheckEigChain10 cylSFARat cylSFAPre kamiyamaCylInterleavedOrd
+      kamiyamaCylSF_A_P5X0 kamiyamaCylSF_A_Q5X0 (10 ^ 12)
+      cylSFA_pSeq cylSFA_qSeq cylSFA_jac10 = true := by decide +kernel
+
+/-- Certified 10-point cylindrical doubling eigenvector holonomy along the interleaved orbit
+`P₀, Q₀, …, P₄, Q₄` in the pre-bifurcation saddle-focus regime at
+`(119/100, 85, 1/10, -999/1000, 0)`. -/
+theorem kamiyamaCylSF_A_eigChain10 :
+    let f := kamiyamaCylinderMap (119 / 100) 85 (1 / 10) (-999 / 1000) 0
+    let BP := Metric.closedBall (scaledVec3 kamiyamaCylSF_A_P5X0) ((10 ^ 12 : ℝ) / ivScale)
+    let BQ := Metric.closedBall (scaledVec3 kamiyamaCylSF_A_Q5X0) ((10 ^ 12 : ℝ) / ivScale)
+    ∀ xP ∈ BP, Function.IsFixedPt (f^[5]) xP →
+      ∀ xQ ∈ BQ, Function.IsFixedPt (f^[5]) xQ →
+        let pts : Fin 10 → Fin 3 → ℝ := fun k ↦
+          if (kamiyamaCylInterleavedOrd k).1 then (f^[(kamiyamaCylInterleavedOrd k).2.1]) xP
+          else (f^[(kamiyamaCylInterleavedOrd k).2.1]) xQ
+        Function.Injective pts ∧ (∀ k, pts k 2 = 0) ∧
+          (∀ k, (f^[5]) (pts k) = pts k) ∧
+          ∃ v : Fin 10 → EuclideanSpace ℝ (Fin 3),
+            (∀ k, v k ≠ 0) ∧
+            (∀ k, Dynamics.jacobianMatrix (f^[5]) (pts k) *ᵥ (v k).ofLp =
+              ((-999 / 1000 : ℝ) ^ 5) • (v k).ofLp) ∧
+            chainHolonomySign v = 1 ∧
+            IsCylindricalDoubling (chainToOrthogonalCocycle v) := by
+  intro f BP BQ xP hxP hfpP xQ hxQ hfpQ pts
+  have hf : f = cylSFARat.toMap := by
+    rw [cylSFARat, KamiyamaCylRat.toMap_def]; dsimp [f]; norm_num
+  have hBP :
+      BP = Metric.closedBall (scaledVec3 kamiyamaCylSF_A_P5X0) (((10 ^ 12 : ℤ) : ℝ) / ivScale) :=
+    by dsimp [BP]; norm_num
+  have hBQ :
+      BQ = Metric.closedBall (scaledVec3 kamiyamaCylSF_A_Q5X0) (((10 ^ 12 : ℤ) : ℝ) / ivScale) :=
+    by dsimp [BQ]; norm_num
+  have hC : (cylSFARat.cNum : ℝ) / cylSFARat.cDen = -999 / 1000 := by
+    dsimp [cylSFARat]; norm_num
+  rw [hBP] at hxP; rw [hBQ] at hxQ
+  dsimp only [pts]
+  rw [hf] at hfpP hfpQ ⊢
+  obtain ⟨pts', v, hpts_eq, hinj, hz0, hfp_pts, hv_ne, hv_eig, hhol, hcyl⟩ :=
+    certify_kamiyama_cylindricalEigChain10 cylSFA_eig10_ok hxP hfpP hxQ hfpQ
+  have hfun : pts' = fun k : Fin 10 ↦
+      if (kamiyamaCylInterleavedOrd k).1 then
+        (cylSFARat.toMap^[(kamiyamaCylInterleavedOrd k).2.1]) xP
+      else (cylSFARat.toMap^[(kamiyamaCylInterleavedOrd k).2.1]) xQ := funext hpts_eq
+  rw [hfun] at hinj hz0 hfp_pts hv_eig
+  rw [hC] at hv_eig
+  exact ⟨hinj, hz0, hfp_pts, v, hv_ne, hv_eig, hhol, hcyl⟩
+
+/-! ### Section 2: Post-bifurcation saddle-focus regime and off-plane period-10 orbits -/
+
+private def cylSFCRat : KamiyamaCylRat :=
+  ⟨119, 100, 85, 1, 1, 10, -103, 100, 0, 1⟩
+private def cylSFCPre : KamiyamaPreIv :=
+  ⟨⟨1037153338697132265256, 1037153338697132265411⟩,
+    ⟨11854716907291771834241, 11854716907291771834397⟩,
+    ⟨2900000000000000000000, 2900000000000000000000⟩,
+    ⟨5800000000000000000000, 5800000000000000000000⟩,
+    ⟨1000000000000000000000, 1000000000000000000000⟩,
+    ⟨-10300000000000000000000, -10300000000000000000000⟩, ⟨0, 0⟩⟩
+private lemma cylSFCPre_ok : kamiyamaCheckPreIv cylSFCRat cylSFCPre = true := by decide
+/-- Scaled fixed-point center for the flip-bifurcated period-5 focus-saddle at `C = -103/100`. -/
+def kamiyamaCylSF_C_P5X0 : Fin 3 → ℤ
+  | 0 => -7577165177095350824097 | 1 => 6450551622360975214992 | 2 => 0
+
+/-- Definitional unfolding of `kamiyamaCylSF_C_P5X0`. -/
+lemma kamiyamaCylSF_C_P5X0_def (i : Fin 3) :
+    kamiyamaCylSF_C_P5X0 i = match i with
+      | 0 => -7577165177095350824097 | 1 => 6450551622360975214992
+      | 2 => 0 := by fin_cases i <;> rfl
+
+/-- Coordinate evaluation of `kamiyamaCylSF_C_P5X0`. -/
+@[simp, grind =] lemma kamiyamaCylSF_C_P5X0_apply (i : Fin 3) :
+    kamiyamaCylSF_C_P5X0 i = match i with
+      | 0 => -7577165177095350824097 | 1 => 6450551622360975214992
+      | 2 => 0 := kamiyamaCylSF_C_P5X0_def i
+
+private def kamiyamaCylSF_C_P5Bint : Fin 3 → Fin 3 → ℤ := !![
+  21584536900794063261381, -53952067734465976858146, 5737607919400352250999;
+  17826888335966677383048, -39593857652139922535079, 4074605839399008415385;
+  0, 0, -4631186063418943352244]
+/-- Scaled fixed-point center for the period-5 doubly unstable saddle `Q₅^{uus}` at `C =
+-103/100`. -/
+def kamiyamaCylSF_C_Q5X0 : Fin 3 → ℤ
+  | 0 => -12013319621562253962340 | 1 => -566509371360577044176 | 2 => 0
+
+/-- Definitional unfolding of `kamiyamaCylSF_C_Q5X0`. -/
+lemma kamiyamaCylSF_C_Q5X0_def (i : Fin 3) :
+    kamiyamaCylSF_C_Q5X0 i = match i with
+      | 0 => -12013319621562253962340 | 1 => -566509371360577044176
+      | 2 => 0 := by fin_cases i <;> rfl
+
+/-- Coordinate evaluation of `kamiyamaCylSF_C_Q5X0`. -/
+@[simp, grind =] lemma kamiyamaCylSF_C_Q5X0_apply (i : Fin 3) :
+    kamiyamaCylSF_C_Q5X0 i = match i with
+      | 0 => -12013319621562253962340 | 1 => -566509371360577044176
+      | 2 => 0 := kamiyamaCylSF_C_Q5X0_def i
+
+private def kamiyamaCylSF_C_Q5Bint : Fin 3 → Fin 3 → ℤ := !![
+  -14659660128296556495131, 4666494172651802400991, -276171931352720423987;
+  -53821151788201795251137, 24698611749509581971468, -2396567929093200807697;
+  0, 0, -4631186063418943352244]
+/-- Scaled fixed-point center for the loop-doubled period-10 stable node `P₁₀^{sss}` at `C =
+-103/100`. -/
+def kamiyamaCylSF_C_P10X0 : Fin 3 → ℤ
+  | 0 => -11495459756737943720096 | 1 => -8281522280519218035115 | 2 => 3009017304658666870108
+
+/-- Definitional unfolding of `kamiyamaCylSF_C_P10X0`. -/
+lemma kamiyamaCylSF_C_P10X0_def (i : Fin 3) :
+    kamiyamaCylSF_C_P10X0 i = match i with
+      | 0 => -11495459756737943720096 | 1 => -8281522280519218035115
+      | 2 => 3009017304658666870108 := by fin_cases i <;> rfl
+
+/-- Coordinate evaluation of `kamiyamaCylSF_C_P10X0`. -/
+@[simp, grind =] lemma kamiyamaCylSF_C_P10X0_apply (i : Fin 3) :
+    kamiyamaCylSF_C_P10X0 i = match i with
+      | 0 => -11495459756737943720096 | 1 => -8281522280519218035115
+      | 2 => 3009017304658666870108 := kamiyamaCylSF_C_P10X0_def i
+
+private def kamiyamaCylSF_C_P10Bint : Fin 3 → Fin 3 → ℤ := !![
+  -7612995096980444976309, -58231323667731827004, 1621809086647771384350;
+  2689159442284860150198, -9173336448863763803455, -22690807560081015340077;
+  0, 0, -22258932737058451227677]
+private def cylSFC_P10_pt : Fin 11 → ScaledVec3
+  | 0 => ScaledVec3.ofScaled kamiyamaCylSF_C_P10X0
+  | 1 => k3 3105009520764390429482 3105009520764390429794 (-20307609944546882179220)
+      (-20307609944546882178909) (-3009017304658666870115) (-3009017304658666870102)
+  | 2 => k3 11856068996546483805891 11856068996546483807084 (-10664472726916845322458)
+      (-10664472726916845321266) 3009017304658666870078 3009017304658666870139
+  | 3 => k3 6798365231911657514171 6798365231911657517626 5574341642094412747870
+      5574341642094412751320 (-3009017304658666870168) (-3009017304658666870050)
+  | 4 => k3 (-8445471804333959391330) (-8445471804333959384197) 6395973647674095577661
+      6395973647674095584788 3009017304658666869913 3009017304658666870306
+  | 5 => k3 (-11412068605462052003430) (-11412068605462051987830) (-12603306910685667135378)
+      (-12603306910685667119812) (-3009017304658666870454) (-3009017304658666869765)
+  | 6 => k3 5073074322883243961374 5073074322883244003595 (-23219121441819270701060)
+      (-23219121441819270658871) 3009017304658666869019 3009017304658666871203
+  | 7 => k3 11971621655641140634685 11971621655641140758981 (-12775239762604539970175)
+      (-12775239762604539846066) (-3009017304658666871996) (-3009017304658666868226)
+  | 8 => k3 7196156281678666341112 7196156281678666680164 3977762501961175678881
+      3977762501961176017757 3009017304658666864184 3009017304658666876040
+  | 9 => k3 (-5628881889538434937347) (-5628881889538434279397) 6982783987120125446917
+      6982783987120126103874 (-3009017304658666880313) (-3009017304658666859911)
+  | 10 => k3 (-11495459756737944385220) (-11495459756737943055063) (-8281522280519218699686)
+      (-8281522280519217370496) 3009017304658666838078 3009017304658666902146
+
+private def cylSFC_P10_st : Fin 11 → ScaledVec3 × ScaledMat3
+  | 0 => (ScaledVec3.ball kamiyamaCylSF_C_P10X0 1000000000, ScaledMat3.id)
+  | 1 => ks ( k3 3105009520761854177499 3105009520766926681777 (-20307609944549318431203)
+        (-20307609944544445926926) (-3009017304660386578287) (-3009017304656947161930))
+      ( k3 7704519997604559622911 7704519997605719623067 (-7051433984591205374031)
+        (-7051433984590045373874) 1000000000000000000000 1000000000000000000000)
+      ( k3 18522083566199199191896 18522083566200359192053 5840436261397698725622
+        5840436261398858725778 0 0)
+      ( k3 0 0 0 0 (-9420952899055829206549) (-9420952899053819640851))
+  | 2 => ks ( k3 11856068996539834405685 11856068996553133207289 (-10664472726923430927482)
+        (-10664472726910259716243) 3009017304653268415741 3009017304664065324474)
+      ( k3 (-729763709518461659573) (-729763709510863064494) 493990447890461247816
+        493990447894283801273 (-1018470508240351441673) (-1018470508239856279838))
+      ( k3 31483079576521580994423 31483079576531734991334 395471556274929432479
+        395471556281307387768 1005381138524695435881 1005381138524989641145)
+      ( k3 0 0 0 0 8875435352617031940613 8875435352624868224947)
+  | 3 => ks ( k3 6798365231893975045993 6798365231929339985806 5574341642077201114280
+        5574341642111624384908 (-3009017304667950636199) (-3009017304649383104016))
+      ( k3 (-17422638062866638052791) (-17422638062831830559534) (-512664724271534833038)
+        (-512664724265003692625) 912282796566488438975 912282796569281623479)
+      ( k3 22375513089832568177604 22375513089868298446782 531549381915242319722
+        531549381922434913208 219126633304848923537 219126633306861534457)
+      ( k3 0 0 0 0 (-8361505841573307298781) (-8361505841556296212979))
+  | 4 => ks ( k3 (-8445471804369662628753) (-8445471804298256146771) 6395973647638811388530
+        6395973647709379773919 3009017304629523560716 3009017304687810179498)
+      ( k3 (-28696963313678593073861) (-28696963313534158572644) (-653017774944785685053)
+        (-653017774929922910037) (-1431865354841307527139) (-1431865354833449412181))
+      ( k3 (-18697791647235284678587) (-18697791647119489358142) (-522329533253261838093)
+        (-522329533244402324834) 673648156159407841056 673648156164368418513)
+      ( k3 0 0 0 0 7877335269833126089615 7877335269877627617876)
+  | 5 => ks ( k3 (-11412068605541075745757) (-11412068605383028245501) (-12603306910762229854940)
+        (-12603306910609104400246) (-3009017304708784857405) (-3009017304608548882810))
+      ( k3 12068796455911762846083 12068796456373100675857 425373156331811910764
+        425373156359265435459 (-1110645716519333223385) (-1110645716493810634763))
+      ( k3 (-43079276411342843356262) (-43079276410874544411273) (-954413429680411039992)
+        (-954413429648301183481) (-2578850231196991488077) (-2578850231173813598565))
+      ( k3 0 0 0 0 (-7421200454781112327252) (-7421200454693053722247))
+  | 6 => ks ( k3 5073074322671000718604 5073074323095487246364 (-23219121442029164372150)
+        (-23219121441609376987774) 3009017304501338045245 3009017304815995694971)
+      ( k3 28818720176308019728125 28818720177367290149054 759433912649473834183
+        759433912697461658117 (-420411844208004499469) (-420411844136039770740))
+      ( k3 (-13663026716265874609149) (-13663026714529489040619) (-10833381083532236122)
+        (-10833380993637345060) (-4204360119225892342048) (-4204360119126311386266))
+      ( k3 0 0 0 0 6991477993742532418930 6991477993961928309650)
+  | 7 => ks ( k3 11971621655009456070098 11971621656272825323563 (-12775239763223033316477)
+        (-12775239761986046499761) (-3009017304929226535778) (-3009017304388107204455))
+      ( k3 (-7693618618219529003855) (-7693618616695557403446) (-146436355471977122239)
+        (-146436355429378728365) 101346019121925130244 101346019286348820526)
+      ( k3 5867018369899627628607 5867018374404366777356 661119852834964029650
+        661119853027079318115 (-6472791477656700945465) (-6472791477335411934084))
+      ( k3 0 0 0 0 (-6586638487699885871479) (-6586638487272149644488))
+  | 8 => ks ( k3 7196156279955994660845 7196156283401338360387 3977762500251290280760
+        3977762503671061415831 3009017303809334394006 3009017305507999346320)
+      ( k3 1936213728823456104663 1936213732710648086460 (-207381939337661103723)
+        (-207381939168941717119) 2158683466775704066493 2158683467530226274090)
+      ( k3 1177276839772596716516 1177276845310789409654 486516738345316077306
+        486516738586675080057 (-5417659769716131109419) (-5417659768892175457630))
+      ( k3 0 0 0 0 6205241094842406224048 6205241095899090351487)
+  | 9 => ks ( k3 (-5628881892942548080627) (-5628881886134321136367) 6982783983787113908607
+        6982783990453137641814 (-3009017306119270869560) (-3009017303198062871218))
+      ( k3 (-2274554328537209006024) (-2274554318854434833569) (-623948429102832210014)
+        (-623948428570163018823) 7615819507668693001753 7615819510683841902381)
+      ( k3 1337687215410779080571 1337687219720255002604 (-221074093590158205023)
+        (-221074093291974268996) 2346088283305944519934 2346088285496071784522)
+      ( k3 0 0 0 0 (-5845928409704019089100) (-5845928407649417976213))
+  | 10 => ks ( k3 (-11495459763649487263343) (-11495459749826400177830) (-8281522287361615792483)
+        (-8281522273676820279283) 3009017300073584286534 3009017309243749456969)
+      ( k3 (-3106047249055407336690) (-3106047236620505505104) 83195735652802700004
+        83195736688062188694 (-1039730220679293968978) (-1039730211779027008002))
+      ( k3 (-3842031846337625118090) (-3842031828984041214923) (-876770296428640431852)
+        (-876770295201577520758) 10807870361631022628571 10807870370764002316664)
+      ( k3 0 0 0 0 5507421616405078740093 5507421621472898830956)
+/-- Scaled fixed-point center for the loop-doubled period-10 saddle `Q₁₀^{uss}` at `C = -103/100`.
+-/
+def kamiyamaCylSF_C_Q10X0 : Fin 3 → ℤ
+  | 0 => -11686386576909019729589 | 1 => 157427351564062833860 | 2 => 3009017304658666870108
+
+/-- Definitional unfolding of `kamiyamaCylSF_C_Q10X0`. -/
+lemma kamiyamaCylSF_C_Q10X0_def (i : Fin 3) :
+    kamiyamaCylSF_C_Q10X0 i = match i with
+      | 0 => -11686386576909019729589 | 1 => 157427351564062833860
+      | 2 => 3009017304658666870108 := by fin_cases i <;> rfl
+
+/-- Coordinate evaluation of `kamiyamaCylSF_C_Q10X0`. -/
+@[simp, grind =] lemma kamiyamaCylSF_C_Q10X0_apply (i : Fin 3) :
+    kamiyamaCylSF_C_Q10X0 i = match i with
+      | 0 => -11686386576909019729589 | 1 => 157427351564062833860
+      | 2 => 3009017304658666870108 := kamiyamaCylSF_C_Q10X0_def i
+
+private def kamiyamaCylSF_C_Q10Bint : Fin 3 → Fin 3 → ℤ := !![
+  -16130030383497988460756, 1865236649477339061971, -2529116771283864967648;
+  -32444773839717001954638, 9944586921289318194971, -5080623263367246953291;
+  0, 0, -22258932737058451227677]
+private def cylSFC_Q10_pt : Fin 11 → ScaledVec3
+  | 0 => ScaledVec3.ofScaled kamiyamaCylSF_C_Q10X0
+  | 1 => k3 (-5059077446997867456668) (-5059077446997867456479) (-17798848846798819477876)
+      (-17798848846798819477687) (-3009017304658666870115) (-3009017304658666870102)
+  | 2 => k3 10345020536802165490428 10345020536802165491285 (-17772811906956220675049)
+      (-17772811906956220674197) 3009017304658666870078 3009017304658666870139
+  | 3 => k3 10179127873060187884746 10179127873060187887687 (-1843460630962853722205)
+      (-1843460630962853719267) (-3009017304658666870168) (-3009017304658666870050)
+  | 4 => k3 (-163176442895318301043) (-163176442895318295002) 8772496045742566786184
+      8772496045742566792216 3009017304658666869913 3009017304658666870306
+  | 5 => k3 (-12348083977348618612143) (-12348083977348618601057) (-1516114786689819879608)
+      (-1516114786689819868552) (-3009017304658666870454) (-3009017304658666869765)
+  | 6 => k3 (-4272715900095271258239) (-4272715900095271234782) (-19283988017963796192724)
+      (-19283988017963796169303) 3009017304658666869019 3009017304658666871203
+  | 7 => k3 11404656897856741297845 11404656897856741360641 (-18378949553871091807918)
+      (-18378949553871091745304) (-3009017304658666871996) (-3009017304658666868226)
+  | 8 => k3 9101952884633170097764 9101952884633170287632 (-1953988578451476080444)
+      (-1953988578451475890757) 3009017304658666864184 3009017304658666876040
+  | 9 => k3 1048067043839141522201 1048067043839141889853 8074203984606467986696
+      8074203984606468353359 (-3009017304658666880313) (-3009017304658666859911)
+  | 10 => k3 (-11686386576909020064122) (-11686386576909019395077) 157427351564062499800
+      157427351564063167873 3009017304658666838078 3009017304658666902146
+
+private def cylSFC_Q10_st : Fin 11 → ScaledVec3 × ScaledMat3
+  | 0 => (ScaledVec3.ball kamiyamaCylSF_C_Q10X0 1000000000, ScaledMat3.id)
+  | 1 => ks ( k3 (-5059077446999943584899) (-5059077446995791328247) (-17798848846800795606107)
+        (-17798848846796843349455) (-3009017304660386578287) (-3009017304656947161930))
+      ( k3 7815257553303783708417 7815257553304943708573 (-11946024771199508278036)
+        (-11946024771198348277879) 1000000000000000000000 1000000000000000000000)
+      ( k3 18632821121898423277402 18632821121899583277559 945845474789395821617
+        945845474790555821773 0 0)
+      ( k3 0 0 0 0 (-9420952899055829206549) (-9420952899053819640851))
+  | 2 => ks ( k3 10345020536796786335334 10345020536807544646380 (-17772811906961536034961)
+        (-17772811906950905314281) 3009017304653268415741 3009017304664065324474)
+      ( k3 250364166157739733103 250364166164531432226 (-4889111405786466487866)
+        (-4889111405782734373724) (-544953464110113797092) (-544953464109672009619))
+      ( k3 32725759926961813795901 32725759926971000508447 (-16592427927857914379946)
+        (-16592427927851787252380) 1478898182654933080462 1478898182655173911364)
+      ( k3 0 0 0 0 8875435352617031940613 8875435352624868224947)
+  | 3 => ks ( k3 10179127873044082180753 10179127873076293591680 (-1843460630978488591605)
+        (-1843460630947218849862) (-3009017304667950636199) (-3009017304649383104016))
+      ( k3 (-5185247659241514905301) (-5185247659216389169719) 4992441488118593398267
+        4992441488134674489877 929292148224727413609 929292148227019446407)
+      ( k3 37275210437011732399126 37275210437046465680271 (-21687128645668904452171)
+        (-21687128645646486677986) 1358818086751198912352 1358818086752982696289)
+      ( k3 0 0 0 0 (-8361505841573307298781) (-8361505841556296212979))
+  | 4 => ks ( k3 (-163176442927632109804) (-163176442863004486243) 8772496045710672025716
+        8772496045774461552685 3009017304629523560716 3009017304687810179498)
+      ( k3 (-37679688879467140502726) (-37679688879340159443405) 20960981844882828426606
+        20960981844963493330501 (-2753967559158532861049) (-2753967559149591802857))
+      ( k3 4765854137896045602095 4765854137995604963909 (-1597177689867214989989)
+        (-1597177689804263484811) 839221359953458421848 839221359959398673889)
+      ( k3 0 0 0 0 7877335269833126089615 7877335269877627617876)
+  | 5 => ks ( k3 (-12348083977409228747869) (-12348083977288008465334) (-1516114786747968992567)
+        (-1516114786631670755597) (-3009017304708784857405) (-3009017304608548882810))
+      ( k3 (-12339245377551135271227) (-12339245377209211226815) 5078415425225415467589
+        5078415425425681756218 (-945832326505144248833) (-945832326476189798727))
+      ( k3 (-46955411031566703275211) (-46955411031215767300102) 25694030028268741604280
+        25694030028475111401818 (-3630774479167050085894) (-3630774479140531837933))
+      ( k3 0 0 0 0 (-7421200454781112327252) (-7421200454693053722247))
+  | 6 => ks ( k3 (-4272715900224025011644) (-4272715899966517481377) (-19283988018090200374460)
+        (-19283988017837391987573) 3009017304501338045245 3009017304815995694971)
+      ( k3 41418303344943111918770 41418303346012104813426 (-24036335326345367918594)
+        (-24036335325745651164674) 2467297502895167127221 2467297502987958212861)
+      ( k3 (-32464060417289813419939) (-32464060416168850368966) 14581682964990204546000
+        14581682965619612905338 (-2494489931104688048048) (-2494489931013403699642))
+      ( k3 0 0 0 0 6991477993742532418930 6991477993961928309650)
+  | 7 => ks ( k3 11404656897504519211662 11404656898208963446822 (-18378949554210122675819)
+        (-18378949553532060877412) (-3009017304929226535778) (-3009017304388107204455))
+      ( k3 16734999036949542079801 16734999038495050444486 (-9426539989804860658625)
+        (-9426539988979067184335) 1733615724788510268388 1733615724922611647839)
+      ( k3 19687266514985990533153 19687266518982809863927 (-16629482049362441845113)
+        (-16629482047160817075583) 487618631267957914678 487618631585947476221)
+      ( k3 0 0 0 0 (-6586638487699885871479) (-6586638487272149644488))
+  | 8 => ks ( k3 9101952883573287614686 9101952885693052770698 (-1953988579498572281386)
+        (-1953988577404379689840) 3009017303809334394006 3009017305507999346320)
+      ( k3 (-11686508467048524607542) (-11686508464250912248034) 7244797929760109448841
+        7244797931522922318854 (-1683863108353596361626) (-1683863108108021122752))
+      ( k3 31797251665488410587599 31797251672431323952996 (-24390934110515801798927)
+        (-24390934106468711804095) 1478782183554005415573 1478782184086233891520)
+      ( k3 0 0 0 0 6205241094842406224048 6205241095899090351487)
+  | 9 => ks ( k3 1048067041724784468270 1048067045953498943696 8074203982563212537773
+        8074203986649723802141 (-3009017306119270869560) (-3009017303198062871218))
+      ( k3 (-29133723901198561693190) (-29133723887269033828955) 23077276394612972471170
+        23077276403553124400715 (-250646693176484011144) (-250646692009377019125))
+      ( k3 (-783074451236616950224) (-783074442591078246749) (-530093158743364963894)
+        (-530093152852483243350) (-786273620282729255012) (-786273619619088324700))
+      ( k3 0 0 0 0 (-5845928409704019089100) (-5845928407649417976213))
+  | 10 => ks ( k3 (-11686386580781984858048) (-11686386573036054601478) 157427347760243491431
+        157427355367882175693 3009017300073584286534 3009017309243749456969)
+      ( k3 44393001325354746644 44393023552192138992 1867303598314451423013 1867303614226125074066
+        704967602279657995475 704967603880567853726)
+      ( k3 (-32480727438468117794172) (-32480727412318641403822) 26147904822703748149173
+        26147904840692039703731 4768041383262475584 4768043185680353948)
+      ( k3 0 0 0 0 5507421616405078740093 5507421621472898830956)
+
+private def cylSFC_P5_fx0 : ScaledVec3 :=
+  k3 (-7577165177095350832573) (-7577165177095350815762) 6450551622360975206565
+    6450551622360975223373 0 0
+private def cylSFC_P5_jbox : ScaledMat3 :=
+  ⟨
+    ( k3 (-26940631873138114358312) (-26940631534642418052161) 50336682770124195544311
+      50336683354105043355625 (-1478826001454988932784) (-1478825959506004731818)),
+    ( k3 (-16632289974737924781904) (-16632289709870323053633) 30138134199982413971551
+      30138134667603843488339 (-2887942236848803387018) (-2887942201945150105956)),
+    ( k3 0 0 0 0 (-11592740743000000000000) (-11592740742999999999336))⟩
+private def cylSFC_Q5_fx0 : ScaledVec3 :=
+  k3 (-12013319621562253968155) (-12013319621562253956604) (-566509371360577050028)
+    (-566509371360577038477) 0 0
+private def cylSFC_Q5_jbox : ScaledMat3 :=
+  ⟨
+    ( k3 (-12267619680202457582098) (-12267619317085454306825) 4207188459902348170498
+      4207188646237065006660 (-849268779315654061541) (-849268753189912035429)),
+    ( k3 (-48523736707014186439239) (-48523736337476682174119) 23216764353706929715330
+      23216764544760936395326 (-3945853089047642605912) (-3945853062841879356946)),
+    ( k3 0 0 0 0 (-11592740743000000000000) (-11592740742999999999336))⟩
+
+private lemma cylSFC_P5_kraw_ok :
+    kamiyamaCheckKrawczyk cylSFCRat cylSFCPre 5 kamiyamaCylSF_C_P5X0 (10 ^ 12)
+      kamiyamaCylSF_C_P5Bint cylSFC_P5_fx0 cylSFC_P5_jbox = true := by decide +kernel
+
+private lemma cylSFC_P5_np1C_ok :
+    kamiyamaCheckNotPeriod cylSFCRat cylSFCPre 1 kamiyamaCylSF_C_P5X0 (10 ^ 12) = true := by
+  decide
+
+private lemma cylSFC_P5_focus_ok :
+    kamiyamaCheckFocusSaddle cylSFCRat cylSFCPre 2 kamiyamaCylSF_C_P5X0 (10 ^ 12)
+      cylSFC_P5_jbox = true := by decide +kernel
+
+/-- Certified post-bifurcation flip-bifurcated period-5 focus-saddle at
+`(R, θ, E, C, D) = (119/100, 85, 1/10, -103/100, 0)` on `z = 0`, with unstable real multiplier
+`(-103/100)^5 < -1` and complex conjugate pair `μ, star μ` inside the unit disk. -/
+theorem kamiyamaCylSF_C_P5 :
+    let f := kamiyamaCylinderMap (119 / 100) 85 (1 / 10) (-103 / 100) 0
+    let B := Metric.closedBall (scaledVec3 kamiyamaCylSF_C_P5X0) ((10 ^ 12 : ℝ) / ivScale)
+    (∃! x : Fin 3 → ℝ, x ∈ B ∧ Function.IsFixedPt (f^[5]) x) ∧
+      ∀ x ∈ B, Function.IsFixedPt (f^[5]) x →
+        x 2 = 0 ∧ Function.minimalPeriod f x = 5 ∧
+          Dynamics.IsDiscreteSaddlePt (f^[5]) x ∧ ((-103 / 100 : ℝ) ^ 5 < -1) ∧
+          (∃ μ : ℂ, μ.im ≠ 0 ∧ ‖μ‖ < 1 ∧
+            Dynamics.complexifiedSpectrum (fderiv ℝ (f^[5]) x).toLinearMap =
+              {μ, star μ, (((-103 / 100 : ℝ) ^ 5 : ℝ) : ℂ)}) ∧
+          ∃ α β : ℝ, IsSaddleFocusJacobian (Dynamics.jacobianMatrix (f^[5]) x)
+            ((-103 / 100) ^ 5) α β := by
+  intro f B
+  have huniq := existsUnique_kamiyama_of_check cylSFC_P5_kraw_ok
+  have hf : f = cylSFCRat.toMap := by
+    rw [cylSFCRat, KamiyamaCylRat.toMap_def]; dsimp [f]; norm_num
+  have hB :
+      B = Metric.closedBall (scaledVec3 kamiyamaCylSF_C_P5X0) (((10 ^ 12 : ℤ) : ℝ) / ivScale) := by
+    dsimp [B]; norm_num
+  have hC : (cylSFCRat.cNum : ℝ) / cylSFCRat.cDen = -103 / 100 := by
+    dsimp [cylSFCRat]; norm_num
+  rw [hf, hB]
+  refine ⟨huniq, fun x hx hfp ↦ ?_⟩
+  have hmp := minimalPeriod_kamiyama5_of_check cylSFC_P5_np1C_ok hx hfp
+  obtain ⟨hx2, hsad, hspec, α, β, hsf⟩ := certify_kamiyama_focus_saddle cylSFC_P5_focus_ok hx hfp
+  rw [show 2 * 2 + 1 = 5 from rfl, hC] at hspec hsf
+  exact ⟨hx2, hmp, hsad, by norm_num, hspec, α, β, hsf⟩
+
+private lemma cylSFC_Q5_kraw_ok :
+    kamiyamaCheckKrawczyk cylSFCRat cylSFCPre 5 kamiyamaCylSF_C_Q5X0 (10 ^ 12)
+      kamiyamaCylSF_C_Q5Bint cylSFC_Q5_fx0 cylSFC_Q5_jbox = true := by decide +kernel
+
+private lemma cylSFC_Q5_np1_ok :
+    kamiyamaCheckNotPeriod cylSFCRat cylSFCPre 1 kamiyamaCylSF_C_Q5X0 (10 ^ 12) = true := by
+  decide
+
+private lemma cylSFC_Q5_cp6_ok :
+    kamiyamaCheckCharpoly6 cylSFCRat cylSFCPre 5 kamiyamaCylSF_C_Q5X0 (10 ^ 12) cylSFC_Q5_jbox
+      (-115928 * 10 ^ 17) (-115926 * 10 ^ 17) (-50440 * 10 ^ 17) (-50437 * 10 ^ 17)
+      (159928 * 10 ^ 17) (159931 * 10 ^ 17) = true := by decide +kernel
+
+/-- Certified post-bifurcation doubly unstable period-5 saddle `Q₅^{uus}` at
+`(R, θ, E, C, D) = (119/100, 85, 1/10, -103/100, 0)` on `z = 0`. -/
+theorem kamiyamaCylSF_C_Q5 :
+    let f := kamiyamaCylinderMap (119 / 100) 85 (1 / 10) (-103 / 100) 0
+    let B := Metric.closedBall (scaledVec3 kamiyamaCylSF_C_Q5X0) ((10 ^ 12 : ℝ) / ivScale)
+    (∃! x : Fin 3 → ℝ, x ∈ B ∧ Function.IsFixedPt (f^[5]) x) ∧
+      ∀ x ∈ B, Function.IsFixedPt (f^[5]) x →
+        x 2 = 0 ∧ Function.minimalPeriod f x = 5 ∧ IsQUUSPt f 5 x ∧
+          Dynamics.IsDiscreteSaddlePt (f^[5]) x := by
+  intro f B
+  have hcore := certify_kamiyama5_threeReal cylSFC_Q5_kraw_ok cylSFC_Q5_np1_ok cylSFC_Q5_cp6_ok
+  have hquus := kamiyamaCyl_isQUUS_of_core (by decide) (by decide) (by decide) (by decide) hcore
+  have hf : f = cylSFCRat.toMap := by
+    rw [cylSFCRat, KamiyamaCylRat.toMap_def]; dsimp [f]; norm_num
+  have hB :
+      B = Metric.closedBall (scaledVec3 kamiyamaCylSF_C_Q5X0) (((10 ^ 12 : ℤ) : ℝ) / ivScale) := by
+    dsimp [B]; norm_num
+  rw [hf, hB]
+  refine ⟨hquus.1, fun x hx hfp ↦ ?_⟩
+  have hx2 : x 2 = 0 := third_coord_eq_zero_of_isFixedPt_odd_iterate
+    (R := 119 / 100) (θDeg := 85) (E := 1 / 10) (C := -103 / 100) (m := 2) (by norm_num)
+    (by change Function.IsFixedPt (f^[5]) x; rw [hf]; exact hfp)
+  obtain ⟨hmp, hqu, hsd⟩ := hquus.2 x hx hfp
+  exact ⟨hx2, hmp, hqu, hsd⟩
+
+private lemma cylSFC_P10_ok :
+    kamiyamaCheckStepChain10 cylSFCRat cylSFCPre kamiyamaCylSF_C_P10X0 (10 ^ 9)
+      kamiyamaCylSF_C_P10Bint cylSFC_P10_pt cylSFC_P10_st (-29522 * 10 ^ 17) (-29519 * 10 ^ 17)
+      (-10309 * 10 ^ 17) (-10306 * 10 ^ 17) (55073 * 10 ^ 17) (55076 * 10 ^ 17) = true := by
+  decide
+
+/-- Certified loop-doubled off-plane period-10 stable node `P₁₀^{sss}` at
+`(R, θ, E, C, D) = (119/100, 85, 1/10, -103/100, 0)`, strictly alternating across the two disjoint
+`f^[2]`-invariant half-spaces `{p | 0 < p 2}` and `{p | p 2 < 0}`. -/
+theorem kamiyamaCylSF_C_P10 :
+    let f := kamiyamaCylinderMap (119 / 100) 85 (1 / 10) (-103 / 100) 0
+    let B := Metric.closedBall (scaledVec3 kamiyamaCylSF_C_P10X0) ((10 ^ 9 : ℝ) / ivScale)
+    (∃! x : Fin 3 → ℝ, x ∈ B ∧ Function.IsFixedPt (f^[10]) x) ∧
+      ∀ x ∈ B, Function.IsFixedPt (f^[10]) x →
+        Function.minimalPeriod f x = 10 ∧ IsPSSSPt f 10 x ∧
+          Dynamics.IsDiscreteAttractingPt (f^[10]) x ∧
+          0 < x 2 ∧ (f x) 2 < 0 ∧
+          ∀ m : ℕ, 0 < ((f^[2 * m]) x) 2 ∧ ((f^[2 * m + 1]) x) 2 < 0 := by
+  intro f B
+  have hcore := certify_kamiyama10_stepChain cylSFC_P10_ok
+  have hp := kamiyamaCyl_isPSSS_of_core (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) hcore
+  have hf : f = cylSFCRat.toMap := by
+    rw [cylSFCRat, KamiyamaCylRat.toMap_def]; dsimp [f]; norm_num
+  have hB :
+      B = Metric.closedBall (scaledVec3 kamiyamaCylSF_C_P10X0) (((10 ^ 9 : ℤ) : ℝ) / ivScale) := by
+    dsimp [B]; norm_num
+  rw [hf, hB]
+  refine ⟨hp.1, fun x hx hfp ↦ ?_⟩
+  obtain ⟨hmp, hps, hat, _⟩ := hp.2 x hx hfp
+  have hx2_mem := mem_ivBall_iff.mp ((ScaledVec3.mem_iff_forall.mp
+    ((mem_closedBall_scaledVec3_iff_ball (by norm_num : (0 : ℤ) ≤ 10 ^ 9)).mp hx)) 2)
+  rw [abs_le] at hx2_mem
+  have hx2_pos : 0 < x 2 := by
+    norm_num [kamiyamaCylSF_C_P10X0_apply, ivScale_def] at hx2_mem; linarith
+  rw [← hf] at hmp hps hat ⊢
+  exact ⟨hmp, hps, hat, hx2_pos, kamiyamaCylinderMap_two_neg_of_pos (by norm_num) hx2_pos,
+    kamiyamaCylinderMap_iterate_two_sign_of_pos (by norm_num) hx2_pos⟩
+
+private lemma cylSFC_Q10_ok :
+    kamiyamaCheckStepChain10 cylSFCRat cylSFCPre kamiyamaCylSF_C_Q10X0 (10 ^ 9)
+      kamiyamaCylSF_C_Q10Bint cylSFC_Q10_pt cylSFC_Q10_st (26224 * 10 ^ 17) (26227 * 10 ^ 17)
+      (55073 * 10 ^ 17) (55076 * 10 ^ 17) (235696 * 10 ^ 17) (235699 * 10 ^ 17) = true := by
+  decide
+
+/-- Certified loop-doubled off-plane period-10 tangential saddle `Q₁₀^{uss}` at
+`(R, θ, E, C, D) = (119/100, 85, 1/10, -103/100, 0)`, strictly alternating across the two disjoint
+`f^[2]`-invariant half-spaces `{p | 0 < p 2}` and `{p | p 2 < 0}`. -/
+theorem kamiyamaCylSF_C_Q10 :
+    let f := kamiyamaCylinderMap (119 / 100) 85 (1 / 10) (-103 / 100) 0
+    let B := Metric.closedBall (scaledVec3 kamiyamaCylSF_C_Q10X0) ((10 ^ 9 : ℝ) / ivScale)
+    (∃! x : Fin 3 → ℝ, x ∈ B ∧ Function.IsFixedPt (f^[10]) x) ∧
+      ∀ x ∈ B, Function.IsFixedPt (f^[10]) x →
+        Function.minimalPeriod f x = 10 ∧ IsQUSSPt f 10 x ∧
+          Dynamics.IsDiscreteSaddlePt (f^[10]) x ∧
+          0 < x 2 ∧ (f x) 2 < 0 ∧
+          ∀ m : ℕ, 0 < ((f^[2 * m]) x) 2 ∧ ((f^[2 * m + 1]) x) 2 < 0 := by
+  intro f B
+  have hcore := certify_kamiyama10_stepChain cylSFC_Q10_ok
+  have hq := kamiyamaCyl_isQUSS_of_core (by decide) (by decide) (by decide) (by decide)
+    (by decide) hcore
+  have hf : f = cylSFCRat.toMap := by
+    rw [cylSFCRat, KamiyamaCylRat.toMap_def]; dsimp [f]; norm_num
+  have hB :
+      B = Metric.closedBall (scaledVec3 kamiyamaCylSF_C_Q10X0) (((10 ^ 9 : ℤ) : ℝ) / ivScale) := by
+    dsimp [B]; norm_num
+  rw [hf, hB]
+  refine ⟨hq.1, fun x hx hfp ↦ ?_⟩
+  obtain ⟨hmp, hqu, hsd⟩ := hq.2 x hx hfp
+  have hx2_mem := mem_ivBall_iff.mp ((ScaledVec3.mem_iff_forall.mp
+    ((mem_closedBall_scaledVec3_iff_ball (by norm_num : (0 : ℤ) ≤ 10 ^ 9)).mp hx)) 2)
+  rw [abs_le] at hx2_mem
+  have hx2_pos : 0 < x 2 := by
+    norm_num [kamiyamaCylSF_C_Q10X0_apply, ivScale_def] at hx2_mem; linarith
+  rw [← hf] at hmp hqu hsd ⊢
+  exact ⟨hmp, hqu, hsd, hx2_pos, kamiyamaCylinderMap_two_neg_of_pos (by norm_num) hx2_pos,
+    kamiyamaCylinderMap_iterate_two_sign_of_pos (by norm_num) hx2_pos⟩
+
+end Papers.arxiv_2509_12943

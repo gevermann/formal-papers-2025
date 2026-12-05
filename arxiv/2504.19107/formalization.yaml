@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.19107"
+  description: "Lean 4 formalization of \"Slicing method for nonlinear integral inequalities related to critical nonlinear wave equations\" (arXiv:2504.19107)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Slicing method for nonlinear integral inequalities related to critical nonlinear wave equations"
+    authors:
+      - "Takiko Sasaki"
+      - "Kerun Shao"
+      - "Hiroyuki Takamura"
+    id: "https://arxiv.org/abs/2504.19107"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.19107"
+    source_category: "arxiv"
+    arxiv: "2504.19107"
+    arxiv_version: "v2"
+    submitted_date: "2025-07-29"
+    updated_date: "2025-07-30"
+    doi: "10.3934/math.2025754"
+    venue: "AIMS Mathematics, 10(7) (2025), 16796-16803"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

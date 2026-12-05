@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2501.08657"
+  description: "Lean 4 formalization of \"Liouville type results for the fractional truncated Laplacians in a half-space\" (arxiv:2501.08657)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Liouville type results for the fractional truncated Laplacians in a half-space"
+    authors:
+      - "Giulio Galise"
+      - "Hitoshi Ishii"
+    id: "arxiv:2501.08657"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.08657"
+    source_category: "arxiv"
+    arxiv: "2501.08657"
+    arxiv_version: "v1"
+    submitted_date: "2025-05-22"
+    updated_date: "2025-05-22"
+    doi: "10.1088/1361-6544/add835"
+    venue: "Nonlinearity"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Three localized claims in the preprint fail as literally stated and are formally disproved and sharply repaired under standard Lean axioms in Papers/arxiv-2501.08657/README.md (Section Formalization Notes): (1) unrestricted inequality c_N^+(gamma) < c(gamma) for all gamma > 0 (main.tex:1464); (2) boundary strict inequality -y_N > sqrt(2) * r when y_N = -sqrt(2) * r (main.tex:1270); and (3) half-space-only lower semicontinuity v in LSC(R^N_+) in Lemma stability (main.tex:1964). All main theorems and propositions hold without modification."
+
+review:
+  status: "agent-reviewed"

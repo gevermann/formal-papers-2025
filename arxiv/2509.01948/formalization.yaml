@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.01948"
+  description: "Lean 4 formalization of \"Borel Kernels in Borel Directed Graphs\" (arXiv:2509.01948)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Borel Kernels in Borel Directed Graphs"
+    authors:
+      - "Ruijun Wang"
+    id: "https://arxiv.org/abs/2509.01948"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.01948"
+    source_category: "arxiv"
+    arxiv: "2509.01948"
+    arxiv_version: "v3"
+    submitted_date: "2026-10-07"
+    updated_date: "2026-10-09"
+    note: "source_tarball_sha256=0b42278fa7cee14fc19c1f054bd4efbe0211a95a786fe9b7df93ca95c32e43db"
+
+classification:
+  arxiv:
+    - "math.LO"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

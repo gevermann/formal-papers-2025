@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.02078"
+  description: "Lean 4 formalization of \"The Arnoldi Aggregation for Approximate Transient Distributions of Markov Chains\" (arXiv:2508.02078)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Arnoldi Aggregation for Approximate Transient Distributions of Markov Chains"
+    authors:
+      - "Patrick Sonnentag"
+      - "Fabian Michel"
+      - "Markus Siegle"
+    id: "https://arxiv.org/abs/2508.02078"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.02078"
+    source_category: "arxiv"
+    arxiv: "2508.02078"
+    arxiv_version: "v1"
+    submitted_date: "2025-08-04"
+    updated_date: "2026-09-09"
+    doi: "10.1007/978-3-032-23901-3_7"
+    note: "source_tarball_sha256=3539e068e2a66f71fa5ce9c5c536592b57c2dbcb023f88d6153b818a4411179b"
+
+classification:
+  arxiv:
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

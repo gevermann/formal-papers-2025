@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2504_01733"
+  description: "Lean 4 formalization of \"Epistemic Skills: Reasoning about Knowledge and Oblivion\" (arxiv:2504.01733)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Epistemic Skills: Reasoning about Knowledge and Oblivion"
+    authors:
+      - "Xiaolong Liang"
+      - "Yì N. Wáng"
+    id: "arxiv:2504.01733"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2504.01733"
+    source_category: "arxiv"
+    arxiv: "2504.01733"
+    arxiv_version: "v2"
+    # Originally submitted to arXiv in April 2025 (2504.01733); updated for LMCS Vol. 22(2) in May 2026.
+    updated_date: "2026-05-27"
+    doi: "10.46298/lmcs-22(2:21)2026"
+    venue: "Logical Methods in Computer Science, Volume 22, Issue 2 (May 25, 2026) lmcs:15460"
+
+classification:
+  arxiv:
+    - "cs.AI"
+    - "cs.CC"
+    - "cs.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.18295"
+  description: "Lean 4 formalization of \"Stack-sorting preimages and 0-1-trees\" (arXiv:2505.18295v5)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Stack-sorting preimages and 0-1-trees"
+    authors:
+      - "Miklos Bona"
+    id: "https://arxiv.org/abs/2505.18295"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.18295"
+    source_category: "arxiv"
+    arxiv: "2505.18295"
+    arxiv_version: "v5"
+    submitted_date: "2025-08-22"
+    updated_date: "2026-02-28"
+    doi: "10.46298/dmtcs.16393"
+    venue: "Discrete Mathematics & Theoretical Computer Science, vol. 28:1, Permutation Patterns 2025, Special issues (March 26, 2026) dmtcs:16393"
+    note: "source_tarball_sha256=f11220acf5ad2a7f59658ab5f007655ac9849f8f1f130ed83c8deb4332d83e4c"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

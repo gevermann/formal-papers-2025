@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.11916"
+  description: "Lean 4 formalization of \"Conformal dimensionality reduction / increase\" (arXiv:2512.11916)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Conformal dimensionality reduction / increase"
+    authors:
+      - "Nicholas J. Daras"
+    id: "https://arxiv.org/abs/2512.11916"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.11916"
+    source_category: "arxiv"
+    arxiv: "2512.11916"
+    arxiv_version: "v1"
+    submitted_date: "2025-12-11"
+    updated_date: "2025-12-16"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Theorem 4 is refuted both as an existential statement and for the paper's iterated stereographic algorithm (`stereoReduce`), and paired with a sharp affine-subspace repair; for Theorem 5, the proof's iterated inverse-stereographic algorithm (`stereoIncrease`) is refuted for discrete Euclidean angles (paired with a conformal repair), while the bare existential statement is proved via isometric zero-padding (`exists_polynomialTime_anglePreserving_increase`). See README.md (Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

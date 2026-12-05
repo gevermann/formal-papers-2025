@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.20397"
+  description: "Lean 4 formalization of \"On DR-semigroups satisfying the ample conditions\" (arXiv:2504.20397)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On DR-semigroups satisfying the ample conditions"
+    authors:
+      - "Tim Stokes"
+    id: "https://arxiv.org/abs/2504.20397"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2504.20397"
+    source_category: "arxiv"
+    arxiv: "2504.20397"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-06"
+    updated_date: "2026-01-08"
+
+classification:
+  arxiv:
+    - "math.RA"
+    - "math.CT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.10400"
+  description: "Lean 4 formalization of \"Reflecting boundary conditions in critical loop models\" (arXiv:2512.10400)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reflecting boundary conditions in critical loop models"
+    authors:
+      - "Max Downing"
+      - "Jesper Lykke Jacobsen"
+      - "Rongvoram Nivesvivat"
+      - "Sylvain Ribault"
+      - "Hubert Saleur"
+    id: "https://arxiv.org/abs/2512.10400"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2512.10400"
+    source_category: "arxiv"
+    arxiv: "2512.10400"
+    arxiv_version: "v3"
+    submitted_date: "2026-09-21"
+    updated_date: "2026-09-22"
+    venue: "arXiv hep-th (2026)"
+    note: "source_tarball_sha256=1a26c22b404f558e0cefdbc875c00a408e0e75c291b6f365c3f07892ddead278"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "cond-mat.stat-mech"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

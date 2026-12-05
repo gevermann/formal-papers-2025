@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.09900"
+  description: "Lean 4 formalization of \"Corrections to Friis noise factor formulas for cascade networks\" (arXiv:2506.09900)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Corrections to Friis noise factor formulas for cascade networks"
+    authors:
+      - "Ankitha E Bangera"
+    id: "https://arxiv.org/abs/2506.09900"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.09900"
+    source_category: "arxiv"
+    arxiv: "2506.09900"
+    arxiv_version: "v1"
+    submitted_date: "2025-06-11"
+    updated_date: "2025-06-12"
+
+classification:
+  arxiv:
+    - "eess.SP"
+    - "cs.IT"
+    - "math.IT"
+    - "physics.app-ph"
+    - "physics.ins-det"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

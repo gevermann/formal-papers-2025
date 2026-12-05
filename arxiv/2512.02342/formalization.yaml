@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.02342"
+  description: "Lean 4 formalization of \"Safeguarded Stochastic Polyak Step Sizes for Non-smooth Optimization: Robust Performance Without Small (Sub)Gradients\" (arXiv:2512.02342)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Safeguarded Stochastic Polyak Step Sizes for Non-smooth Optimization: Robust Performance Without Small (Sub)Gradients"
+    authors:
+      - "Dimitris Oikonomou"
+      - "Nicolas Loizou"
+    id: "https://arxiv.org/abs/2512.02342"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.02342"
+    source_category: "arxiv"
+    arxiv: "2512.02342"
+    arxiv_version: "v3"
+    submitted_date: "2026-06-01"
+    updated_date: "2026-06-02"
+    venue: "arXiv math.OC (2026)"
+    note: "source_tarball_sha256=1c6adf8b63a38a0047d83e32aadd8679e96d3d12c899a6ca84fdfa73313f5a68"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.LG"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero megatheorem axioms."

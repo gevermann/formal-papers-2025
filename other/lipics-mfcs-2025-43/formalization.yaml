@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.lipics_mfcs_2025_43"
+  description: "Lean 4 formalization of \"The Complexity of Computing Second Solutions\" (doi:10.4230/LIPIcs.MFCS.2025.43)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Complexity of Computing Second Solutions"
+    authors:
+      - "Fabian Egidy"
+      - "Christian Glaßer"
+      - "Fynn Godau"
+    id: "doi:10.4230/LIPIcs.MFCS.2025.43"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.MFCS.2025.43"
+    source_category: "other"
+    doi: "10.4230/LIPIcs.MFCS.2025.43"
+    venue: "LIPIcs MFCS 2025"
+    language: "en"
+    note: "Published open-access under CC-BY-4.0 (LIPIcs MFCS 2025)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

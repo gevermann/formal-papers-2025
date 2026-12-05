@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2511.02518"
+  description: "Lean 4 formalization of \"Option market making with hedging-induced market impact\" (arXiv:2511.02518)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Option market making with hedging-induced market impact"
+    authors:
+      - "Paulin Aubert"
+      - "Etienne Chevalier"
+      - "Vathana Ly Vath"
+    id: "https://arxiv.org/abs/2511.02518"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2511.02518"
+    source_category: "arxiv"
+    arxiv: "2511.02518"
+    arxiv_version: "v1"
+    submitted_date: "2026-04-29"
+    updated_date: "2026-06-03"
+    doi: "10.1080/1350486X.2026.2671725"
+    venue: "Applied Mathematical Finance (2026)"
+
+classification:
+  arxiv:
+    - "q-fin.TR"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

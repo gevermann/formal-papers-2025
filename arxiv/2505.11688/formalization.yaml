@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.11688"
+  description: "Lean 4 formalization of \"On the Sharp Input-Output Analysis of Nonlinear Systems under Adversarial Attacks\" (arXiv:2505.11688)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Sharp Input-Output Analysis of Nonlinear Systems under Adversarial Attacks"
+    authors:
+      - "Jihun Kim"
+      - "Yuchen Fang"
+      - "Javad Lavaei"
+    id: "https://arxiv.org/abs/2505.11688"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.11688"
+    source_category: "arxiv"
+    arxiv: "2505.11688"
+    arxiv_version: "v3"
+    submitted_date: "2026-06-29"
+    updated_date: "2026-06-30"
+    note: "source_tarball_sha256=e4566e654f587ed28a69a4351bdd1835cffc2d99e614d68f84d04aa730c30197"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.SY"
+    - "eess.SY"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (zero megatheorems)."

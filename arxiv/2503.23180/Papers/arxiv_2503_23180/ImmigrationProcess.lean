@@ -1,0 +1,851 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Maroussia Slavtchova-Bojkova, Penka
+   Mayster, "Transformation of the discrete stable process via branching reproduction
+   environment", arXiv:2503.23180, https://arxiv.org/abs/2503.23180. Original paper copyright
+   (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Mathlib.Probability.ProductMeasure
+public import Papers.arxiv_2503_23180.Components
+public import TauCeti.Probability.Distributions.Exponential.Basic
+public import TauCeti.Probability.Renewal.Count
+
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Probability.Independence.Integration
+import TauCeti.Probability.Independence.InfinitePi
+import TauCeti.Probability.Renewal.Exponential.Basic
+
+/-!
+# Canonical Sample-Space Realization of the Branching-Immigration Process
+
+This module constructs under standard Lean axioms a canonical probability space
+`(ModelSpace, modelMeasure)` realizing the continuous-time Markov branching process with
+homogeneous discrete-stable compound Poisson immigration studied by Maroussia Slavtchova-Bojkova
+and Penka Mayster, *"Transformation of the discrete stable process via branching reproduction
+environment"*, `arXiv:2503.23180v1`:
+
+1. **Canonical product probability space**: `ModelSpace` and `modelMeasure`, formed as the product
+   of independent rate-$\theta$ exponential inter-arrival increments (`arrivalSeqMeasure`),
+   independent Sibuya($\gamma$) immigrant batch sizes (`batchSeqMeasure`), and independent uniform
+   quantile seeds on $[0, 1)$ (`seedSeqMeasure`).
+2. **Arrival process $N(t)$ and discrete-stable compound Poisson flux $S(t)$**: inter-arrival
+   intervals `interarrival`, arrival epochs `arrivalTime` ($\tau_i$) with exponential inter-arrival
+   differences $\tau_{n+1} - \tau_n \sim \mathrm{Exp}(\theta)$, Poisson counting process
+   `arrivalCount` ($N(t) \sim \mathrm{Po}(\theta t)$) with generating function
+   $\mathbb{E}[s^{N(t)}] = \exp(-\theta t (1 - s))$, i.i.d. Sibuya batch sizes `immigrantBatch`
+   ($I_i$), and the compound Poisson immigration flux `immigrationProcess`
+   ($S(t) = \sum_{i=1}^{N(t)} I_i$) with marginal law `discreteStableLaw` and generating function
+   $\mathbb{E}[s^{S(t)}] = \exp(-\theta t (1 - s)^\gamma)$.
+3. **Independent MBP copies $X_{i,j}(u)$ and branching process with immigration $Y(t)$**: discrete
+   inverse-CDF quantile map `natQuantile` pushing uniform seeds on $[0, 1)$ forward to any
+   `PMF ℕ`, independent single-ancestor Markov branching copies `mbpCopy` with joint age-sample
+   measurability and marginal law `mbpLaw`, and the population process
+   $Y(t) = \sum_{i=1}^{N(t)} \sum_{j=1}^{I_i} X_{i,j}(t - \tau_i)$ (`branchingImmProcess`).
+
+## Main declarations
+
+- `Papers.«arxiv-2503.23180».ModelSpace`, `Papers.«arxiv-2503.23180».arrivalSeqMeasure`,
+  `Papers.«arxiv-2503.23180».batchSeqMeasure`, `Papers.«arxiv-2503.23180».seedSeqMeasure`,
+  `Papers.«arxiv-2503.23180».modelMeasure`
+- `Papers.«arxiv-2503.23180».interarrival`, `Papers.«arxiv-2503.23180».arrivalTime`,
+  `Papers.«arxiv-2503.23180».hasLaw_interarrival`,
+  `Papers.«arxiv-2503.23180».iIndepFun_interarrival`,
+  `Papers.«arxiv-2503.23180».hasLaw_arrivalTime_sub`, `Papers.«arxiv-2503.23180».arrivalCount`,
+  `Papers.«arxiv-2503.23180».hasLaw_arrivalCount`, `Papers.«arxiv-2503.23180».pgf_arrivalCount`
+- `Papers.«arxiv-2503.23180».immigrantBatch`, `Papers.«arxiv-2503.23180».iIndepFun_immigrantBatch`,
+  `Papers.«arxiv-2503.23180».hasLaw_immigrantBatch`, `Papers.«arxiv-2503.23180».pgf_immigrantBatch`,
+  `Papers.«arxiv-2503.23180».immigrationProcess`,
+  `Papers.«arxiv-2503.23180».hasLaw_immigrationProcess`,
+  `Papers.«arxiv-2503.23180».pgf_immigrationProcess`
+- `Papers.«arxiv-2503.23180».natQuantile`, `Papers.«arxiv-2503.23180».hasLaw_natQuantile`,
+  `Papers.«arxiv-2503.23180».mbpCopy`, `Papers.«arxiv-2503.23180».measurable_mbpCopy_uncurry`,
+  `Papers.«arxiv-2503.23180».hasLaw_mbpCopy`, `Papers.«arxiv-2503.23180».pgf_mbpCopy`,
+  `Papers.«arxiv-2503.23180».iIndepFun_mbpCopy`
+- `Papers.«arxiv-2503.23180».branchingImmProcess`,
+  `Papers.«arxiv-2503.23180».measurable_branchingImmProcess`,
+  `Papers.«arxiv-2503.23180».pgf_branchingImmProcess_zero_time`
+
+## Source correspondence
+
+- `main.tex`, Section 1.1–1.2 (lines 75–105): compound Poisson
+  immigration flux $S(t)$ (Eq. `\label{S}`) and branching process with immigration
+  $Y(t) = \sum_{i=1}^{N(t)} \sum_{j=1}^{I_i} X_{i,j}(t - \tau_i)$.
+-/
+
+public section
+
+noncomputable section
+
+open Filter MeasureTheory ProbabilityTheory Set
+open scoped ENNReal NNReal Topology intervalIntegral
+
+namespace Papers.arxiv_2503_23180
+
+/-! ### 1. Canonical product probability space `(ModelSpace, modelMeasure)` -/
+
+section ProbabilitySpace
+
+/-- Canonical sample space carrying the exponential inter-arrival increments
+$\omega_1 : \mathbb{N} \to \mathbb{R}_{\ge 0}$, the immigrant batch sizes
+$\omega_{2,1} : \mathbb{N} \to \mathbb{N}$, and the doubly-indexed uniform quantile seeds
+$\omega_{2,2} : \mathbb{N} \times \mathbb{N} \to \mathbb{R}$. -/
+abbrev ModelSpace : Type := (ℕ → ℝ≥0) × (ℕ → ℕ) × (ℕ × ℕ → ℝ)
+
+/-- Product law on $\mathbb{N} \to \mathbb{R}_{\ge 0}$ of i.i.d. rate-$\theta$ exponential
+inter-arrival increments. -/
+def arrivalSeqMeasure (θ : ℝ) : Measure (ℕ → ℝ≥0) :=
+  Measure.infinitePi fun _ : ℕ ↦ TauCeti.Probability.nnrealExpMeasure θ
+
+/-- Definitional unfolding of `arrivalSeqMeasure`. -/
+theorem arrivalSeqMeasure_def (θ : ℝ) :
+    arrivalSeqMeasure θ =
+      Measure.infinitePi fun _ : ℕ ↦ TauCeti.Probability.nnrealExpMeasure θ := (rfl)
+
+/-- For $\theta > 0$, `arrivalSeqMeasure θ` is a probability measure. -/
+theorem isProbabilityMeasure_arrivalSeqMeasure {θ : ℝ} (hθ : 0 < θ) :
+    IsProbabilityMeasure (arrivalSeqMeasure θ) := by
+  let _ := TauCeti.Probability.isProbabilityMeasure_nnrealExpMeasure hθ
+  rw [arrivalSeqMeasure_def]; infer_instance
+
+/-- Product law on $\mathbb{N} \to \mathbb{N}$ of i.i.d. Sibuya($\gamma$) immigrant batch sizes. -/
+def batchSeqMeasure (γ : ℝ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) : Measure (ℕ → ℕ) :=
+  Measure.infinitePi fun _ : ℕ ↦ sibuyaLaw γ hγ0 hγ1
+
+/-- Definitional unfolding of `batchSeqMeasure`. -/
+theorem batchSeqMeasure_def (γ : ℝ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
+    batchSeqMeasure γ hγ0 hγ1 = Measure.infinitePi fun _ : ℕ ↦ sibuyaLaw γ hγ0 hγ1 := (rfl)
+
+/-- `batchSeqMeasure` is a probability measure on $\mathbb{N} \to \mathbb{N}$. -/
+instance instIsProbabilityMeasureBatchSeqMeasure (γ : ℝ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
+    IsProbabilityMeasure (batchSeqMeasure γ hγ0 hγ1) := by
+  rw [batchSeqMeasure_def]; infer_instance
+
+private def unitUniformMeasure : Measure ℝ := volume.restrict (Ico (0 : ℝ) 1)
+
+private instance instIsProbabilityMeasureUnitUniformMeasure :
+    IsProbabilityMeasure unitUniformMeasure := by
+  refine ⟨?_⟩
+  rw [unitUniformMeasure, Measure.restrict_apply_univ, Real.volume_Ico]; norm_num
+
+/-- Product law on $\mathbb{N} \times \mathbb{N} \to \mathbb{R}$ of i.i.d. uniform $[0, 1)$
+quantile seeds driving the branching reproductions. -/
+def seedSeqMeasure : Measure (ℕ × ℕ → ℝ) :=
+  Measure.infinitePi fun _ : ℕ × ℕ ↦ volume.restrict (Ico (0 : ℝ) 1)
+
+/-- Definitional unfolding of `seedSeqMeasure`. -/
+theorem seedSeqMeasure_def :
+    seedSeqMeasure = Measure.infinitePi fun _ : ℕ × ℕ ↦ volume.restrict (Ico (0 : ℝ) 1) := (rfl)
+
+/-- `seedSeqMeasure` is a probability measure on $\mathbb{N} \times \mathbb{N} \to \mathbb{R}$. -/
+instance instIsProbabilityMeasureSeedSeqMeasure : IsProbabilityMeasure seedSeqMeasure := by
+  change IsProbabilityMeasure (Measure.infinitePi fun _ : ℕ × ℕ ↦ unitUniformMeasure)
+  infer_instance
+
+/-- Canonical product probability measure on `ModelSpace` for immigration intensity $\theta > 0$
+and Sibuya stability index $0 < \gamma \le 1$. -/
+def modelMeasure (θ γ : ℝ) (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) : Measure ModelSpace :=
+  have _ := isProbabilityMeasure_arrivalSeqMeasure hθ
+  (arrivalSeqMeasure θ).prod ((batchSeqMeasure γ hγ0 hγ1).prod seedSeqMeasure)
+
+/-- Definitional unfolding of `modelMeasure`. -/
+theorem modelMeasure_def (θ γ : ℝ) (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
+    modelMeasure θ γ hθ hγ0 hγ1 =
+      (arrivalSeqMeasure θ).prod ((batchSeqMeasure γ hγ0 hγ1).prod seedSeqMeasure) := (rfl)
+
+/-- `modelMeasure` is a probability measure on `ModelSpace`. -/
+instance instIsProbabilityMeasureModelMeasure (θ γ : ℝ) (hθ : 0 < θ) (hγ0 : 0 < γ)
+    (hγ1 : γ ≤ 1) : IsProbabilityMeasure (modelMeasure θ γ hθ hγ0 hγ1) := by
+  let _ := isProbabilityMeasure_arrivalSeqMeasure hθ
+  rw [modelMeasure_def]; infer_instance
+
+private theorem map_fst_prod_prob {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    (μ : Measure α) (ν : Measure β) [IsProbabilityMeasure ν] :
+    (μ.prod ν).map Prod.fst = μ := by simp [Measure.map_fst_prod]
+
+private theorem map_snd_prod_prob {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    (μ : Measure α) (ν : Measure β) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    (μ.prod ν).map Prod.snd = ν := by simp [Measure.map_snd_prod]
+
+private theorem map_fst_modelMeasure {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
+    (modelMeasure θ γ hθ hγ0 hγ1).map Prod.fst = arrivalSeqMeasure θ := by
+  let _ := isProbabilityMeasure_arrivalSeqMeasure hθ
+  rw [modelMeasure_def]; exact map_fst_prod_prob _ _
+
+private theorem map_snd_fst_modelMeasure {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
+    (modelMeasure θ γ hθ hγ0 hγ1).map (fun ω : ModelSpace ↦ ω.2.1) = batchSeqMeasure γ hγ0 hγ1 := by
+  let _ := isProbabilityMeasure_arrivalSeqMeasure hθ
+  have hcomp : (fun ω : ModelSpace ↦ ω.2.1) = Prod.fst ∘ Prod.snd := rfl
+  rw [modelMeasure_def, hcomp, ← Measure.map_map measurable_fst measurable_snd,
+    map_snd_prod_prob, map_fst_prod_prob]
+
+private theorem map_snd_snd_modelMeasure {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
+    (modelMeasure θ γ hθ hγ0 hγ1).map (fun ω : ModelSpace ↦ ω.2.2) = seedSeqMeasure := by
+  let _ := isProbabilityMeasure_arrivalSeqMeasure hθ
+  have hcomp : (fun ω : ModelSpace ↦ ω.2.2) = Prod.snd ∘ Prod.snd := rfl
+  rw [modelMeasure_def, hcomp, ← Measure.map_map measurable_snd measurable_snd,
+    map_snd_prod_prob, map_snd_prod_prob]
+
+private theorem iIndepFun_precomp_map {Ω Ω' ι : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
+    {β : ι → Type*} [∀ i, MeasurableSpace (β i)] {P : Measure Ω} {Q : Measure Ω'}
+    {π : Ω → Ω'} {X : ∀ i, Ω' → β i} (hπ : Measurable π) (hmap : P.map π = Q)
+    (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X Q) :
+    iIndepFun (fun i ω ↦ X i (π ω)) P := by
+  rw [iIndepFun_iff_measure_inter_preimage_eq_mul] at hind ⊢
+  intro S sets hsets
+  have hpre : (⋂ i ∈ S, (fun ω ↦ X i (π ω)) ⁻¹' sets i) =
+      π ⁻¹' (⋂ i ∈ S, X i ⁻¹' sets i) := by ext ω; simp
+  have hm : MeasurableSet (⋂ i ∈ S, X i ⁻¹' sets i) :=
+    MeasurableSet.biInter S.countable_toSet fun i hi ↦ hX i (hsets i hi)
+  rw [hpre, ← Measure.map_apply hπ hm, hmap, hind S hsets]
+  refine Finset.prod_congr rfl fun i hi ↦ ?_
+  change Q (X i ⁻¹' sets i) = P (π ⁻¹' (X i ⁻¹' sets i))
+  rw [← Measure.map_apply hπ (hX i (hsets i hi)), hmap]
+
+private theorem measurable_comp_nat {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
+    {N : Ω → ℕ} {g : ℕ → Ω → α} (hN : Measurable N) (hg : ∀ n, Measurable (g n)) :
+    Measurable fun ω ↦ g (N ω) ω := by
+  intro A hA
+  have hpre : (fun ω ↦ g (N ω) ω) ⁻¹' A = ⋃ n : ℕ, N ⁻¹' {n} ∩ g n ⁻¹' A := by ext ω; simp
+  rw [hpre]
+  exact MeasurableSet.iUnion fun n ↦ (hN (measurableSet_singleton n)).inter (hg n hA)
+
+end ProbabilitySpace
+
+/-! ### 2. Arrival epochs $\tau_i$, counting process $N(t)$, batches $I_i$, and flux $S(t)$ -/
+
+section ArrivalAndImmigration
+
+/-- The $n$-th inter-arrival waiting time $T_n(\omega) = \omega_1(n) \in \mathbb{R}_{\ge 0}$. -/
+def interarrival (n : ℕ) (ω : ModelSpace) : ℝ≥0 := ω.1 n
+
+/-- Definitional unfolding of `interarrival`. -/
+theorem interarrival_def (n : ℕ) (ω : ModelSpace) : interarrival n ω = ω.1 n := (rfl)
+
+/-- Coordinate measurability of `interarrival n`. -/
+@[fun_prop]
+theorem measurable_interarrival (n : ℕ) : Measurable (interarrival n) :=
+  (measurable_pi_apply n).comp measurable_fst
+
+private theorem map_toReal_nnrealExpMeasure (θ : ℝ) :
+    (TauCeti.Probability.nnrealExpMeasure θ).map NNReal.toReal = expMeasure θ := by
+  rw [TauCeti.Probability.nnrealExpMeasure_def,
+    Measure.map_map measurable_coe_nnreal_real measurable_real_toNNReal]
+  refine (Measure.map_congr ?_).trans Measure.map_id
+  filter_upwards [TauCeti.Probability.ae_pos_expMeasure θ] with x hx
+  exact Real.coe_toNNReal x hx.le
+
+/-- Each `interarrival n` has the nonnegative rate-$\theta$ exponential law on $\mathbb{R}_{\ge 0}$.
+-/
+theorem hasLaw_interarrival_nnreal {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (n : ℕ) :
+    HasLaw (interarrival n) (TauCeti.Probability.nnrealExpMeasure θ)
+      (modelMeasure θ γ hθ hγ0 hγ1) := by
+  let _ := TauCeti.Probability.isProbabilityMeasure_nnrealExpMeasure hθ
+  refine ⟨(measurable_interarrival n).aemeasurable, ?_⟩
+  have hcomp : interarrival n = (fun x : ℕ → ℝ≥0 ↦ x n) ∘ Prod.fst := rfl
+  rw [hcomp, ← Measure.map_map (measurable_pi_apply n) measurable_fst,
+    map_fst_modelMeasure hθ hγ0 hγ1, arrivalSeqMeasure_def, Measure.infinitePi_map_eval]
+
+/-- Each real-cast inter-arrival waiting time $(T_n : \mathbb{R})$ is exponentially distributed with
+rate parameter $\theta > 0$. -/
+theorem hasLaw_interarrival {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (n : ℕ) :
+    HasLaw (fun ω ↦ (interarrival n ω : ℝ)) (expMeasure θ)
+      (modelMeasure θ γ hθ hγ0 hγ1) := by
+  have hcomp := (hasLaw_map (P := TauCeti.Probability.nnrealExpMeasure θ)
+    (X := NNReal.toReal) measurable_coe_nnreal_real.aemeasurable).fun_comp
+    (hasLaw_interarrival_nnreal hθ hγ0 hγ1 n)
+  simpa only [map_toReal_nnrealExpMeasure] using hcomp
+
+/-- Mutual independence of the inter-arrival waiting times $(T_n)_{n \in \mathbb{N}}$ under
+`modelMeasure`. -/
+theorem iIndepFun_interarrival {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
+    iIndepFun interarrival (modelMeasure θ γ hθ hγ0 hγ1) := by
+  let _ := TauCeti.Probability.isProbabilityMeasure_nnrealExpMeasure hθ
+  refine iIndepFun_precomp_map (π := Prod.fst) measurable_fst (map_fst_modelMeasure hθ hγ0 hγ1)
+    (fun n ↦ measurable_pi_apply n) ?_
+  rw [arrivalSeqMeasure_def]
+  exact TauCeti.Probability.iIndepFun_eval_infinitePi _
+
+/-- Almost surely under `modelMeasure`, every inter-arrival time is strictly positive. -/
+theorem ae_interarrival_pos {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
+    ∀ᵐ ω ∂modelMeasure θ γ hθ hγ0 hγ1, ∀ n : ℕ, 0 < interarrival n ω := by
+  rw [ae_all_iff]
+  intro n
+  filter_upwards [TauCeti.Probability.ae_pos_of_hasLaw_expMeasure
+    (hasLaw_interarrival hθ hγ0 hγ1 n)] with ω hω
+  exact NNReal.coe_pos.mp hω
+
+/-- The $i$-th immigrant arrival epoch $\tau_i = \sum_{k=0}^{i-1} T_k$ on `ModelSpace`, with
+artificial origin $\tau_0 = 0$. -/
+def arrivalTime (i : ℕ) (ω : ModelSpace) : ℝ≥0 :=
+  TauCeti.Probability.arrival interarrival i ω
+
+/-- Definitional unfolding of `arrivalTime`. -/
+theorem arrivalTime_def (i : ℕ) (ω : ModelSpace) :
+    arrivalTime i ω = TauCeti.Probability.arrival interarrival i ω := (rfl)
+
+/-- At index $0$, $\tau_0(\omega) = 0$. -/
+@[simp, grind =]
+theorem arrivalTime_zero (ω : ModelSpace) : arrivalTime 0 ω = 0 := by simp [arrivalTime_def]
+
+/-- Successor recursion $\tau_{n+1}(\omega) = \tau_n(\omega) + T_n(\omega)$. -/
+theorem arrivalTime_succ (n : ℕ) (ω : ModelSpace) :
+    arrivalTime (n + 1) ω = arrivalTime n ω + interarrival n ω :=
+  TauCeti.Probability.arrival_succ interarrival n ω
+
+/-- Nonnegative difference identity $\tau_{n+1}(\omega) - \tau_n(\omega) = T_n(\omega)$. -/
+@[simp, grind =]
+theorem arrivalTime_succ_sub (n : ℕ) (ω : ModelSpace) :
+    arrivalTime (n + 1) ω - arrivalTime n ω = interarrival n ω := by
+  rw [arrivalTime_succ, add_tsub_cancel_left]
+
+/-- Monotonicity of the arrival epochs $i \mapsto \tau_i(\omega)$. -/
+theorem monotone_arrivalTime (ω : ModelSpace) : Monotone fun i ↦ arrivalTime i ω :=
+  TauCeti.Probability.monotone_arrival interarrival ω
+
+/-- Measurability of the $i$-th arrival epoch `arrivalTime i`. -/
+@[fun_prop]
+theorem measurable_arrivalTime (i : ℕ) : Measurable (arrivalTime i) :=
+  TauCeti.Probability.measurable_arrival measurable_interarrival i
+
+/-- Every consecutive inter-arrival interval $\tau_{n+1} - \tau_n$ (for $n \ge 0$, in particular
+$\tau_m - \tau_{m-1}$ for $m \ge 2$) is exponentially distributed with parameter $\theta > 0$. -/
+theorem hasLaw_arrivalTime_sub {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (n : ℕ) :
+    HasLaw (fun ω ↦ (arrivalTime (n + 1) ω : ℝ) - (arrivalTime n ω : ℝ)) (expMeasure θ)
+      (modelMeasure θ γ hθ hγ0 hγ1) := by
+  refine (hasLaw_interarrival hθ hγ0 hγ1 n).congr (ae_of_all _ fun ω ↦ ?_)
+  dsimp only
+  rw [arrivalTime_succ, NNReal.coe_add, add_sub_cancel_left]
+
+/-- The homogeneous Poisson arrival counting process $N(t)$ on `ModelSpace`. -/
+def arrivalCount (t : ℝ≥0) (ω : ModelSpace) : ℕ :=
+  TauCeti.Probability.renewalCountNat interarrival t ω
+
+/-- Definitional unfolding of `arrivalCount`. -/
+theorem arrivalCount_def (t : ℝ≥0) (ω : ModelSpace) :
+    arrivalCount t ω = TauCeti.Probability.renewalCountNat interarrival t ω := (rfl)
+
+/-- Measurability of `arrivalCount t`. -/
+@[fun_prop]
+theorem measurable_arrivalCount (t : ℝ≥0) : Measurable (arrivalCount t) :=
+  TauCeti.Probability.measurable_renewalCountNat measurable_interarrival t
+
+/-- Monotonicity in time of every sample path $t \mapsto N(t)(\omega)$. -/
+theorem monotone_arrivalCount (ω : ModelSpace) : Monotone fun t ↦ arrivalCount t ω :=
+  TauCeti.Probability.monotone_renewalCountNat interarrival ω
+
+/-- Deterministically on every sample path, any arrival index $i \le N(t)(\omega)$ satisfies
+$\tau_i(\omega) \le t$. -/
+theorem arrivalTime_le_of_le_arrivalCount {t : ℝ≥0} {ω : ModelSpace} {i : ℕ}
+    (hi : i ≤ arrivalCount t ω) : arrivalTime i ω ≤ t := by
+  rw [arrivalCount_def] at hi
+  by_cases hω : Tendsto (fun n ↦ TauCeti.Probability.arrival interarrival n ω) atTop atTop
+  · exact (TauCeti.Probability.le_renewalCountNat_iff hω).mp hi
+  · rw [TauCeti.Probability.renewalCountNat_eq_zero_of_not_tendsto interarrival hω] at hi
+    obtain rfl : i = 0 := Nat.eq_zero_of_le_zero hi
+    simp
+
+/-- Whenever the initial waiting time $T_0(\omega)$ is strictly positive, $N(0)(\omega) = 0$. -/
+theorem arrivalCount_zero_of_pos {ω : ModelSpace} (h0 : 0 < interarrival 0 ω) :
+    arrivalCount 0 ω = 0 := by
+  rw [arrivalCount_def]
+  by_cases hω : Tendsto (fun n ↦ TauCeti.Probability.arrival interarrival n ω) atTop atTop
+  · refine (TauCeti.Probability.renewalCountNat_eq_iff hω).mpr ⟨by simp, ?_⟩
+    simpa [TauCeti.Probability.arrival_succ] using h0
+  · exact TauCeti.Probability.renewalCountNat_eq_zero_of_not_tendsto interarrival hω 0
+
+/-- Under `modelMeasure`, the counting process $N(t)$ has the Poisson distribution with parameter
+$\theta t$. -/
+theorem hasLaw_arrivalCount {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (t : ℝ≥0) :
+    HasLaw (arrivalCount t) (poissonMeasure (Real.toNNReal (θ * (t : ℝ))))
+      (modelMeasure θ γ hθ hγ0 hγ1) := by
+  have hlaw_r : ∀ n, HasLaw (fun ω ↦ (interarrival n ω : ℝ))
+      (expMeasure ((Real.toNNReal θ : ℝ≥0) : ℝ)) (modelMeasure θ γ hθ hγ0 hγ1) := fun n ↦ by
+    simpa only [Real.coe_toNNReal θ hθ.le] using hasLaw_interarrival hθ hγ0 hγ1 n
+  have hraw := TauCeti.Probability.hasLaw_renewalCountNat_poissonMeasure
+    (iIndepFun_interarrival hθ hγ0 hγ1) hlaw_r t
+  have hrate : Real.toNNReal θ * t = Real.toNNReal (θ * (t : ℝ)) := by
+    rw [Real.toNNReal_mul hθ.le, Real.toNNReal_coe]
+  rw [hrate] at hraw
+  exact hraw
+
+/-- Almost surely under `modelMeasure`, $N(0) = 0$. -/
+theorem ae_arrivalCount_zero {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
+    ∀ᵐ ω ∂modelMeasure θ γ hθ hγ0 hγ1, arrivalCount 0 ω = 0 := by
+  filter_upwards [ae_interarrival_pos hθ hγ0 hγ1] with ω hω
+  exact arrivalCount_zero_of_pos (hω 0)
+
+/-- Probability generating function of the arrival counting process $N(t)$:
+$\mathbb{E}[s^{N(t)}] = \exp(-\theta t (1 - s))$ for all $s \in \mathbb{R}$. -/
+theorem pgf_arrivalCount {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (t : ℝ≥0) (s : ℝ) :
+    TauCeti.Probability.pgf (arrivalCount t) (modelMeasure θ γ hθ hγ0 hγ1) s =
+      Real.exp (-θ * (t : ℝ) * (1 - s)) := by
+  rw [TauCeti.Probability.HasLaw.pgf_eq (hasLaw_arrivalCount hθ hγ0 hγ1 t),
+    TauCeti.Probability.pgf_poissonMeasure,
+    Real.coe_toNNReal _ (mul_nonneg hθ.le t.coe_nonneg)]
+  congr 1; ring
+
+/-- The $i$-th immigrant batch size $I_i(\omega) = \omega_{2,1}(i) \in \mathbb{N}$. -/
+def immigrantBatch (i : ℕ) (ω : ModelSpace) : ℕ := ω.2.1 i
+
+/-- Definitional unfolding of `immigrantBatch`. -/
+theorem immigrantBatch_def (i : ℕ) (ω : ModelSpace) : immigrantBatch i ω = ω.2.1 i := (rfl)
+
+/-- Measurability of `immigrantBatch i`. -/
+@[fun_prop]
+theorem measurable_immigrantBatch (i : ℕ) : Measurable (immigrantBatch i) :=
+  (measurable_pi_apply i).comp (measurable_fst.comp measurable_snd)
+
+/-- Mutual independence of the immigrant batch sizes $(I_i)_{i \in \mathbb{N}}$ under
+`modelMeasure`. -/
+theorem iIndepFun_immigrantBatch {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
+    iIndepFun immigrantBatch (modelMeasure θ γ hθ hγ0 hγ1) := by
+  refine iIndepFun_precomp_map (π := fun ω : ModelSpace ↦ ω.2.1)
+    (measurable_fst.comp measurable_snd) (map_snd_fst_modelMeasure hθ hγ0 hγ1)
+    (fun i ↦ measurable_pi_apply i) ?_
+  rw [batchSeqMeasure_def]
+  exact TauCeti.Probability.iIndepFun_eval_infinitePi _
+
+/-- Each immigrant batch size $I_i$ follows the Sibuya distribution `sibuyaLaw γ hγ0 hγ1`. -/
+theorem hasLaw_immigrantBatch {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (i : ℕ) :
+    HasLaw (immigrantBatch i) (sibuyaLaw γ hγ0 hγ1) (modelMeasure θ γ hθ hγ0 hγ1) := by
+  refine ⟨(measurable_immigrantBatch i).aemeasurable, ?_⟩
+  have hm : Measurable fun ω : ModelSpace ↦ ω.2.1 := measurable_fst.comp measurable_snd
+  have hcomp : immigrantBatch i = (fun y : ℕ → ℕ ↦ y i) ∘ (fun ω : ModelSpace ↦ ω.2.1) := rfl
+  rw [hcomp, ← Measure.map_map (measurable_pi_apply i) hm,
+    map_snd_fst_modelMeasure hθ hγ0 hγ1, batchSeqMeasure_def, Measure.infinitePi_map_eval]
+
+/-- Any two immigrant batch sizes $I_i$ and $I_j$ are identically distributed under
+`modelMeasure`. -/
+theorem identDistrib_immigrantBatch {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
+    (i j : ℕ) :
+    IdentDistrib (immigrantBatch i) (immigrantBatch j)
+      (modelMeasure θ γ hθ hγ0 hγ1) (modelMeasure θ γ hθ hγ0 hγ1) :=
+  (hasLaw_immigrantBatch hθ hγ0 hγ1 i).identDistrib (hasLaw_immigrantBatch hθ hγ0 hγ1 j)
+
+/-- Probability generating function of each immigrant batch size $I_i$ on $[-1, 1]$:
+$\mathbb{E}[s^{I_i}] = g(s) = 1 - (1 - s)^\gamma$. -/
+theorem pgf_immigrantBatch {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (i : ℕ) {s : ℝ}
+    (hs : s ∈ Icc (-1) 1) :
+    TauCeti.Probability.pgf (immigrantBatch i) (modelMeasure θ γ hθ hγ0 hγ1) s =
+      sibuyaPGF γ s := by
+  rw [TauCeti.Probability.HasLaw.pgf_eq (hasLaw_immigrantBatch hθ hγ0 hγ1 i),
+    pgf_sibuyaLaw hγ0 hγ1 hs]
+
+/-- The compound Poisson immigration flux $S(t) = \sum_{i=1}^{N(t)} I_i$ counting the total
+number of immigrating individuals up to time $t$. -/
+def immigrationProcess (t : ℝ≥0) (ω : ModelSpace) : ℕ :=
+  ∑ i ∈ Finset.Icc 1 (arrivalCount t ω), immigrantBatch i ω
+
+/-- Definitional unfolding of `immigrationProcess`. -/
+theorem immigrationProcess_def (t : ℝ≥0) (ω : ModelSpace) :
+    immigrationProcess t ω = ∑ i ∈ Finset.Icc 1 (arrivalCount t ω), immigrantBatch i ω := (rfl)
+
+/-- Measurability of `immigrationProcess t`. -/
+@[fun_prop]
+theorem measurable_immigrationProcess (t : ℝ≥0) : Measurable (immigrationProcess t) :=
+  measurable_comp_nat (α := ℕ) (measurable_arrivalCount t) fun n ↦
+    Finset.measurable_fun_sum (Finset.Icc 1 n) fun i _ ↦ measurable_immigrantBatch i
+
+/-- Whenever $T_0(\omega) > 0$, $S(0)(\omega) = 0$. -/
+theorem immigrationProcess_zero_time_of_pos {ω : ModelSpace} (h0 : 0 < interarrival 0 ω) :
+    immigrationProcess 0 ω = 0 := by
+  simp [immigrationProcess_def, arrivalCount_zero_of_pos h0]
+
+/-- Probability generating function of the discrete-stable compound Poisson immigration process
+$S(t)$ on $[-1, 1]$: $\mathbb{E}[s^{S(t)}] = G(t, s) = \exp(-\theta t (1 - s)^\gamma)$. -/
+theorem pgf_immigrationProcess {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (t : ℝ≥0)
+    {s : ℝ} (hs : s ∈ Icc (-1) 1) :
+    TauCeti.Probability.pgf (immigrationProcess t) (modelMeasure θ γ hθ hγ0 hγ1) s =
+      discreteStablePGF θ γ (t : ℝ) s := by
+  let _ := isProbabilityMeasure_arrivalSeqMeasure hθ
+  have hs_abs : |s| ≤ 1 := abs_le.mpr hs
+  have hint : Integrable (fun ω ↦ s ^ immigrationProcess t ω)
+      (modelMeasure θ γ hθ hγ0 hγ1) :=
+    TauCeti.Probability.integrable_pow_of_abs_le_one
+      (measurable_immigrationProcess t).aemeasurable hs_abs
+  rw [modelMeasure_def] at hint
+  rw [TauCeti.Probability.pgf_def, modelMeasure_def, integral_prod _ hint]
+  let ν₂₃ := (batchSeqMeasure γ hγ0 hγ1).prod seedSeqMeasure
+  have hinner (x : ℕ → ℝ≥0) :
+      (∫ yz : (ℕ → ℕ) × (ℕ × ℕ → ℝ), s ^ immigrationProcess t (x, yz) ∂ν₂₃) =
+        (sibuyaPGF γ s) ^
+          (TauCeti.Probability.renewalCountNat (fun k (w : ℕ → ℝ≥0) ↦ w k) t x) := by
+    let n := TauCeti.Probability.renewalCountNat (fun k (w : ℕ → ℝ≥0) ↦ w k) t x
+    have hind_y : iIndepFun (fun i (yz : (ℕ → ℕ) × (ℕ × ℕ → ℝ)) ↦ yz.1 i) ν₂₃ := by
+      refine iIndepFun_precomp_map (π := Prod.fst) measurable_fst (map_fst_prod_prob _ _)
+        (fun i ↦ measurable_pi_apply i) ?_
+      rw [batchSeqMeasure_def]; exact TauCeti.Probability.iIndepFun_eval_infinitePi _
+    have hlaw_y (i : ℕ) : HasLaw (fun yz : (ℕ → ℕ) × (ℕ × ℕ → ℝ) ↦ yz.1 i)
+        (sibuyaLaw γ hγ0 hγ1) ν₂₃ := by
+      refine ⟨((measurable_pi_apply i).comp measurable_fst).aemeasurable, ?_⟩
+      have hcomp : (fun yz : (ℕ → ℕ) × (ℕ × ℕ → ℝ) ↦ yz.1 i) =
+          (fun y : ℕ → ℕ ↦ y i) ∘ Prod.fst := rfl
+      rw [hcomp, ← Measure.map_map (measurable_pi_apply i) measurable_fst,
+        map_fst_prod_prob, batchSeqMeasure_def, Measure.infinitePi_map_eval]
+    have hrewrite : (fun yz : (ℕ → ℕ) × (ℕ × ℕ → ℝ) ↦ s ^ immigrationProcess t (x, yz)) =
+        fun yz ↦ s ^ ((∑ i ∈ Finset.Icc 1 n, fun yz' : (ℕ → ℕ) × (ℕ × ℕ → ℝ) ↦ yz'.1 i) yz) := by
+      ext yz
+      have hrc : arrivalCount t (x, yz) = n :=
+        TauCeti.Probability.renewalCountNat_comp (fun k (w : ℕ → ℝ≥0) ↦ w k) Prod.fst t (x, yz)
+      simp only [immigrationProcess_def, hrc, immigrantBatch_def, Finset.sum_apply]
+    rw [hrewrite, ← TauCeti.Probability.pgf_def,
+      TauCeti.Probability.iIndepFun.pgf_sum_of_abs_le_one hind_y (Finset.Icc 1 n)
+        (fun i _ ↦ ((measurable_pi_apply i).comp measurable_fst).aemeasurable) hs_abs]
+    have hterm : ∀ i ∈ Finset.Icc 1 n,
+        TauCeti.Probability.pgf (fun yz : (ℕ → ℕ) × (ℕ × ℕ → ℝ) ↦ yz.1 i) ν₂₃ s =
+          sibuyaPGF γ s := fun i _ ↦ by
+      rw [TauCeti.Probability.HasLaw.pgf_eq (hlaw_y i), pgf_sibuyaLaw hγ0 hγ1 hs]
+    rw [Finset.prod_congr rfl hterm, Finset.prod_const, Nat.card_Icc, Nat.add_sub_cancel]
+  have houter : (∫ x : ℕ → ℝ≥0,
+      (∫ yz : (ℕ → ℕ) × (ℕ × ℕ → ℝ), s ^ immigrationProcess t (x, yz) ∂ν₂₃)
+        ∂arrivalSeqMeasure θ) =
+      TauCeti.Probability.pgf (arrivalCount t) (modelMeasure θ γ hθ hγ0 hγ1)
+        (sibuyaPGF γ s) := by
+    simp_rw [hinner]
+    have hmeas_rc : Measurable
+        (TauCeti.Probability.renewalCountNat (fun k (w : ℕ → ℝ≥0) ↦ w k) t) :=
+      TauCeti.Probability.measurable_renewalCountNat (fun k ↦ measurable_pi_apply k) t
+    rw [TauCeti.Probability.pgf_def, ← map_fst_modelMeasure hθ hγ0 hγ1,
+      integral_map measurable_fst.aemeasurable (hmeas_rc.const_pow _).aestronglyMeasurable]
+    refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+    dsimp only [Function.comp_def]
+    congr 1
+    exact (TauCeti.Probability.renewalCountNat_comp
+      (fun k (w : ℕ → ℝ≥0) ↦ w k) Prod.fst t ω).symm
+  change (∫ x : ℕ → ℝ≥0, (∫ yz, s ^ immigrationProcess t (x, yz) ∂ν₂₃) ∂arrivalSeqMeasure θ) = _
+  rw [houter, pgf_arrivalCount hθ hγ0 hγ1 t (sibuyaPGF γ s), sibuyaPGF_def, discreteStablePGF_def]
+  congr 1; ring
+
+/-- Compound Poisson generating-function relation
+$\mathbb{E}[s^{S(t)}] = \exp\bigl(-\theta t (1 - \mathbb{E}[s^{I_1}])\bigr)$ on $[-1, 1]$. -/
+theorem pgf_immigrationProcess_eq_exp {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
+    (t : ℝ≥0) {s : ℝ} (hs : s ∈ Icc (-1) 1) :
+    TauCeti.Probability.pgf (immigrationProcess t) (modelMeasure θ γ hθ hγ0 hγ1) s =
+      Real.exp (-θ * (t : ℝ) *
+        (1 - TauCeti.Probability.pgf (immigrantBatch 1) (modelMeasure θ γ hθ hγ0 hγ1) s)) := by
+  rw [pgf_immigrationProcess hθ hγ0 hγ1 t hs, pgf_immigrantBatch hθ hγ0 hγ1 1 hs,
+    discreteStablePGF_eq_exp_neg_mul_immInfGen, immInfGen_def]
+  congr 1; ring
+
+/-- Marginal law of the compound Poisson immigration process $S(t)$ under `modelMeasure`:
+`immigrationProcess t` has law `discreteStableLaw θ γ hγ0 hγ1 t`. -/
+theorem hasLaw_immigrationProcess {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (t : ℝ≥0) :
+    HasLaw (immigrationProcess t) (discreteStableLaw θ γ hγ0 hγ1 (t : ℝ))
+      (modelMeasure θ γ hθ hγ0 hγ1) := by
+  have hm := measurable_immigrationProcess t
+  let _ := (modelMeasure θ γ hθ hγ0 hγ1).isFiniteMeasure_map (immigrationProcess t)
+  refine ⟨hm.aemeasurable, TauCeti.Probability.measure_eq_of_pgf_eqOn fun s hs ↦ ?_⟩
+  have hs_Icc : s ∈ Icc (-1) 1 := ⟨hs.1.le, hs.2.le⟩
+  rw [TauCeti.Probability.pgf_map hm.aemeasurable, pgf_immigrationProcess hθ hγ0 hγ1 t hs_Icc,
+    pgf_discreteStableLaw hθ.le hγ0 hγ1 t.coe_nonneg (abs_le.mpr hs_Icc)]
+
+end ArrivalAndImmigration
+
+/-! ### 3. Discrete quantile map, independent MBP copies $X_{i,j}(u)$, and process $Y(t)$ -/
+
+section QuantileAndBranching
+
+private def pmfCDF (p : PMF ℕ) (n : ℕ) : ℝ := ∑ m ∈ Finset.range n, (p m).toReal
+
+private theorem pmfCDF_zero (p : PMF ℕ) : pmfCDF p 0 = 0 := by simp [pmfCDF]
+
+private theorem pmfCDF_succ (p : PMF ℕ) (n : ℕ) :
+    pmfCDF p (n + 1) = pmfCDF p n + (p n).toReal := Finset.sum_range_succ _ n
+
+private theorem monotone_pmfCDF (p : PMF ℕ) : Monotone (pmfCDF p) :=
+  monotone_nat_of_le_succ fun n ↦ by
+    rw [pmfCDF_succ]; exact le_add_of_nonneg_right ENNReal.toReal_nonneg
+
+private theorem hasSum_pmf_toReal (p : PMF ℕ) : HasSum (fun m : ℕ ↦ (p m).toReal) 1 := by
+  have h := ENNReal.hasSum_toReal (f := fun m : ℕ ↦ p m) (by rw [p.tsum_coe]; norm_num)
+  rw [← ENNReal.tsum_toReal_eq p.apply_ne_top, p.tsum_coe, ENNReal.toReal_one] at h
+  exact h
+
+private theorem pmfCDF_le_one (p : PMF ℕ) (n : ℕ) : pmfCDF p n ≤ 1 := by
+  rw [← (hasSum_pmf_toReal p).tsum_eq]
+  exact (hasSum_pmf_toReal p).summable.sum_le_tsum (Finset.range n)
+    fun _ _ ↦ ENNReal.toReal_nonneg
+
+private theorem exists_lt_pmfCDF_succ (p : PMF ℕ) {u : ℝ} (hu : u < 1) :
+    ∃ k : ℕ, u < pmfCDF p (k + 1) := by
+  have hlim : Tendsto (pmfCDF p) atTop (𝓝 1) :=
+    (hasSum_iff_tendsto_nat_of_nonneg (fun _ ↦ ENNReal.toReal_nonneg) 1).mp (hasSum_pmf_toReal p)
+  obtain ⟨m, hm⟩ := (hlim.eventually (Ioi_mem_nhds hu)).exists
+  exact ⟨m, lt_of_lt_of_le hm (monotone_pmfCDF p (Nat.le_succ m))⟩
+
+/-- Discrete inverse-CDF quantile map sending a real seed $u \in [0, 1)$ to a sample from a
+discrete probability mass function `p : PMF ℕ`. -/
+def natQuantile (p : PMF ℕ) (u : ℝ) : ℕ := by
+  classical
+  exact if h : ∃ k : ℕ, u < ∑ m ∈ Finset.range (k + 1), (p m).toReal then Nat.find h else 0
+
+/-- Characterization of `natQuantile` via cumulative probabilities: for every
+$p : \mathrm{PMF}\,\mathbb{N}$, $u \in \mathbb{R}$, and $n \in \mathbb{N}$,
+`natQuantile p u ≤ n` holds iff $1 \le u$ or $u < \sum_{m < n + 1} p(m)$. -/
+theorem natQuantile_le_iff (p : PMF ℕ) (u : ℝ) (n : ℕ) :
+    natQuantile p u ≤ n ↔ 1 ≤ u ∨ u < ∑ m ∈ Finset.range (n + 1), (p m).toReal := by
+  classical
+  change (if h : ∃ k : ℕ, u < pmfCDF p (k + 1) then Nat.find h else 0) ≤ n ↔
+    1 ≤ u ∨ u < pmfCDF p (n + 1)
+  rcases lt_or_ge u 1 with hu | hu
+  · have hex : ∃ k : ℕ, u < pmfCDF p (k + 1) := exists_lt_pmfCDF_succ p hu
+    rw [dite_eq_left hex, Nat.find_le_iff]
+    refine ⟨fun ⟨k, hkn, hk⟩ ↦ Or.inr (lt_of_lt_of_le hk
+      (monotone_pmfCDF p (Nat.succ_le_succ hkn))), fun h ↦ ?_⟩
+    rcases h with hge | hlt
+    · exact absurd hu (not_lt.mpr hge)
+    · exact ⟨n, le_rfl, hlt⟩
+  · have hno : ¬ ∃ k : ℕ, u < pmfCDF p (k + 1) := fun ⟨k, hk⟩ ↦
+      not_le_of_gt hk ((pmfCDF_le_one p (k + 1)).trans hu)
+    rw [dite_eq_right hno]
+    exact ⟨fun _ ↦ Or.inl hu, fun _ ↦ Nat.zero_le n⟩
+
+private theorem natQuantile_preimage_singleton_inter_Ico (p : PMF ℕ) (k : ℕ) :
+    {u : ℝ | natQuantile p u = k} ∩ Ico 0 1 = Ico (pmfCDF p k) (pmfCDF p (k + 1)) := by
+  ext u
+  simp only [mem_inter_iff, Set.mem_ofPred_eq, mem_Ico]
+  constructor
+  · rintro ⟨rfl, hu0, hu1⟩
+    have hlt : u < pmfCDF p (natQuantile p u + 1) := by
+      rcases (natQuantile_le_iff p u (natQuantile p u)).mp le_rfl with hge | h
+      · exact absurd hu1 (not_lt.mpr hge)
+      · exact h
+    refine ⟨?_, hlt⟩
+    rcases eq_zero_or_pos (natQuantile p u) with h0 | hpos
+    · rw [h0, pmfCDF_zero]; exact hu0
+    · obtain ⟨m, hm⟩ := Nat.exists_eq_add_one.mpr hpos
+      rw [hm]
+      by_contra! hlt'
+      have hle : natQuantile p u ≤ m := (natQuantile_le_iff p u m).mpr (Or.inr hlt')
+      omega
+  · rintro ⟨hlo, hhi⟩
+    have hu0 : 0 ≤ u := (pmfCDF_zero p ▸ monotone_pmfCDF p (Nat.zero_le k)).trans hlo
+    have hu1 : u < 1 := lt_of_lt_of_le hhi (pmfCDF_le_one p (k + 1))
+    refine ⟨le_antisymm ((natQuantile_le_iff p u k).mpr (Or.inr hhi)) ?_, hu0, hu1⟩
+    cases k with
+    | zero => exact Nat.zero_le _
+    | succ m =>
+      by_contra! hlt'
+      rcases (natQuantile_le_iff p u m).mp (Nat.lt_succ_iff.mp hlt') with hge | hlt_m
+      · exact not_lt_of_ge hge hu1
+      · exact not_lt_of_ge hlo hlt_m
+
+/-- Joint measurability of `a ↦ natQuantile (P a) (U a)` whenever every real mass
+`a ↦ (P a m).toReal` and the seed `U` are measurable. -/
+theorem measurable_natQuantile_comp {α : Type*} [MeasurableSpace α] {P : α → PMF ℕ} {U : α → ℝ}
+    (hP : ∀ m : ℕ, Measurable fun a ↦ (P a m).toReal) (hU : Measurable U) :
+    Measurable fun a ↦ natQuantile (P a) (U a) := by
+  have hle (n : ℕ) : MeasurableSet {a | natQuantile (P a) (U a) ≤ n} := by
+    have hset : {a | natQuantile (P a) (U a) ≤ n} =
+        {a | 1 ≤ U a} ∪ {a | U a < ∑ m ∈ Finset.range (n + 1), (P a m).toReal} := by
+      ext a; exact natQuantile_le_iff (P a) (U a) n
+    rw [hset]
+    exact (measurableSet_le measurable_const hU).union
+      (measurableSet_lt hU (Finset.measurable_fun_sum _ fun m _ ↦ hP m))
+  have hsing (k : ℕ) : MeasurableSet {a | natQuantile (P a) (U a) = k} := by
+    cases k with
+    | zero =>
+      have : {a | natQuantile (P a) (U a) = 0} = {a | natQuantile (P a) (U a) ≤ 0} := by
+        ext a; simp
+      rw [this]; exact hle 0
+    | succ m =>
+      have : {a | natQuantile (P a) (U a) = m + 1} =
+          {a | natQuantile (P a) (U a) ≤ m + 1} \ {a | natQuantile (P a) (U a) ≤ m} := by
+        ext a; simp only [Set.mem_ofPred_eq, Set.mem_sdiff]; omega
+      rw [this]; exact (hle (m + 1)).diff (hle m)
+  intro S _
+  have hpre : (fun a ↦ natQuantile (P a) (U a)) ⁻¹' S =
+      ⋃ k ∈ S, {a | natQuantile (P a) (U a) = k} := by ext a; simp
+  rw [hpre]
+  exact MeasurableSet.biUnion S.to_countable fun k _ ↦ hsing k
+
+/-- Measurability of `natQuantile p : ℝ → ℕ` for any fixed `p : PMF ℕ`. -/
+@[fun_prop]
+theorem measurable_natQuantile (p : PMF ℕ) : Measurable (natQuantile p) :=
+  measurable_natQuantile_comp (fun _ ↦ measurable_const) measurable_id
+
+/-- Pushing the uniform measure on $[0, 1)$ forward by `natQuantile p` yields `p.toMeasure`. -/
+theorem hasLaw_natQuantile (p : PMF ℕ) :
+    HasLaw (natQuantile p) p.toMeasure (volume.restrict (Ico (0 : ℝ) 1)) := by
+  refine ⟨(measurable_natQuantile p).aemeasurable, Measure.ext_of_singleton fun k ↦ ?_⟩
+  have hpre : natQuantile p ⁻¹' {k} = {u : ℝ | natQuantile p u = k} := rfl
+  rw [Measure.map_apply (measurable_natQuantile p) (measurableSet_singleton k),
+    Measure.restrict_apply ((measurable_natQuantile p) (measurableSet_singleton k)),
+    hpre, natQuantile_preimage_singleton_inter_Ico, Real.volume_Ico, pmfCDF_succ,
+    add_sub_cancel_left, ENNReal.ofReal_toReal (PMF.apply_ne_top p k),
+    PMF.toMeasure_apply_singleton p k (measurableSet_singleton k)]
+
+/-- The $(i, j)$-th single-ancestor Markov branching process copy $X_{i,j}(u)$ evaluated at
+nonnegative age $u \in \mathbb{R}_{\ge 0}$, realized on `ModelSpace` from seed $\omega_{2,2}(i, j)$.
+-/
+def mbpCopy (β K : ℝ) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K) (i j : ℕ) (u : ℝ≥0)
+    (ω : ModelSpace) : ℕ :=
+  natQuantile (mbpPMF β K hβ0 hβ1 hK (u : ℝ) u.coe_nonneg) (ω.2.2 (i, j))
+
+/-- Definitional unfolding of `mbpCopy`. -/
+theorem mbpCopy_def (β K : ℝ) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K) (i j : ℕ) (u : ℝ≥0)
+    (ω : ModelSpace) :
+    mbpCopy β K hβ0 hβ1 hK i j u ω =
+      natQuantile (mbpPMF β K hβ0 hβ1 hK (u : ℝ) u.coe_nonneg) (ω.2.2 (i, j)) := (rfl)
+
+/-- Joint measurability of $(u, \omega) \mapsto X_{i,j}(u)(\omega)$ on
+$\mathbb{R}_{\ge 0} \times \mathrm{ModelSpace}$. -/
+theorem measurable_mbpCopy_uncurry (β K : ℝ) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K)
+    (i j : ℕ) :
+    Measurable fun p : ℝ≥0 × ModelSpace ↦ mbpCopy β K hβ0 hβ1 hK i j p.1 p.2 :=
+  measurable_natQuantile_comp
+    (fun m ↦ (measurable_mbpPMF_toReal β K hβ0 hβ1 hK m).comp measurable_fst)
+    ((measurable_pi_apply (i, j)).comp (measurable_snd.comp (measurable_snd.comp measurable_snd)))
+
+/-- Sample-space measurability of `mbpCopy` at any fixed age $u \in \mathbb{R}_{\ge 0}$. -/
+@[fun_prop]
+theorem measurable_mbpCopy (β K : ℝ) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K) (i j : ℕ)
+    (u : ℝ≥0) : Measurable (mbpCopy β K hβ0 hβ1 hK i j u) :=
+  (measurable_mbpCopy_uncurry β K hβ0 hβ1 hK i j).comp (measurable_const.prodMk measurable_id)
+
+private theorem hasLaw_seed_eval {θ γ : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
+    (ij : ℕ × ℕ) :
+    HasLaw (fun ω : ModelSpace ↦ ω.2.2 ij) (volume.restrict (Ico (0 : ℝ) 1))
+      (modelMeasure θ γ hθ hγ0 hγ1) := by
+  have hm2 : Measurable fun ω : ModelSpace ↦ ω.2.2 := measurable_snd.comp measurable_snd
+  have hm : Measurable fun ω : ModelSpace ↦ ω.2.2 ij := (measurable_pi_apply ij).comp hm2
+  refine ⟨hm.aemeasurable, ?_⟩
+  have hcomp : (fun ω : ModelSpace ↦ ω.2.2 ij) =
+      (fun z : ℕ × ℕ → ℝ ↦ z ij) ∘ (fun ω : ModelSpace ↦ ω.2.2) := rfl
+  rw [hcomp, ← Measure.map_map (measurable_pi_apply ij) hm2, map_snd_snd_modelMeasure hθ hγ0 hγ1]
+  change (Measure.infinitePi fun _ : ℕ × ℕ ↦ unitUniformMeasure).map (fun z ↦ z ij) =
+    unitUniformMeasure
+  exact Measure.infinitePi_map_eval _ ij
+
+/-- Marginal law of each copy $X_{i,j}(u)$ under `modelMeasure`: `mbpCopy` has law `mbpLaw`. -/
+theorem hasLaw_mbpCopy {θ γ β K : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hβ0 : 0 < β)
+    (hβ1 : β ≤ 1) (hK : 0 < K) (i j : ℕ) (u : ℝ≥0) :
+    HasLaw (mbpCopy β K hβ0 hβ1 hK i j u) (mbpLaw β K hβ0 hβ1 hK (u : ℝ) u.coe_nonneg)
+      (modelMeasure θ γ hθ hγ0 hγ1) := by
+  rw [mbpLaw_def]
+  exact (hasLaw_natQuantile (mbpPMF β K hβ0 hβ1 hK (u : ℝ) u.coe_nonneg)).comp
+    (hasLaw_seed_eval hθ hγ0 hγ1 (i, j))
+
+/-- Any two copies $X_{i,j}(u)$ and $X_{i',j'}(u)$ at the same age $u$ are identically
+distributed under `modelMeasure`. -/
+theorem identDistrib_mbpCopy {θ γ β K : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
+    (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K) (i j i' j' : ℕ) (u : ℝ≥0) :
+    IdentDistrib (mbpCopy β K hβ0 hβ1 hK i j u) (mbpCopy β K hβ0 hβ1 hK i' j' u)
+      (modelMeasure θ γ hθ hγ0 hγ1) (modelMeasure θ γ hθ hγ0 hγ1) :=
+  (hasLaw_mbpCopy hθ hγ0 hγ1 hβ0 hβ1 hK i j u).identDistrib
+    (hasLaw_mbpCopy hθ hγ0 hγ1 hβ0 hβ1 hK i' j' u)
+
+/-- Probability generating function of each branching copy $X_{i,j}(u)$ on $[-1, 1]$:
+$\mathbb{E}[s^{X_{i,j}(u)}] = F(u, s)$. -/
+theorem pgf_mbpCopy {θ γ β K : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hβ0 : 0 < β)
+    (hβ1 : β ≤ 1) (hK : 0 < K) (i j : ℕ) (u : ℝ≥0) {s : ℝ} (hs : s ∈ Icc (-1) 1) :
+    TauCeti.Probability.pgf (mbpCopy β K hβ0 hβ1 hK i j u) (modelMeasure θ γ hθ hγ0 hγ1) s =
+      mbpPGF β K (u : ℝ) s := by
+  rw [TauCeti.Probability.HasLaw.pgf_eq (hasLaw_mbpCopy hθ hγ0 hγ1 hβ0 hβ1 hK i j u),
+    pgf_mbpLaw hβ0 hβ1 hK u.coe_nonneg hs]
+
+/-- For any family of deterministic ages $u : \mathbb{N} \times \mathbb{N} \to \mathbb{R}_{\ge 0}$,
+the copies $(X_{i,j}(u_{i,j}))_{(i,j) \in \mathbb{N} \times \mathbb{N}}$ are mutually independent
+under `modelMeasure`. -/
+theorem iIndepFun_mbpCopy {θ γ β K : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hβ0 : 0 < β)
+    (hβ1 : β ≤ 1) (hK : 0 < K) (u : ℕ × ℕ → ℝ≥0) :
+    iIndepFun (fun ij : ℕ × ℕ ↦ mbpCopy β K hβ0 hβ1 hK ij.1 ij.2 (u ij))
+      (modelMeasure θ γ hθ hγ0 hγ1) := by
+  have hind_seed : iIndepFun (fun (ij : ℕ × ℕ) (z : ℕ × ℕ → ℝ) ↦
+      natQuantile (mbpPMF β K hβ0 hβ1 hK (u ij : ℝ) (u ij).coe_nonneg) (z ij))
+      seedSeqMeasure := by
+    have heval : iIndepFun (fun (ij : ℕ × ℕ) (z : ℕ × ℕ → ℝ) ↦ z ij) seedSeqMeasure := by
+      change iIndepFun (fun (ij : ℕ × ℕ) (z : ℕ × ℕ → ℝ) ↦ z ij)
+        (Measure.infinitePi fun _ : ℕ × ℕ ↦ unitUniformMeasure)
+      exact TauCeti.Probability.iIndepFun_eval_infinitePi _
+    exact heval.comp (fun ij ↦ natQuantile (mbpPMF β K hβ0 hβ1 hK (u ij : ℝ) (u ij).coe_nonneg))
+      fun ij ↦ measurable_natQuantile _
+  exact iIndepFun_precomp_map (π := fun ω : ModelSpace ↦ ω.2.2)
+    (measurable_snd.comp measurable_snd) (map_snd_snd_modelMeasure hθ hγ0 hγ1)
+    (fun ij ↦ (measurable_natQuantile _).comp (measurable_pi_apply ij)) hind_seed
+
+/-- The continuous-time Markov branching process with homogeneous discrete-stable immigration:
+$Y(t) = \sum_{i=1}^{N(t)} \sum_{j=1}^{I_i} X_{i,j}(t - \tau_i)$. -/
+def branchingImmProcess (β K : ℝ) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K) (t : ℝ≥0)
+    (ω : ModelSpace) : ℕ :=
+  ∑ i ∈ Finset.Icc 1 (arrivalCount t ω),
+    ∑ j ∈ Finset.Icc 1 (immigrantBatch i ω),
+      mbpCopy β K hβ0 hβ1 hK i j (t - arrivalTime i ω) ω
+
+/-- Definitional unfolding of `branchingImmProcess`. -/
+theorem branchingImmProcess_def (β K : ℝ) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K) (t : ℝ≥0)
+    (ω : ModelSpace) :
+    branchingImmProcess β K hβ0 hβ1 hK t ω =
+      ∑ i ∈ Finset.Icc 1 (arrivalCount t ω),
+        ∑ j ∈ Finset.Icc 1 (immigrantBatch i ω),
+          mbpCopy β K hβ0 hβ1 hK i j (t - arrivalTime i ω) ω := (rfl)
+
+/-- Measurability of `branchingImmProcess` at every time $t \in \mathbb{R}_{\ge 0}$. -/
+@[fun_prop]
+theorem measurable_branchingImmProcess (β K : ℝ) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K)
+    (t : ℝ≥0) : Measurable (branchingImmProcess β K hβ0 hβ1 hK t) := by
+  refine measurable_comp_nat
+    (g := fun n ω ↦ ∑ i ∈ Finset.Icc 1 n, ∑ j ∈ Finset.Icc 1 (immigrantBatch i ω),
+      mbpCopy β K hβ0 hβ1 hK i j (t - arrivalTime i ω) ω)
+    (measurable_arrivalCount t) fun n ↦ ?_
+  refine Finset.measurable_fun_sum (Finset.Icc 1 n) fun i _ ↦ ?_
+  refine measurable_comp_nat
+    (g := fun m ω ↦ ∑ j ∈ Finset.Icc 1 m,
+      mbpCopy β K hβ0 hβ1 hK i j (t - arrivalTime i ω) ω)
+    (measurable_immigrantBatch i) fun m ↦ ?_
+  refine Finset.measurable_fun_sum (Finset.Icc 1 m) fun j _ ↦ ?_
+  exact (measurable_mbpCopy_uncurry β K hβ0 hβ1 hK i j).comp
+    ((measurable_const.sub (measurable_arrivalTime i)).prodMk measurable_id)
+
+/-- Whenever $T_0(\omega) > 0$, the population process starts at $Y(0)(\omega) = 0$. -/
+theorem branchingImmProcess_zero_time_of_pos (β K : ℝ) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K)
+    {ω : ModelSpace} (h0 : 0 < interarrival 0 ω) :
+    branchingImmProcess β K hβ0 hβ1 hK 0 ω = 0 := by
+  simp [branchingImmProcess_def, arrivalCount_zero_of_pos h0]
+
+/-- Almost surely under `modelMeasure`, $Y(0) = 0$. -/
+theorem ae_branchingImmProcess_zero_time {θ γ β K : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
+    (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K) :
+    ∀ᵐ ω ∂modelMeasure θ γ hθ hγ0 hγ1, branchingImmProcess β K hβ0 hβ1 hK 0 ω = 0 := by
+  filter_upwards [ae_interarrival_pos hθ hγ0 hγ1] with ω hω
+  exact branchingImmProcess_zero_time_of_pos β K hβ0 hβ1 hK (hω 0)
+
+/-- At time $t = 0$, the population size $Y(0)$ has the Dirac law $\delta_0$ under `modelMeasure`.
+-/
+theorem hasLaw_branchingImmProcess_zero_time {θ γ β K : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ)
+    (hγ1 : γ ≤ 1) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K) :
+    HasLaw (branchingImmProcess β K hβ0 hβ1 hK 0) (Measure.dirac 0)
+      (modelMeasure θ γ hθ hγ0 hγ1) := by
+  have hconst : HasLaw (fun _ : ModelSpace ↦ (0 : ℕ)) (Measure.dirac 0)
+      (modelMeasure θ γ hθ hγ0 hγ1) := ⟨measurable_const.aemeasurable, by simp⟩
+  exact hconst.congr (ae_branchingImmProcess_zero_time hθ hγ0 hγ1 hβ0 hβ1 hK)
+
+/-- Initial generating-function value $\mathbb{E}[s^{Y(0)}] = 1$ at $t = 0$ for all
+$s \in \mathbb{R}$. -/
+@[simp, grind =]
+theorem pgf_branchingImmProcess_zero_time {θ γ β K : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
+    (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K) (s : ℝ) :
+    TauCeti.Probability.pgf (branchingImmProcess β K hβ0 hβ1 hK 0)
+      (modelMeasure θ γ hθ hγ0 hγ1) s = 1 := by
+  rw [TauCeti.Probability.HasLaw.pgf_eq
+    (hasLaw_branchingImmProcess_zero_time hθ hγ0 hγ1 hβ0 hβ1 hK), TauCeti.Probability.pgf_def]
+  simp
+
+end QuantileAndBranching
+
+
+end Papers.arxiv_2503_23180
+
+end
+
+end

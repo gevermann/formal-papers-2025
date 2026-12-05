@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.24881"
+  description: "Lean 4 formalization of \"Totally compatible structures on the radical of an incidence algebra\" (arXiv:2512.24881)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Totally compatible structures on the radical of an incidence algebra"
+    authors:
+      - "Mykola Khrypchenko"
+    id: "https://arxiv.org/abs/2512.24881"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.24881"
+    source_category: "arxiv"
+    arxiv: "2512.24881"
+    arxiv_version: "v4"
+    submitted_date: "2026-01-01"
+    updated_date: "2026-03-26"
+    doi: "10.46298/jonas.17219"
+    venue: "JoNAS - Journal of Non-Associative Structures, Volume 1 (2026), Issue 1 (March 31, 2026) jonas:17219"
+    note: "source_tarball_sha256=e22a7b3f55c72b4f89c0252c56df33d71e2df85dd221886834a1bf934f36622c"
+
+classification:
+  arxiv:
+    - "math.RA"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Three minor source statement discrepancies in arXiv:2512.24881v4 (diagonal associativity in Lemma 2.1, omitted 'proper' in Remark 4.9, omitted transitive triples in Examples 5.15-5.16) documented with standard-Lean-axioms counterexamples and repaired statements under ## Formalization Notes in README.md."
+
+review:
+  status: "agent-reviewed"

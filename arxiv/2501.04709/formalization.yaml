@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.04709"
+  description: "Lean 4 formalization of \"Hyperrigidity III\" (arXiv:2501.04709)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Hyperrigidity III"
+    authors:
+      - "Paweł Pietrzycki"
+      - "Marcel Scherer"
+      - "Jan Stochel"
+    id: "https://arxiv.org/abs/2501.04709"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.04709"
+    source_category: "arxiv"
+    arxiv: "2501.04709"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-24"
+    updated_date: "2026-08-25"
+    note: "source_tarball_sha256=6604280b20878c2950f1525acc1d40bd34d0fe028a5955889643cae86df53381"
+
+classification:
+  arxiv:
+    - "math.OA"
+    - "math.FA"
+    - "math.RT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

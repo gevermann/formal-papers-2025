@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.00541"
+  description: "Lean 4 formalization of \"A Distributionally Robust Optimization Approach to Quick Response Models under Demand Uncertainty\" (arXiv:2508.00541v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Distributionally Robust Optimization Approach to Quick Response Models under Demand Uncertainty"
+    authors:
+      - "Panayotis P. Papavassilopoulos"
+      - "Grani A. Hanasusanto"
+      - "Yijie Wang"
+    id: "https://arxiv.org/abs/2508.00541"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.00541"
+    source_category: "arxiv"
+    arxiv: "2508.00541"
+    arxiv_version: "v2"
+    updated_date: "2026-02-11"
+    venue: "arXiv math.OC (2026)"
+    note: "source_tarball_sha256=efe59f32734a5f0e370f8e9563268073c35f3508e2b9e905c51b701a8e4101b6"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

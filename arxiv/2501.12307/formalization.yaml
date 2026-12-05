@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.12307"
+  description: "Lean 4 formalization of \"Characterizing finite groups whose order supergraphs satisfy a connectivity condition\" (arXiv:2501.12307)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Characterizing finite groups whose order supergraphs satisfy a connectivity condition"
+    authors:
+      - "Ramesh Prasad Panda"
+      - "Papi Ray"
+    id: "https://arxiv.org/abs/2501.12307"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.12307"
+    source_category: "arxiv"
+    arxiv: "2501.12307"
+    arxiv_version: "v2"
+    submitted_date: "2025-04-26"
+    updated_date: "2025-04-29"
+    note: "source_tarball_sha256=3c254a30ff241b3c66f1c43be79a9bcf57c5b5e0e6813c25522edbdca1b56d9e"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero megatheorem axioms."

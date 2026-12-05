@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.03151"
+  description: "Lean 4 formalization of \"Complexity of learning matchings and half graphs via edge queries\" (arXiv:2507.03151)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Complexity of learning matchings and half graphs via edge queries"
+    authors:
+      - "Nikhil S. Mande"
+      - "Swagato Sanyal"
+      - "Viktor Zamaraev"
+    id: "https://arxiv.org/abs/2507.03151"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2507.03151"
+    source_category: "arxiv"
+    arxiv: "2507.03151"
+    arxiv_version: "v1"
+    submitted_date: "2026-09-11"
+    updated_date: "2026-09-14"
+    venue: "arXiv cs.CC (2026)"
+    note: "source_tarball_sha256=bbfafa4b7d6f5b9cf748bb62d3810bc9f72bd70c8f497334d3f86d50adb8d3c1"
+
+classification:
+  arxiv:
+    - "cs.CC"
+    - "cs.DM"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

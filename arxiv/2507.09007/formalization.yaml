@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.09007"
+  description: "Lean 4 formalization of \"Possibilistic inferential models: a review\" (arXiv:2507.09007)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Possibilistic inferential models: a review"
+    authors:
+      - "Ryan Martin"
+    id: "https://arxiv.org/abs/2507.09007"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.09007"
+    source_category: "arxiv"
+    arxiv: "2507.09007"
+    arxiv_version: "v2"
+    updated_date: "2026-05-06"
+    doi: "10.1080/01621459.2025.2606127"
+    venue: "Journal of the American Statistical Association, volume 121, pages 807--826, 2026"
+    note: "source_tarball_sha256=8177affc8ef34ae6a0a663b541429c15e581441d406da0bff6bb9fabedb1e4e5"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

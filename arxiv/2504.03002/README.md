@@ -1,0 +1,72 @@
+# Improving Efficiency in Federated Learning with Optimized Homomorphic Encryption
+
+Lean 4 (`v4.36.0`) formalization of Feiran Yang, *Improving Efficiency in Federated Learning with Optimized Homomorphic Encryption* (`arXiv:2504.03002`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and reusing canonical upstream definitions and theorems from `Mathlib`, `TauCeti`, `Cslib`, and `CslibFrontier`.
+
+## Scope & Summary
+
+- **Proved mathematical results**: Federated learning local/global objectives (Definition 3.2), selective parameter encryption partitioning and communication-cost reduction (Definitions 3.9, 3.11–3.12; Lemma 3.13), homomorphic circuit correctness (Definition 3.7; Theorem 3.14), the RLWE polynomial quotient-ring construction `(ℤ/qℤ)[X]/(f(X))` and BFV noise-budget decoding (Definition 3.8; Section 5.2), weighted and selective FL aggregation correctness (Theorem 6.1), differential privacy definitions, basic composition, discrete/continuous Laplace and Gaussian mechanisms, randomized HE post-processing, single-round federated parallel composition, and multi-round advanced composition / target-budget calibration (Definitions 3.16, 3.19; Theorem 3.18; Theorem 6.3), plus the positive discrepancy, coordinate-sampling, Hoeffding, and batched linear verification bounds from the proof of Theorem 6.2.
+- **Clarified & repaired claims**: Lemma 3.10 (monotonic sensitivity mapping) and the Section 5.2 hash-weighted vs. Step 4 / Theorem 6.1 public-weight aggregation formulas are accompanied by concrete counterexamples and exact characterizations/repairs (see `## Formalization Notes`).
+- **Refuted security claims**: Theorem 3.15 (asserting that IND-CPA implies ciphertext unforgeability/non-malleability for homomorphic encryption) and the ciphertext-only server detection claim of Theorem 6.2 are formally refuted under standard Lean axioms (see `## Refuted Key Results`).
+- **Empirical section**: Section 7 (`main.tex:705-775`) reports C++ Microsoft SEAL benchmark runtimes and memory measurements rather than mathematical theorems.
+
+## Source & Attribution
+
+- **Title**: *Improving Efficiency in Federated Learning with Optimized Homomorphic Encryption*
+- **Author(s)**: Feiran Yang
+- **Copyright**: Copyright © 2025 Feiran Yang (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2504.03002 (`arXiv:2504.03002v1`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Refuted Key Results
+
+- **Theorem 3.15 (`main.tex:257-265`, `arXiv:2504.03002`) — Soundness of Homomorphic Encryption**: refuted by `Papers.arxiv_2504_03002.refute_he_soundness_of_correct_and_ppt`, `Papers.arxiv_2504_03002.not_indcpa_implies_he_soundness_of_exists`, and `Papers.arxiv_2504_03002.refute_he_soundness_by_homomorphic_malleability` (with standing-hypothesis and information-theoretic witnesses `Papers.arxiv_2504_03002.correct_ppt_homomorphic_scheme_nonvacuity` and `Papers.arxiv_2504_03002.otp_perfectlySecret_and_malleable`). For every correct public-key homomorphic encryption scheme `E : Cslib.Crypto.Homomorphic.Scheme` with uniform strict PPT encryption (including every IND-CPA secure scheme), a uniform strict PPT adversary given `(pk, ct)` can encrypt `!m` under `pk` (or apply a permitted negation circuit homomorphically), producing a ciphertext that decrypts to `!m ≠ m` with probability `1` (not `Cslib.Crypto.Negligible`). Downstream results not formalized (depend on refuted Theorem 3.15): None (Theorem 6.3 is logically independent and formalized in full).
+- **Theorem 6.2 (`main.tex:623-655`, `arXiv:2504.03002`) — Ciphertext-Only Server Soundness in FL Aggregation**: refuted by `Papers.arxiv_2504_03002.refute_ciphertext_only_fl_soundness_of_indcpa`. Under `Cslib.Crypto.Encryption.INDCPAOn` security of `(keyGen, encrypt)`, no uniform strict PPT server verifier `verify n pk ct` operating without `sk` can simultaneously accept honest encryptions except with negligible error and reject dishonest encryptions except with negligible error. The positive auditing and sampling bounds from the proof (`main.tex:630-652`) are proved unconditionally as `Papers.arxiv_2504_03002.ciphertext_discrepancy_eq_plaintext_discrepancy`, `Papers.arxiv_2504_03002.random_coordinate_audit_miss_le_exp`, `Papers.arxiv_2504_03002.batched_linear_verification_false_accept_prob`, `Papers.arxiv_2504_03002.batched_linear_verification_detect_prob`, and `Papers.arxiv_2504_03002.hoeffding_coordinate_audit_bound`. Downstream results not formalized (depend on refuted Theorem 6.2): None (Theorem 6.3 is logically independent and formalized in full).
+
+## Formalization Notes
+
+1. **Lemma 3.10 (`main.tex:202-210`, `arXiv:2504.03002`) — Monotonic Mapping Property**:
+   The statement asserts that if `S(w)_j` is monotonically related to a risk measure `ρ(w)_j`, then `S(w)_j ≤ c * ρ(w)_j` for every scalar `c ≥ 1`. Mere monotonicity does not bound the scale factor (for example, `f(x) = 2x` is strictly increasing with `f(0) = 0`, yet `f(1) = 2 > 1 * 1` at `c = 1`), and negative risk values violate the inequality even for `f = id` at `c = 2`. We formalize both counterexamples (`Papers.arxiv_2504_03002.monotonic_mapping_counterexample`, `Papers.arxiv_2504_03002.monotonic_mapping_negative_risk_counterexample`), the exact equivalence `(∀ c ≥ 1, s ≤ c * r) ↔ 0 ≤ r ∧ s ≤ r` (`Papers.arxiv_2504_03002.le_mul_for_all_ge_one_iff`), and the sharpened statement under linear/sub-identity growth bounds on nonnegative risk (`Papers.arxiv_2504_03002.monotonic_mapping_repaired`, `Papers.arxiv_2504_03002.monotonic_mapping_subidentity`, with non-degenerate witness `Papers.arxiv_2504_03002.monotonic_mapping_nonvacuity`).
+
+2. **Section 5.2 (`main.tex:385-389`) vs. Step 4 (`main.tex:527`) and Theorem 6.1 (`main.tex:571-619`) — Aggregation Weights**:
+   Section 5.2 defines `HE.Aggregate` by multiplying each ciphertext `c_i` by a hash value `H(c_i)` (`⨁_i (c_i ⊗ H(c_i))`), whereas Step 4 and Theorem 6.1 aggregate using public aggregation weights `α_i` (`⨁_i (α_i ⊙ c_i)`) and conclude decryption equals `∑_i α_i m_i` (with line 590 also writing the unweighted sum `c_1 ⊕ … ⊕ c_n = ⨁_i α_i c_i`). We prove the exact decryption formula for both weighted aggregation (`Papers.arxiv_2504_03002.fl_he_aggregation_correctness`, `Papers.arxiv_2504_03002.fl_selective_aggregation_correctness`) and hash-weighted aggregation (`Papers.arxiv_2504_03002.fl_hash_weighted_aggregate_decrypt`), together with a concrete RLWE counterexample (`Papers.arxiv_2504_03002.fl_hash_weighted_aggregate_discrepancy_counterexample`) showing the two differ when `H(c_i) ≠ α_i`.
+
+3. **Theorem 3.15 (`main.tex:257-265`) and Theorem 6.2 (`main.tex:623-655`)**:
+   As detailed under `## Refuted Key Results`, IND-CPA security for public-key or homomorphic encryption does not prevent ciphertext forgery (`Papers.arxiv_2504_03002.refute_he_soundness_of_correct_and_ppt`, `Papers.arxiv_2504_03002.not_indcpa_implies_he_soundness_of_exists`) or homomorphic malleability (`Papers.arxiv_2504_03002.refute_he_soundness_by_homomorphic_malleability`, `Papers.arxiv_2504_03002.otp_perfectlySecret_and_malleable`, witnessed unconditionally by `Papers.arxiv_2504_03002.correct_ppt_homomorphic_scheme_nonvacuity`), and prevents any PPT server without `sk` from distinguishing honest from dishonest ciphertexts (`Papers.arxiv_2504_03002.refute_ciphertext_only_fl_soundness_of_indcpa`). When an auditor or verification protocol has access to decrypted or plaintext coordinates (or performs batched random linear checks over `ℤ/pℤ`), the proof's quantitative detection bounds hold and are proved unconditionally in `Papers/arxiv_2504_03002/Soundness.lean` (`Papers.arxiv_2504_03002.ciphertext_discrepancy_eq_plaintext_discrepancy`, `Papers.arxiv_2504_03002.random_coordinate_audit_miss_le_exp`, `Papers.arxiv_2504_03002.batched_linear_verification_false_accept_prob`, `Papers.arxiv_2504_03002.batched_linear_verification_detect_prob`, and `Papers.arxiv_2504_03002.hoeffding_coordinate_audit_bound`).
+
+4. **Theorem 6.3 (`main.tex:659-702`) — Encryption Randomness, Multi-Round Privacy Accounting, and Plaintext Coordinates**:
+   - Line 672 states that encryption is a deterministic mapping under a fixed public key. In `Papers.arxiv_2504_03002.not_indcpa_of_deterministic_encrypt`, we verify that deterministic public-key encryption is incompatible with `INDCPA`; however, randomized encryption preserves `(ε, δ)`-DP by randomized post-processing (`Papers.arxiv_2504_03002.he_encrypt_preserves_dp`), so the DP conclusion holds cleanly for randomized IND-CPA homomorphic schemes.
+   - Lines 693–701 invoke the advanced composition formula `ε' = √(2K ln(1/δ')) ε + K ε (e^ε - 1)` (written with `δ` in place of the slack `δ'`) and conclude global `(ε, δ)`-DP. As confirmed by `Papers.arxiv_2504_03002.multi_round_unscaled_dp_counterexample`, repeating an unscaled `(ε, 0)`-DP mechanism across `K ≥ 2` rounds does not retain `(ε, 0)`-DP; instead, `K` rounds satisfy `(ε', Kδ + δ')`-DP (`Papers.arxiv_2504_03002.fl_multi_round_advanced_composition_dp`) and achieve a target global `(ε₀, Kδ + δ')`-DP when per-round `ε` is calibrated via `Papers.arxiv_2504_03002.fl_multi_round_target_budget_dp`.
+   - As verified by `Papers.arxiv_2504_03002.unperturbed_plaintext_coordinate_violates_dp`, releasing any data-dependent plaintext coordinate without noise breaks `(ε, δ)`-DP for all `δ < 1`; thus global `(ε, δ)`-DP applies to updates in which all data-dependent coordinates carry calibrated DP noise (matching Step 3.3, `main.tex:486`).
+
+## Modules & Source Correspondence
+
+| Compiled Source Item (`main.tex`) | Lean Declaration(s) | Status |
+| :--- | :--- | :--- |
+| Def 3.2: Local & Global FL Objectives (`L130–140`) | `localObjective`, `dataWeight`, `globalObjective`, `sum_dataWeight_eq_one`, `globalObjective_dataWeight_eq_pooled` | Formalized |
+| Defs 3.5–3.7: HE Scheme (`L154–182`) | `HomomorphicScheme`, `HomomorphicScheme.Correct`, `LinearHEScheme`, `LinearHEScheme.Correct` | Formalized |
+| Def 3.8: Noise Budget in HE (`L184–186`) | `bfvDecodeZMod`, `bfvDecodeZMod_scale_add_noise`, `rlweDecryptRaw_weightedAggregate` | Formalized |
+| Defs 3.9, 3.11–3.12: Sensitivity Map & Selective Encryption (`L194–231`) | `SensitivityMap`, `encIndices`, `plainIndices`, `disjoint_encIndices_plainIndices`, `card_encIndices_add_card_plainIndices` | Formalized |
+| Lemma 3.10: Monotonic Mapping (`L202–210`) | `monotonic_mapping_counterexample`, `le_mul_for_all_ge_one_iff`, `monotonic_mapping_repaired`, `monotonic_mapping_subidentity` | Counterexample + sharp repair |
+| Lemma 3.13: Communication Reduction (`L233–242`) | `selectiveCost_eq`, `selectiveCost_savings`, `selectiveCost_lt_fullEncryptionCost`, `selectiveCost_nonvacuity` | Formalized |
+| Thm 3.14: Correctness of HE (`L247–255`) | `he_circuit_correctness`, `cslib_bit_he_circuit_correctness` | Formalized |
+| Thm 3.15: Soundness of HE (`L257–265`) | `refute_he_soundness_of_correct_and_ppt`, `not_indcpa_implies_he_soundness_of_exists`, `refute_he_soundness_by_homomorphic_malleability` | Refuted |
+| Def 3.16: Differential Privacy (`L268–273`) | `DifferentiallyPrivate` (`Cslib.Privacy.DifferentiallyPrivate`), `MeasureDifferentiallyPrivate` | Formalized |
+| Thm 3.18: DP Composition (`L282–284`) | `dp_composition_adaptive`, `dp_composition_tuple` | Formalized |
+| Def 3.19: Gradient Clipping & DP Noise (`L286–296`) | `clipGradient`, `norm_clipGradient_le`, `norm_clipGradient_sub_le`, `laplaceMechanism`, `gaussianMechanism` | Formalized |
+| §5.2: RLWE Construction (`L324–405`) | `RLWERing`, `RLWEPublicKey`, `RLWECiphertext`, `rlweKeyGenFrom`, `rlweEncryptFrom`, `rlweDecryptRaw`, `rlweDecryptRaw_encrypt`, `rlweExactLinearScheme_correct` | Formalized |
+| Thm 6.1: Correctness of HE in FL (`L571–619`) | `fl_he_aggregation_correctness`, `fl_selective_aggregation_correctness`, `fl_he_aggregation_correctness_nonvacuity`, `fl_hash_weighted_aggregate_discrepancy_counterexample` | Formalized (with §5.2 note) |
+| Thm 6.2: Soundness of FL Aggregation (`L623–655`) | `refute_ciphertext_only_fl_soundness_of_indcpa` (refutation); `ciphertext_discrepancy_eq_plaintext_discrepancy`, `random_coordinate_audit_miss_le_exp`, `batched_linear_verification_detect_prob`, `hoeffding_coordinate_audit_bound` | Ciphertext-only refuted; auditing bounds proved |
+| Thm 6.3: Differential Privacy of Masked Updates (`L659–702`) | `measureDifferentiallyPrivate_laplaceMechanism`, `measureDifferentiallyPrivate_gaussianMechanism`, `he_encrypt_preserves_dp`, `fl_parallel_composition_dp`, `fl_single_round_he_aggregate_dp`, `fl_multi_round_advanced_composition_dp`, `fl_multi_round_target_budget_dp`, `fl_he_dp_end_to_end_nonvacuity` | Formalized (with calibration notes) |
+
+## Upstream Reuse
+
+- `CslibFrontier.Crypto.Computational.Homomorphic.Basic`: `Cslib.Crypto.Homomorphic.Scheme`, `Scheme.Correct`, `Scheme.FreshInputs`.
+- `CslibFrontier.Crypto.Computational.Encryption.Basic`: `Cslib.Crypto.Encryption.INDCPAOn`, `INDCPA`, `AdversaryOf`, `gameOn`.
+- `Cslib.Crypto.Protocols.PerfectSecrecy.OneTimePad`: `otp`, `otp_perfectlySecret`.
+- `Cslib.Crypto.Negligible` & `CslibFrontier.Crypto.Negligible.Basic`: `Negligible`, `not_negligible_const`.
+- `CslibFrontier.Probability.Concentration`: `Cslib.Probability.PMF.uniform_abs_sum_div_sub_expect_ge_le`.
+- `CslibFrontier.Privacy.DifferentialPrivacy.{Basic,Composition,AdvancedComposition,DiscreteLaplace,RandomizedResponse,Sensitivity}`: `DifferentiallyPrivate`, `Sensitivity`, `adaptiveComposition`, `advancedComposition`, `advancedComposition_of_target`, `differentiallyPrivate_addNoise_discreteLaplace`, `randomizedResponse`.
+- `TauCeti.Probability.Distributions.Laplace.Basic`: `TauCeti.Probability.laplaceMeasure`, `laplacePDF`.
+- `Mathlib.Probability.Distributions.Gaussian.Real`: `ProbabilityTheory.gaussianReal`, `mgf_id_gaussianReal`.

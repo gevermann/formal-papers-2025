@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.13105"
+  description: "Lean 4 formalization of \"On the Service Rate Region of Reed-Muller Codes\" (arXiv:2501.13105)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Service Rate Region of Reed-Muller Codes"
+    authors:
+      - "Hoang Ly"
+      - "Emina Soljanin"
+      - "V. Lalitha"
+    id: "https://arxiv.org/abs/2501.13105"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2501.13105"
+    source_category: "arxiv"
+    arxiv: "2501.13105"
+    arxiv_version: "v6"
+    submitted_date: "2026-01-12"
+    updated_date: "2026-01-13"
+    note: "source_tarball_sha256=26d7a1a54d0cadc361ffed9d9667f475738ecf8f39e096696143aa1ad9c0540c"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

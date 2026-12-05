@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.19925"
+  description: "Lean 4 formalization of \"Hybrid Weight Window Method for Global Time-Dependent Monte Carlo Particle Transport Calculations\" (arXiv:2512.19925v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Hybrid Weight Window Method for Global Time-Dependent Monte Carlo Particle Transport Calculations"
+    authors:
+      - "Caleb A. Shaw"
+      - "Dmitriy Y. Anistratov"
+    id: "https://arxiv.org/abs/2512.19925"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2512.19925"
+    source_category: "arxiv"
+    arxiv: "2512.19925"
+    arxiv_version: "v2"
+    submitted_date: "2026-03-07"
+    updated_date: "2026-03-18"
+    doi: "10.1080/23324309.2026.2638248"
+    venue: "Journal of Computational and Theoretical Transport, 2026"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "physics.comp-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Five minor printed-equation discrepancies in arXiv:2512.19925v2 identified, counterexample-verified, and repaired under standard Lean axioms; see README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2502.09127"
+  description: "Lean 4 formalization of \"Universal criterion for selective outcomes under stochastic resetting\" (arxiv:2502.09127)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Universal criterion for selective outcomes under stochastic resetting"
+    authors:
+      - "Suvam Pal"
+      - "Leonardo Dagdug"
+      - "Dibakar Ghosh"
+      - "Denis Boyer"
+      - "Arnab Pal"
+    id: "arxiv:2502.09127"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2502.09127"
+    source_category: "arxiv"
+    arxiv: "2502.09127"
+    arxiv_version: "v1"
+    submitted_date: "2025-12-09"
+    updated_date: "2025-12-10"
+    doi: "10.1103/p3yc-kmt1"
+    venue: "Phys. Rev. E 112, 034116, 2025"
+
+classification:
+  arxiv:
+    - "cond-mat.stat-mech"
+    - "cond-mat.soft"
+    - "math.PR"
+    - "physics.chem-ph"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

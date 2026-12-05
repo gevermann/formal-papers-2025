@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.11092"
+  description: "Lean 4 formalization of \"On Gegenbauer polynomials and Wronskian determinants of trigonometric functions\" (arXiv:2501.11092v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Gegenbauer polynomials and Wronskian determinants of trigonometric functions"
+    authors:
+      - "Minjian Yuan"
+    id: "https://arxiv.org/abs/2501.11092"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.11092"
+    source_category: "arxiv"
+    arxiv: "2501.11092"
+    arxiv_version: "v1"
+    submitted_date: "2025-01-19"
+    updated_date: "2025-01-19"
+    doi: "10.1080/10652469.2026.2620429"
+    note: "source_tarball_sha256=f4639a69bf07035453dc498e27724adcc65d29c06141fa635ac4f20d89722d82"
+
+classification:
+  arxiv:
+    - "math.CA"
+    - "cs.NA"
+    - "math.NA"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

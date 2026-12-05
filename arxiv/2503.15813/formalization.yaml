@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.15813"
+  description: "Lean 4 formalization of \"An isoperimetric inequality for lower order Neumann eigenvalues in Gauss space\" (arXiv:2503.15813)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An isoperimetric inequality for lower order Neumann eigenvalues in Gauss space"
+    authors:
+      - "Yi Gao"
+      - "Kui Wang"
+    id: "https://arxiv.org/abs/2503.15813"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.15813"
+    source_category: "arxiv"
+    arxiv: "2503.15813"
+    submitted_date: "2026-01-22"
+    updated_date: "2026-01-23"
+
+classification:
+  arxiv:
+    - "math.SP"
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

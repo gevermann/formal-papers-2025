@@ -1,0 +1,1202 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Jake Kettinger, "Finite groupoids of
+   configurations of lines in $\mathbb{P}^{3}_{\mathbb{C}}$", arXiv:2511.05454,
+   https://arxiv.org/abs/2511.05454. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See
+   Papers/arxiv_2511_05454/README.md.
+-/
+
+public import Mathlib.Algebra.Group.Conj
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.RingTheory.Ideal.Span
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import Papers.arxiv_2511_05454.HigherDimL25
+
+import Mathlib.Data.Fin.VecNotation
+
+/-!
+# The Quintic Ideal and Hyperplane Groupoid of $\mathcal{L}_{25}$ (Section 6.2)
+
+Remainder of Section 6.2 of Kettinger (arXiv:2511.05454) under standard Lean axioms:
+
+* **The quintic ideal $I$ (`main.tex` L1542–1549)**: the six degree-$5$ generators
+  `l25IdealGens`, vanishing of `l25Ideal` on all $25$ lines of $\mathcal{L}_{25}$, homogeneity,
+  linear independence, irredundancy, minimal-generation lower bound `6 ≤ S.card`, and an explicit
+  degree-$6$ polynomial `l25ExtraSextic` vanishing on $\mathcal{L}_{25}$ outside `l25Ideal`.
+* **The hyperplane groupoid $(\mathcal{L}_{25}, \Pi)$ (`main.tex` L1559–1564)**: connectedness via
+  the $(25_6, 30_5)$ hyperplane incidence, an explicit $4$-step parabolic loop at
+  $\mathbf{L}_{0,0}$ conjugate in $\mathrm{PGL}(2, \mathbb{C})$ to
+  $\left(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\right)$, and infinitude of every
+  vertex group $\mathrm{Aut}_{(\mathcal{L}_{25}, \Pi)}(L)$.
+-/
+
+public section
+
+namespace Papers.arxiv_2511_05454
+
+open scoped LinearAlgebra.Projectivization MatrixGroups Matrix OnePoint
+open CategoryTheory MvPolynomial
+
+/-! ### The Quintic Ideal $I$ of the $25$ Lines -/
+
+section L25Ideal
+
+/-- The six quintic generators of the ideal $I$ of the $25$ lines $\mathcal{L}_{25}$ in
+$\mathbb{C}[x, y, z, u, v]$ (`Fin 5` indexing $(x, y, z, u, v)$). -/
+noncomputable def l25IdealGens : Fin 6 → MvPolynomial (Fin 5) ℂ :=
+  ![X 0 * X 1 * X 2 * X 3 * X 4,
+    X 0 ^ 3 * X 2 * X 3 + X 0 * X 1 * X 3 ^ 3 + X 0 * X 2 ^ 3 * X 4 +
+      X 1 ^ 3 * X 3 * X 4 + X 1 * X 2 * X 4 ^ 3,
+    X 0 ^ 2 * X 1 ^ 2 * X 3 + X 0 * X 2 ^ 2 * X 3 ^ 2 + X 1 ^ 2 * X 2 ^ 2 * X 4 +
+      X 0 ^ 2 * X 2 * X 4 ^ 2 + X 1 * X 3 ^ 2 * X 4 ^ 2,
+    X 0 ^ 2 * X 1 * X 2 ^ 2 + X 1 ^ 2 * X 2 * X 3 ^ 2 + X 0 ^ 2 * X 3 ^ 2 * X 4 +
+      X 0 * X 1 ^ 2 * X 4 ^ 2 + X 2 ^ 2 * X 3 * X 4 ^ 2,
+    X 0 * X 1 ^ 3 * X 2 + X 1 * X 2 ^ 3 * X 3 + X 0 ^ 3 * X 1 * X 4 +
+      X 2 * X 3 ^ 3 * X 4 + X 0 * X 3 * X 4 ^ 3,
+    X 0 ^ 5 + X 1 ^ 5 + X 2 ^ 5 + X 3 ^ 5 + X 4 ^ 5]
+
+/-- Definitional unfolding of `l25IdealGens`. -/
+theorem l25IdealGens_def : l25IdealGens =
+    ![X 0 * X 1 * X 2 * X 3 * X 4,
+      X 0 ^ 3 * X 2 * X 3 + X 0 * X 1 * X 3 ^ 3 + X 0 * X 2 ^ 3 * X 4 +
+        X 1 ^ 3 * X 3 * X 4 + X 1 * X 2 * X 4 ^ 3,
+      X 0 ^ 2 * X 1 ^ 2 * X 3 + X 0 * X 2 ^ 2 * X 3 ^ 2 + X 1 ^ 2 * X 2 ^ 2 * X 4 +
+        X 0 ^ 2 * X 2 * X 4 ^ 2 + X 1 * X 3 ^ 2 * X 4 ^ 2,
+      X 0 ^ 2 * X 1 * X 2 ^ 2 + X 1 ^ 2 * X 2 * X 3 ^ 2 + X 0 ^ 2 * X 3 ^ 2 * X 4 +
+        X 0 * X 1 ^ 2 * X 4 ^ 2 + X 2 ^ 2 * X 3 * X 4 ^ 2,
+      X 0 * X 1 ^ 3 * X 2 + X 1 * X 2 ^ 3 * X 3 + X 0 ^ 3 * X 1 * X 4 +
+        X 2 * X 3 ^ 3 * X 4 + X 0 * X 3 * X 4 ^ 3,
+      X 0 ^ 5 + X 1 ^ 5 + X 2 ^ 5 + X 3 ^ 5 + X 4 ^ 5] := by rfl
+
+/-- First generator `x * y * z * u * v` of `l25Ideal`. -/
+@[simp] theorem l25IdealGens_zero :
+    l25IdealGens 0 = X 0 * X 1 * X 2 * X 3 * X 4 := by rfl
+
+/-- Second generator of `l25Ideal`. -/
+@[simp] theorem l25IdealGens_one :
+    l25IdealGens 1 = X 0 ^ 3 * X 2 * X 3 + X 0 * X 1 * X 3 ^ 3 + X 0 * X 2 ^ 3 * X 4 +
+      X 1 ^ 3 * X 3 * X 4 + X 1 * X 2 * X 4 ^ 3 := by rfl
+
+/-- Third generator of `l25Ideal`. -/
+@[simp] theorem l25IdealGens_two :
+    l25IdealGens 2 = X 0 ^ 2 * X 1 ^ 2 * X 3 + X 0 * X 2 ^ 2 * X 3 ^ 2 + X 1 ^ 2 * X 2 ^ 2 * X 4 +
+      X 0 ^ 2 * X 2 * X 4 ^ 2 + X 1 * X 3 ^ 2 * X 4 ^ 2 := by rfl
+
+/-- Fourth generator of `l25Ideal`. -/
+@[simp] theorem l25IdealGens_three :
+    l25IdealGens 3 = X 0 ^ 2 * X 1 * X 2 ^ 2 + X 1 ^ 2 * X 2 * X 3 ^ 2 + X 0 ^ 2 * X 3 ^ 2 * X 4 +
+      X 0 * X 1 ^ 2 * X 4 ^ 2 + X 2 ^ 2 * X 3 * X 4 ^ 2 := by rfl
+
+/-- Fifth generator of `l25Ideal`. -/
+@[simp] theorem l25IdealGens_four :
+    l25IdealGens 4 = X 0 * X 1 ^ 3 * X 2 + X 1 * X 2 ^ 3 * X 3 + X 0 ^ 3 * X 1 * X 4 +
+      X 2 * X 3 ^ 3 * X 4 + X 0 * X 3 * X 4 ^ 3 := by rfl
+
+/-- Sixth generator `x^5 + y^5 + z^5 + u^5 + v^5` of `l25Ideal`. -/
+@[simp] theorem l25IdealGens_five :
+    l25IdealGens 5 = X 0 ^ 5 + X 1 ^ 5 + X 2 ^ 5 + X 3 ^ 5 + X 4 ^ 5 := by rfl
+
+/-- The ideal $I$ generated by the six quintic polynomials `l25IdealGens` in
+$\mathbb{C}[x, y, z, u, v]$ (`main.tex` L1542–1549). -/
+noncomputable def l25Ideal : Ideal (MvPolynomial (Fin 5) ℂ) :=
+  Ideal.span (Set.range l25IdealGens)
+
+/-- Definitional unfolding of `l25Ideal`. -/
+theorem l25Ideal_def : l25Ideal = Ideal.span (Set.range l25IdealGens) := by rfl
+
+private lemma l25IdealGens_eval_shift_one (r : Fin 5 → ℂ) (k : Fin 6) :
+    MvPolynomial.eval (fun i ↦ r (i - 1)) (l25IdealGens k) =
+      MvPolynomial.eval r (l25IdealGens k) := by
+  have hneg : (-1 : Fin 5) = 4 := rfl
+  fin_cases k <;> simp [map_add, map_mul, map_pow, hneg] <;> ring
+
+private lemma l25IdealGens_eval_shift_nat (r : Fin 5 → ℂ) (k : Fin 6) (n : ℕ) :
+    MvPolynomial.eval (fun i ↦ r (i - Fin.ofNat 5 n)) (l25IdealGens k) =
+      MvPolynomial.eval r (l25IdealGens k) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have hsucc : Fin.ofNat 5 (n + 1) = Fin.ofNat 5 n + 1 :=
+      Fin.ext (by rw [Fin.val_add]; simp [Nat.add_mod])
+    rw [hsucc, show (fun i : Fin 5 ↦ r (i - (Fin.ofNat 5 n + 1))) =
+        fun i : Fin 5 ↦ r ((i - 1) - Fin.ofNat 5 n) from
+      funext fun i ↦ congrArg r (by abel)]
+    rw [l25IdealGens_eval_shift_one (fun i ↦ r (i - Fin.ofNat 5 n)) k, ih]
+
+private lemma l25BaseP₀_eq : l25BaseP₀ = ![0, 1, 0, 0, -1] := rfl
+
+private lemma l25BaseP₁_eq : l25BaseP₁ = ![0, 0, 1, -1, 0] := rfl
+
+private lemma l25IdealGens_eval_base_scaled {s : ℂ} (hs : s ^ 5 = 1) (a b : ℂ) (k : Fin 6) :
+    MvPolynomial.eval (fun i : Fin 5 ↦ s ^ i.val * (a * l25BaseP₀ i + b * l25BaseP₁ i))
+      (l25IdealGens k) = 0 := by
+  rw [l25BaseP₀_eq, l25BaseP₁_eq]
+  fin_cases k
+  · simp
+  · simp
+    linear_combination (a ^ 4 * b * (s ^ 5 + 1) - a ^ 4 * b * (s ^ 10 + s ^ 5 + 1)) * hs
+  · simp
+    linear_combination (-a ^ 3 * b ^ 2 * (s ^ 5 + 1) + a ^ 3 * b ^ 2 * (s ^ 10 + s ^ 5 + 1)) * hs
+  · simp
+    linear_combination (a ^ 2 * b ^ 3 * (s ^ 5 + 1) - a ^ 2 * b ^ 3 * (s ^ 10 + s ^ 5 + 1)) * hs
+  · simp
+    linear_combination (-a * b ^ 4 * (s ^ 5 + 1) + a * b ^ 4 * (s ^ 10 + s ^ 5 + 1)) * hs
+  · simp
+    linear_combination (a ^ 5 - (s ^ 15 + s ^ 10 + s ^ 5 + 1) * a ^ 5 +
+      (s ^ 5 + 1) * b ^ 5 - (s ^ 10 + s ^ 5 + 1) * b ^ 5) * hs
+
+/-- Every generator `l25IdealGens k` vanishes identically on every line $\mathbf{L}_{u,v}$
+of $\mathcal{L}_{25}$. -/
+theorem l25IdealGens_eval_eq_zero {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    {u v : ZMod 5} {w : Fin 5 → ℂ} (hw : w ∈ (l25Line t ht u v).coe.submodule) (k : Fin 6) :
+    MvPolynomial.eval w (l25IdealGens k) = 0 := by
+  rw [l25Line_def, ParamLine.mem_line_submodule_iff] at hw
+  obtain ⟨a, b, rfl⟩ := hw
+  let uk : Fin 5 := ⟨u.val, ZMod.val_lt u⟩
+  let s : ℂ := t ^ v.val
+  have ht5 : t ^ 5 = 1 := by linear_combination (t - 1) * ht
+  have hs5 : s ^ 5 = 1 := by dsimp [s]; rw [← pow_mul, mul_comm, pow_mul, ht5, one_pow]
+  let q : Fin 5 → ℂ := fun j ↦ s ^ j.val * (a * l25BaseP₀ j + b * l25BaseP₁ j)
+  have hw_eq : a • (l25ParamLine t ht u v).p₀ + b • (l25ParamLine t ht u v).p₁ =
+      fun i : Fin 5 ↦ q (i - Fin.ofNat 5 u.val) := by
+    ext i
+    have huk : Fin.ofNat 5 u.val = uk := Fin.ext (Nat.mod_eq_of_lt (ZMod.val_lt u))
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, l25ParamLine_p₀, l25ParamLine_p₁, huk]
+    change _ = q (i - uk)
+    dsimp [q, s]
+    rw [← pow_mul]
+    ring
+  rw [hw_eq, l25IdealGens_eval_shift_nat q k u.val]
+  exact l25IdealGens_eval_base_scaled hs5 a b k
+
+/-- Every polynomial in `l25Ideal` vanishes on the $2$-dimensional submodule of every line
+$\mathbf{L}_{u,v} \in \mathcal{L}_{25}$. -/
+theorem l25Ideal_eval_eq_zero {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    {u v : ZMod 5} {w : Fin 5 → ℂ} (hw : w ∈ (l25Line t ht u v).coe.submodule)
+    {f : MvPolynomial (Fin 5) ℂ} (hf : f ∈ l25Ideal) :
+    MvPolynomial.eval w f = 0 := by
+  have hle : l25Ideal ≤ RingHom.ker (MvPolynomial.eval w) := by
+    rw [l25Ideal_def, Ideal.span_le]
+    rintro _ ⟨k, rfl⟩
+    exact l25IdealGens_eval_eq_zero ht hw k
+  exact hle hf
+
+/-- Every polynomial in `l25Ideal` vanishes at every homogeneous representative of every
+projective point $p \in \mathbf{L}_{u,v}$ on any of the $25$ lines. -/
+theorem l25Ideal_vanishes_on_line {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    {u v : ZMod 5} {p : ℙ ℂ (Fin 5 → ℂ)} (hp : p ∈ l25Line t ht u v)
+    {w : Fin 5 → ℂ} (hw : w ≠ 0) (hpw : Projectivization.mk ℂ w hw = p)
+    {f : MvPolynomial (Fin 5) ℂ} (hf : f ∈ l25Ideal) :
+    MvPolynomial.eval w f = 0 :=
+  l25Ideal_eval_eq_zero ht
+    ((Projectivization.Subspace.mem_submodule_iff (l25Line t ht u v).coe hw).mpr
+      (hpw.symm ▸ hp)) hf
+
+private lemma x_isHom5 (i : Fin 5) : (X i : MvPolynomial (Fin 5) ℂ).IsHomogeneous 1 :=
+  isHomogeneous_X ℂ i
+
+private lemma xpow_isHom5 (i : Fin 5) (n : ℕ) :
+    (X i ^ n : MvPolynomial (Fin 5) ℂ).IsHomogeneous n :=
+  isHomogeneous_X_pow i n
+
+private lemma isHom5_mul3 {a b c : MvPolynomial (Fin 5) ℂ} {da db dc : ℕ}
+    (ha : a.IsHomogeneous da) (hb : b.IsHomogeneous db) (hc : c.IsHomogeneous dc)
+    (h : da + db + dc = 5) : (a * b * c).IsHomogeneous 5 :=
+  @Eq.subst ℕ (fun n ↦ (a * b * c).IsHomogeneous n) (da + db + dc) 5 h ((ha.mul hb).mul hc)
+
+private lemma fin6_cases (k : Fin 6) :
+    k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 := by
+  fin_cases k <;> simp
+
+/-- Every generator `l25IdealGens k` is homogeneous of degree $5$. -/
+theorem l25IdealGens_isHomogeneous (k : Fin 6) : (l25IdealGens k).IsHomogeneous 5 := by
+  rcases fin6_cases k with rfl | rfl | rfl | rfl | rfl | rfl
+  · rw [l25IdealGens_zero]
+    exact (((((x_isHom5 0).mul (x_isHom5 1)).mul (x_isHom5 2)).mul
+      (x_isHom5 3)).mul (x_isHom5 4))
+  · rw [l25IdealGens_one]
+    exact ((((isHom5_mul3 (xpow_isHom5 0 3) (x_isHom5 2) (x_isHom5 3) rfl).add
+      (isHom5_mul3 (x_isHom5 0) (x_isHom5 1) (xpow_isHom5 3 3) rfl)).add
+      (isHom5_mul3 (x_isHom5 0) (xpow_isHom5 2 3) (x_isHom5 4) rfl)).add
+      (isHom5_mul3 (xpow_isHom5 1 3) (x_isHom5 3) (x_isHom5 4) rfl)).add
+      (isHom5_mul3 (x_isHom5 1) (x_isHom5 2) (xpow_isHom5 4 3) rfl)
+  · rw [l25IdealGens_two]
+    exact ((((isHom5_mul3 (xpow_isHom5 0 2) (xpow_isHom5 1 2) (x_isHom5 3) rfl).add
+      (isHom5_mul3 (x_isHom5 0) (xpow_isHom5 2 2) (xpow_isHom5 3 2) rfl)).add
+      (isHom5_mul3 (xpow_isHom5 1 2) (xpow_isHom5 2 2) (x_isHom5 4) rfl)).add
+      (isHom5_mul3 (xpow_isHom5 0 2) (x_isHom5 2) (xpow_isHom5 4 2) rfl)).add
+      (isHom5_mul3 (x_isHom5 1) (xpow_isHom5 3 2) (xpow_isHom5 4 2) rfl)
+  · rw [l25IdealGens_three]
+    exact ((((isHom5_mul3 (xpow_isHom5 0 2) (x_isHom5 1) (xpow_isHom5 2 2) rfl).add
+      (isHom5_mul3 (xpow_isHom5 1 2) (x_isHom5 2) (xpow_isHom5 3 2) rfl)).add
+      (isHom5_mul3 (xpow_isHom5 0 2) (xpow_isHom5 3 2) (x_isHom5 4) rfl)).add
+      (isHom5_mul3 (x_isHom5 0) (xpow_isHom5 1 2) (xpow_isHom5 4 2) rfl)).add
+      (isHom5_mul3 (xpow_isHom5 2 2) (x_isHom5 3) (xpow_isHom5 4 2) rfl)
+  · rw [l25IdealGens_four]
+    exact ((((isHom5_mul3 (x_isHom5 0) (xpow_isHom5 1 3) (x_isHom5 2) rfl).add
+      (isHom5_mul3 (x_isHom5 1) (xpow_isHom5 2 3) (x_isHom5 3) rfl)).add
+      (isHom5_mul3 (xpow_isHom5 0 3) (x_isHom5 1) (x_isHom5 4) rfl)).add
+      (isHom5_mul3 (x_isHom5 2) (xpow_isHom5 3 3) (x_isHom5 4) rfl)).add
+      (isHom5_mul3 (x_isHom5 0) (x_isHom5 3) (xpow_isHom5 4 3) rfl)
+  · rw [l25IdealGens_five]
+    exact ((((xpow_isHom5 0 5).add (xpow_isHom5 1 5)).add
+      (xpow_isHom5 2 5)).add (xpow_isHom5 3 5)).add (xpow_isHom5 4 5)
+
+/-- Every polynomial in `l25Ideal` has zero coefficients in total degrees strictly below $5$. -/
+theorem l25Ideal_coeff_eq_zero_of_lt {f : MvPolynomial (Fin 5) ℂ} (hf : f ∈ l25Ideal)
+    {d : Fin 5 →₀ ℕ} (hd : d.degree < 5) : f.coeff d = 0 := by
+  let J : Ideal (MvPolynomial (Fin 5) ℂ) :=
+    { carrier := {g | ∀ e : Fin 5 →₀ ℕ, e.degree < 5 → g.coeff e = 0}
+      zero_mem' := fun e _ ↦ by simp
+      add_mem' := fun ha hb e he ↦ by simp [ha e he, hb e he]
+      smul_mem' := fun p {g} hg e he ↦ by
+        rw [smul_eq_mul, MvPolynomial.coeff_mul]
+        refine Finset.sum_eq_zero fun x hx ↦ ?_
+        have hdeg : x.1.degree + x.2.degree = e.degree := by
+          rw [← map_add, Finset.mem_antidiagonal.mp hx]
+        rw [hg x.2 (by omega), mul_zero] }
+  have hle : l25Ideal ≤ J := by
+    rw [l25Ideal_def, Ideal.span_le]
+    rintro _ ⟨k, rfl⟩ e he
+    exact (l25IdealGens_isHomogeneous k).coeff_eq_zero he.ne
+  exact hle hf d hd
+
+private noncomputable def mon5 (a b c d e : ℕ) : Fin 5 →₀ ℕ :=
+  Finsupp.single 0 a + Finsupp.single 1 b + Finsupp.single 2 c +
+    Finsupp.single 3 d + Finsupp.single 4 e
+
+private lemma mon5_degree (a b c d e : ℕ) :
+    (mon5 a b c d e).degree = a + b + c + d + e := by
+  simp [mon5, map_add, Finsupp.degree_single]
+
+private noncomputable def l25DistMon : Fin 6 → (Fin 5 →₀ ℕ) :=
+  ![mon5 1 1 1 1 1, mon5 3 0 1 1 0, mon5 2 2 0 1 0,
+    mon5 2 1 2 0 0, mon5 1 3 1 0 0, mon5 5 0 0 0 0]
+
+private lemma l25DistMon_degree (k : Fin 6) : (l25DistMon k).degree = 5 := by
+  fin_cases k <;> simp [l25DistMon, mon5_degree]
+
+private lemma x_eq_mon (i : Fin 5) :
+    (X i : MvPolynomial (Fin 5) ℂ) = monomial (Finsupp.single i 1) 1 := by
+  rw [← pow_one (X i), MvPolynomial.X_pow_eq_monomial]
+
+private lemma mon5_add (a b c d e a' b' c' d' e' : ℕ) :
+    mon5 a b c d e + mon5 a' b' c' d' e' =
+      mon5 (a + a') (b + b') (c + c') (d + d') (e + e') := by
+  ext i; fin_cases i <;> simp [mon5]
+
+private lemma mon5_smul (n a b c d e : ℕ) :
+    n • mon5 a b c d e = mon5 (n * a) (n * b) (n * c) (n * d) (n * e) := by
+  ext i; fin_cases i <;> simp [mon5]
+
+private lemma mon5_eq_iff (a b c d e a' b' c' d' e' : ℕ) :
+    mon5 a b c d e = mon5 a' b' c' d' e' ↔
+      a = a' ∧ b = b' ∧ c = c' ∧ d = d' ∧ e = e' :=
+  ⟨fun h ↦ ⟨by simpa [mon5] using DFunLike.congr_fun h 0,
+    by simpa [mon5] using DFunLike.congr_fun h 1,
+    by simpa [mon5] using DFunLike.congr_fun h 2,
+    by simpa [mon5] using DFunLike.congr_fun h 3,
+    by simpa [mon5] using DFunLike.congr_fun h 4⟩,
+    fun ⟨ha, hb, hc, hd, he⟩ ↦ by subst ha hb hc hd he; rfl⟩
+
+private lemma x0_mon5 : (X 0 : MvPolynomial (Fin 5) ℂ) = monomial (mon5 1 0 0 0 0) 1 := by
+  simp [x_eq_mon, mon5]
+
+private lemma x1_mon5 : (X 1 : MvPolynomial (Fin 5) ℂ) = monomial (mon5 0 1 0 0 0) 1 := by
+  simp [x_eq_mon, mon5]
+
+private lemma x2_mon5 : (X 2 : MvPolynomial (Fin 5) ℂ) = monomial (mon5 0 0 1 0 0) 1 := by
+  simp [x_eq_mon, mon5]
+
+private lemma x3_mon5 : (X 3 : MvPolynomial (Fin 5) ℂ) = monomial (mon5 0 0 0 1 0) 1 := by
+  simp [x_eq_mon, mon5]
+
+private lemma x4_mon5 : (X 4 : MvPolynomial (Fin 5) ℂ) = monomial (mon5 0 0 0 0 1) 1 := by
+  simp [x_eq_mon, mon5]
+
+private lemma l25Gen0_mon5 : l25IdealGens 0 = monomial (mon5 1 1 1 1 1) 1 := by
+  simp only [l25IdealGens_zero, x0_mon5, x1_mon5, x2_mon5, x3_mon5, x4_mon5,
+    MvPolynomial.monomial_mul_monomial, mon5_add, mul_one]
+
+private lemma l25Gen1_mon5 : l25IdealGens 1 =
+    monomial (mon5 3 0 1 1 0) 1 + monomial (mon5 1 1 0 3 0) 1 +
+    monomial (mon5 1 0 3 0 1) 1 + monomial (mon5 0 3 0 1 1) 1 +
+    monomial (mon5 0 1 1 0 3) 1 := by
+  simp only [l25IdealGens_one, x0_mon5, x1_mon5, x2_mon5, x3_mon5, x4_mon5,
+    MvPolynomial.monomial_pow, MvPolynomial.monomial_mul_monomial, mon5_smul, mon5_add,
+    one_pow, mul_one]
+
+private lemma l25Gen2_mon5 : l25IdealGens 2 =
+    monomial (mon5 2 2 0 1 0) 1 + monomial (mon5 1 0 2 2 0) 1 +
+    monomial (mon5 0 2 2 0 1) 1 + monomial (mon5 2 0 1 0 2) 1 +
+    monomial (mon5 0 1 0 2 2) 1 := by
+  simp only [l25IdealGens_two, x0_mon5, x1_mon5, x2_mon5, x3_mon5, x4_mon5,
+    MvPolynomial.monomial_pow, MvPolynomial.monomial_mul_monomial, mon5_smul, mon5_add,
+    one_pow, mul_one]
+
+private lemma l25Gen3_mon5 : l25IdealGens 3 =
+    monomial (mon5 2 1 2 0 0) 1 + monomial (mon5 0 2 1 2 0) 1 +
+    monomial (mon5 2 0 0 2 1) 1 + monomial (mon5 1 2 0 0 2) 1 +
+    monomial (mon5 0 0 2 1 2) 1 := by
+  simp only [l25IdealGens_three, x0_mon5, x1_mon5, x2_mon5, x3_mon5, x4_mon5,
+    MvPolynomial.monomial_pow, MvPolynomial.monomial_mul_monomial, mon5_smul, mon5_add,
+    one_pow, mul_one]
+
+private lemma l25Gen4_mon5 : l25IdealGens 4 =
+    monomial (mon5 1 3 1 0 0) 1 + monomial (mon5 0 1 3 1 0) 1 +
+    monomial (mon5 3 1 0 0 1) 1 + monomial (mon5 0 0 1 3 1) 1 +
+    monomial (mon5 1 0 0 1 3) 1 := by
+  simp only [l25IdealGens_four, x0_mon5, x1_mon5, x2_mon5, x3_mon5, x4_mon5,
+    MvPolynomial.monomial_pow, MvPolynomial.monomial_mul_monomial, mon5_smul, mon5_add,
+    one_pow, mul_one]
+
+private lemma l25Gen5_mon5 : l25IdealGens 5 =
+    monomial (mon5 5 0 0 0 0) 1 + monomial (mon5 0 5 0 0 0) 1 +
+    monomial (mon5 0 0 5 0 0) 1 + monomial (mon5 0 0 0 5 0) 1 +
+    monomial (mon5 0 0 0 0 5) 1 := by
+  simp only [l25IdealGens_five, x0_mon5, x1_mon5, x2_mon5, x3_mon5, x4_mon5,
+    MvPolynomial.monomial_pow, mon5_smul, one_pow]
+
+private lemma poly_coeff_add (p q : MvPolynomial (Fin 5) ℂ) (d : Fin 5 →₀ ℕ) :
+    (p + q).coeff d = p.coeff d + q.coeff d := by
+  simp
+
+private lemma l25IdealGens_coeff_distMon (j k : Fin 6) :
+    (l25IdealGens j).coeff (l25DistMon k) = if j = k then 1 else 0 := by
+  rcases fin6_cases j with rfl | rfl | rfl | rfl | rfl | rfl
+  · rw [l25Gen0_mon5]
+    rcases fin6_cases k with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp [l25DistMon, mon5_eq_iff]
+  · rw [l25Gen1_mon5]
+    rcases fin6_cases k with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp [l25DistMon, mon5_eq_iff]
+  · rw [l25Gen2_mon5]
+    rcases fin6_cases k with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp [l25DistMon, mon5_eq_iff]
+  · rw [l25Gen3_mon5]
+    rcases fin6_cases k with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp [l25DistMon, mon5_eq_iff]
+  · rw [l25Gen4_mon5]
+    rcases fin6_cases k with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp [l25DistMon, mon5_eq_iff]
+  · rw [l25Gen5_mon5]
+    rcases fin6_cases k with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp [l25DistMon, mon5_eq_iff]
+
+private noncomputable def l25DistProj : MvPolynomial (Fin 5) ℂ →ₗ[ℂ] (Fin 6 → ℂ) where
+  toFun f k := f.coeff (l25DistMon k)
+  map_add' f g := by ext k; simp
+  map_smul' c f := by ext k; simp
+
+private lemma l25DistProj_gen (j : Fin 6) : l25DistProj (l25IdealGens j) = Pi.single j 1 := by
+  ext k
+  simp [l25DistProj, l25IdealGens_coeff_distMon, Pi.single_apply, eq_comm]
+
+/-- The six quintic generators `l25IdealGens` are $\mathbb{C}$-linearly independent. -/
+theorem l25IdealGens_linearIndependent : LinearIndependent ℂ l25IdealGens := by
+  rw [Fintype.linearIndependent_iff]
+  intro c hc j
+  have hp := congrFun (congrArg l25DistProj hc) j
+  rw [map_sum, map_zero, Finset.sum_apply, Pi.zero_apply] at hp
+  simp only [map_smul, l25DistProj_gen, Pi.smul_apply, smul_eq_mul, Pi.single_apply] at hp
+  simpa using hp
+
+private lemma fin5_degree_eq_zero_iff {d : Fin 5 →₀ ℕ} : d.degree = 0 ↔ d = 0 := by
+  rw [Finsupp.degree_apply, Finset.sum_eq_zero_iff]
+  simp [DFunLike.ext_iff]
+
+private noncomputable def l25Deg5SubIdeal (W : Submodule ℂ (Fin 6 → ℂ)) :
+    Ideal (MvPolynomial (Fin 5) ℂ) where
+  carrier := {f | (∀ d : Fin 5 →₀ ℕ, d.degree < 5 → f.coeff d = 0) ∧ l25DistProj f ∈ W}
+  zero_mem' := ⟨fun d _ ↦ by simp, by simp⟩
+  add_mem' := fun ha hb ↦ ⟨fun d hd ↦ by simp [ha.1 d hd, hb.1 d hd],
+    by rw [map_add]; exact W.add_mem ha.2 hb.2⟩
+  smul_mem' := fun p {f} hf ↦ by
+    refine ⟨fun d hd ↦ ?_, ?_⟩
+    · rw [smul_eq_mul, MvPolynomial.coeff_mul]
+      refine Finset.sum_eq_zero fun x hx ↦ ?_
+      have hdeg : x.1.degree + x.2.degree = d.degree := by
+        rw [← map_add, Finset.mem_antidiagonal.mp hx]
+      rw [hf.1 x.2 (by omega), mul_zero]
+    · have hmul : l25DistProj (p * f) = p.coeff 0 • l25DistProj f := by
+        ext k
+        simp only [l25DistProj, LinearMap.coe_mk, AddHom.coe_mk, Pi.smul_apply, smul_eq_mul,
+          MvPolynomial.coeff_mul]
+        refine Finset.sum_eq_single (0, l25DistMon k) ?_ ?_
+        · intro x hx hne
+          have hdeg : x.1.degree + x.2.degree = 5 := by
+            rw [← map_add, Finset.mem_antidiagonal.mp hx, l25DistMon_degree]
+          have hx1 : x.1 ≠ 0 := fun hx0 ↦ hne <| Prod.ext hx0 <| by
+            have hadd := Finset.mem_antidiagonal.mp hx
+            rwa [hx0, zero_add] at hadd
+          have hpos : 0 < x.1.degree :=
+            Nat.pos_of_ne_zero (fun h0 ↦ hx1 (fin5_degree_eq_zero_iff.mp h0))
+          rw [hf.1 x.2 (by omega), mul_zero]
+        · intro hnot
+          exact absurd (Finset.mem_antidiagonal.mpr (zero_add _)) hnot
+      change l25DistProj (p * f) ∈ W
+      rw [hmul]
+      exact W.smul_mem _ hf.2
+
+/-- No generator among the six quintics lies in the ideal generated by the remaining five. -/
+theorem l25IdealGens_not_mem_span_ne (k : Fin 6) :
+    l25IdealGens k ∉ Ideal.span (l25IdealGens '' {j : Fin 6 | j ≠ k}) := by
+  let W : Submodule ℂ (Fin 6 → ℂ) :=
+    { carrier := {v | v k = 0}
+      zero_mem' := rfl
+      add_mem' := fun {a b} ha hb ↦ by change a k + b k = 0; rw [ha, hb, add_zero]
+      smul_mem' := fun c {v} hv ↦ by change c * v k = 0; rw [hv, mul_zero] }
+  have hle : Ideal.span (l25IdealGens '' {j : Fin 6 | j ≠ k}) ≤ l25Deg5SubIdeal W := by
+    rw [Ideal.span_le]
+    rintro _ ⟨j, hj, rfl⟩
+    refine ⟨fun d hd ↦ (l25IdealGens_isHomogeneous j).coeff_eq_zero hd.ne, ?_⟩
+    change l25DistProj (l25IdealGens j) k = 0
+    rw [l25DistProj_gen, Pi.single_apply, ite_eq_right_iff.mpr (fun h ↦ absurd h.symm hj)]
+  intro hmem
+  have h0 : l25DistProj (l25IdealGens k) k = 0 := (hle hmem).2
+  rw [l25DistProj_gen, Pi.single_eq_same] at h0
+  exact one_ne_zero h0
+
+/-- Any finite generating set of `l25Ideal` has cardinality at least $6$, so the six quintics
+form a minimal generating set of `l25Ideal`. -/
+theorem l25Ideal_min_gens_card (S : Finset (MvPolynomial (Fin 5) ℂ))
+    (hS : Ideal.span (S : Set (MvPolynomial (Fin 5) ℂ)) = l25Ideal) : 6 ≤ S.card := by
+  classical
+  let W : Submodule ℂ (Fin 6 → ℂ) := Submodule.span ℂ (l25DistProj '' (S : Set _))
+  have hle : l25Ideal ≤ l25Deg5SubIdeal W := by
+    rw [← hS, Ideal.span_le]
+    intro g hg
+    refine ⟨fun d hd ↦ l25Ideal_coeff_eq_zero_of_lt (hS ▸ Ideal.subset_span hg) hd,
+      Submodule.subset_span ⟨g, hg, rfl⟩⟩
+  have hW : W = ⊤ := by
+    rw [eq_top_iff]
+    intro v _
+    have hv : v = ∑ k : Fin 6, v k • Pi.single k (1 : ℂ) := by
+      ext j; simp [Finset.sum_apply, Pi.single_apply]
+    rw [hv]
+    refine Submodule.sum_mem W fun k _ ↦ W.smul_mem (v k) ?_
+    rw [← l25DistProj_gen k]
+    exact (hle (l25Ideal_def ▸ Ideal.subset_span ⟨k, rfl⟩)).2
+  have hrank : 6 = Module.finrank ℂ W := by
+    rw [hW, finrank_top, Module.finrank_fin_fun]
+  have hW_eq : W = Submodule.span ℂ (S.image l25DistProj : Set (Fin 6 → ℂ)) := by
+    simp [W, Finset.coe_image]
+  have hle_card : Module.finrank ℂ W ≤ (S.image l25DistProj).card := by
+    rw [(LinearEquiv.ofEq W _ hW_eq).finrank_eq]
+    simpa using finrank_span_le_card (R := ℂ) (S.image l25DistProj : Set (Fin 6 → ℂ))
+  exact (hrank.trans_le hle_card).trans Finset.card_image_le
+
+/-- Explicit homogeneous degree-$6$ polynomial vanishing on all $25$ lines of $\mathcal{L}_{25}$
+that does not lie in `l25Ideal`. -/
+noncomputable def l25ExtraSextic : MvPolynomial (Fin 5) ℂ :=
+  2 * X 0 * X 1 ^ 2 * X 2 * X 3 ^ 2 + X 1 * X 3 * X 4 ^ 4 +
+    X 0 ^ 2 * X 1 ^ 2 * X 4 ^ 2 - X 1 ^ 4 * X 2 * X 4 + 2 * X 0 ^ 3 * X 1 * X 2 ^ 2
+
+/-- Definitional unfolding of `l25ExtraSextic`. -/
+theorem l25ExtraSextic_def : l25ExtraSextic =
+    2 * X 0 * X 1 ^ 2 * X 2 * X 3 ^ 2 + X 1 * X 3 * X 4 ^ 4 +
+      X 0 ^ 2 * X 1 ^ 2 * X 4 ^ 2 - X 1 ^ 4 * X 2 * X 4 +
+      2 * X 0 ^ 3 * X 1 * X 2 ^ 2 := by rfl
+
+private lemma isHom6_mul3 {a b c : MvPolynomial (Fin 5) ℂ} {da db dc : ℕ}
+    (ha : a.IsHomogeneous da) (hb : b.IsHomogeneous db) (hc : c.IsHomogeneous dc)
+    (h : da + db + dc = 6) : (a * b * c).IsHomogeneous 6 :=
+  h ▸ (ha.mul hb).mul hc
+
+/-- `l25ExtraSextic` is homogeneous of degree $6$. -/
+theorem l25ExtraSextic_isHomogeneous : l25ExtraSextic.IsHomogeneous 6 := by
+  rw [l25ExtraSextic_def]
+  have h2 : (2 : MvPolynomial (Fin 5) ℂ).IsHomogeneous 0 := by
+    simpa [map_ofNat] using (isHomogeneous_C (Fin 5) (2 : ℂ))
+  have ht1 : (2 * X 0 * X 1 ^ 2 * X 2 * X 3 ^ 2 : MvPolynomial (Fin 5) ℂ).IsHomogeneous 6 :=
+    (show (0 + 1 + 2 + 1 + 2 = 6) from rfl) ▸
+      ((((h2.mul (x_isHom5 0)).mul (xpow_isHom5 1 2)).mul (x_isHom5 2)).mul (xpow_isHom5 3 2))
+  have ht2 : (X 1 * X 3 * X 4 ^ 4 : MvPolynomial (Fin 5) ℂ).IsHomogeneous 6 :=
+    isHom6_mul3 (x_isHom5 1) (x_isHom5 3) (xpow_isHom5 4 4) rfl
+  have ht3 : (X 0 ^ 2 * X 1 ^ 2 * X 4 ^ 2 : MvPolynomial (Fin 5) ℂ).IsHomogeneous 6 :=
+    isHom6_mul3 (xpow_isHom5 0 2) (xpow_isHom5 1 2) (xpow_isHom5 4 2) rfl
+  have ht4 : (X 1 ^ 4 * X 2 * X 4 : MvPolynomial (Fin 5) ℂ).IsHomogeneous 6 :=
+    isHom6_mul3 (xpow_isHom5 1 4) (x_isHom5 2) (x_isHom5 4) rfl
+  have ht5 : (2 * X 0 ^ 3 * X 1 * X 2 ^ 2 : MvPolynomial (Fin 5) ℂ).IsHomogeneous 6 :=
+    (show (0 + 3 + 1 + 2 = 6) from rfl) ▸
+      (((h2.mul (xpow_isHom5 0 3)).mul (x_isHom5 1)).mul (xpow_isHom5 2 2))
+  exact (((ht1.add ht2).add ht3).sub ht4).add ht5
+
+private lemma pow_fin5_add {s : ℂ} (hs : s ^ 5 = 1) (a b : Fin 5) :
+    s ^ (a + b).val = s ^ a.val * s ^ b.val := by
+  rw [Fin.val_add, ← pow_add]
+  conv_rhs => rw [← Nat.div_add_mod (a.val + b.val) 5, pow_add, pow_mul, hs, one_pow, one_mul]
+
+private lemma fin5_cases (k : Fin 5) :
+    k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 := by
+  fin_cases k <;> simp
+
+private lemma base_vec_eq (a b : ℂ) (k : Fin 5) :
+    a * l25BaseP₀ k + b * l25BaseP₁ k = ![0, a, b, -b, -a] k := by
+  rw [l25BaseP₀_eq, l25BaseP₁_eq]
+  fin_cases k <;> simp
+
+private lemma eval_extraSextic_base_shift (uk : Fin 5) (a b : ℂ) :
+    MvPolynomial.eval (fun i ↦ a * l25BaseP₀ (i - uk) + b * l25BaseP₁ (i - uk))
+      l25ExtraSextic = 0 := by
+  have hbase : (fun i : Fin 5 ↦ a * l25BaseP₀ (i - uk) + b * l25BaseP₁ (i - uk)) =
+      fun i ↦ ![0, a, b, -b, -a] (i - uk) := funext fun i ↦ base_vec_eq a b (i - uk)
+  rw [hbase]
+  rcases fin5_cases uk with rfl | rfl | rfl | rfl | rfl
+  · simp [l25ExtraSextic_def]; ring
+  · simp [l25ExtraSextic_def, show (0 - 1 : Fin 5) = 4 from rfl,
+      show (2 - 1 : Fin 5) = 1 from rfl, show (3 - 1 : Fin 5) = 2 from rfl,
+      show (4 - 1 : Fin 5) = 3 from rfl]
+  · simp [l25ExtraSextic_def, show (0 - 2 : Fin 5) = 3 from rfl,
+      show (1 - 2 : Fin 5) = 4 from rfl, show (3 - 2 : Fin 5) = 1 from rfl,
+      show (4 - 2 : Fin 5) = 2 from rfl]; ring
+  · simp [l25ExtraSextic_def, show (0 - 3 : Fin 5) = 2 from rfl,
+      show (1 - 3 : Fin 5) = 3 from rfl, show (2 - 3 : Fin 5) = 4 from rfl,
+      show (4 - 3 : Fin 5) = 1 from rfl]; ring
+  · simp [l25ExtraSextic_def, show (0 - 4 : Fin 5) = 1 from rfl,
+      show (1 - 4 : Fin 5) = 2 from rfl, show (2 - 4 : Fin 5) = 3 from rfl,
+      show (3 - 4 : Fin 5) = 4 from rfl]; ring
+
+/-- `l25ExtraSextic` vanishes identically on every line $\mathbf{L}_{u,v} \in \mathcal{L}_{25}$.
+-/
+theorem l25ExtraSextic_eval_eq_zero {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    {u v : ZMod 5} {w : Fin 5 → ℂ} (hw : w ∈ (l25Line t ht u v).coe.submodule) :
+    MvPolynomial.eval w l25ExtraSextic = 0 := by
+  rw [l25Line_def, ParamLine.mem_line_submodule_iff] at hw
+  obtain ⟨a, b, rfl⟩ := hw
+  let uk : Fin 5 := ⟨u.val, ZMod.val_lt u⟩
+  let s : ℂ := t ^ v.val
+  have ht5 : t ^ 5 = 1 := by linear_combination (t - 1) * ht
+  have hs5 : s ^ 5 = 1 := by dsimp [s]; rw [← pow_mul, mul_comm, pow_mul, ht5, one_pow]
+  let r : Fin 5 → ℂ := fun i ↦ a * l25BaseP₀ (i - uk) + b * l25BaseP₁ (i - uk)
+  have hw_eq : a • (l25ParamLine t ht u v).p₀ + b • (l25ParamLine t ht u v).p₁ =
+      fun i : Fin 5 ↦ s ^ (i - uk).val * r i := by
+    ext i
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, l25ParamLine_p₀, l25ParamLine_p₁]
+    dsimp [s, r]
+    rw [← pow_mul]
+    ring
+  rw [hw_eq]
+  let lam : ℂ := s ^ uk.val
+  have hlam : lam ≠ 0 := fun h ↦ by
+    have hpow : lam ^ 5 = 1 := by
+      dsimp [lam]; rw [← pow_mul, mul_comm, pow_mul, hs5, one_pow]
+    rw [h, zero_pow (by decide : 5 ≠ 0)] at hpow
+    exact zero_ne_one hpow
+  have hshift : ∀ i : Fin 5, lam * s ^ (i - uk).val = s ^ i.val := fun i ↦ by
+    dsimp [lam]; rw [← pow_fin5_add hs5 uk (i - uk), add_sub_cancel]
+  have hmul : lam ^ 6 * MvPolynomial.eval (fun i ↦ s ^ (i - uk).val * r i) l25ExtraSextic =
+      MvPolynomial.eval (fun i ↦ s ^ i.val * r i) l25ExtraSextic := by
+    have hs0 : s ^ (0 : Fin 5).val * r 0 = lam * (s ^ (0 - uk).val * r 0) := by
+      rw [← mul_assoc, hshift 0]
+    have hs1 : s ^ (1 : Fin 5).val * r 1 = lam * (s ^ (1 - uk).val * r 1) := by
+      rw [← mul_assoc, hshift 1]
+    have hs2 : s ^ (2 : Fin 5).val * r 2 = lam * (s ^ (2 - uk).val * r 2) := by
+      rw [← mul_assoc, hshift 2]
+    have hs3 : s ^ (3 : Fin 5).val * r 3 = lam * (s ^ (3 - uk).val * r 3) := by
+      rw [← mul_assoc, hshift 3]
+    have hs4 : s ^ (4 : Fin 5).val * r 4 = lam * (s ^ (4 - uk).val * r 4) := by
+      rw [← mul_assoc, hshift 4]
+    simp only [l25ExtraSextic_def, map_add, map_sub, map_mul, map_pow, map_ofNat, eval_X,
+      hs0, hs1, hs2, hs3, hs4]
+    ring
+  have heval_s : MvPolynomial.eval (fun i ↦ s ^ i.val * r i) l25ExtraSextic =
+      MvPolynomial.eval r l25ExtraSextic := by
+    simp only [l25ExtraSextic_def, map_add, map_sub, map_mul, map_pow, map_ofNat, eval_X]
+    simp only [Fin.val_zero, Fin.val_one, Fin.val_two, show (3 : Fin 5).val = 3 from rfl,
+      show (4 : Fin 5).val = 4 from rfl]
+    linear_combination
+      (2 * r 0 * r 1 ^ 2 * r 2 * r 3 ^ 2 * (s ^ 5 + 1)) * hs5 +
+      (r 1 * r 3 * r 4 ^ 4 * (s ^ 15 + s ^ 10 + s ^ 5 + 1)) * hs5 +
+      (r 0 ^ 2 * r 1 ^ 2 * r 4 ^ 2 * (s ^ 5 + 1)) * hs5 -
+      (r 1 ^ 4 * r 2 * r 4 * (s ^ 5 + 1)) * hs5 +
+      (2 * r 0 ^ 3 * r 1 * r 2 ^ 2) * hs5
+  have heval_r : MvPolynomial.eval r l25ExtraSextic = 0 := eval_extraSextic_base_shift uk a b
+  exact mul_left_cancel₀ (pow_ne_zero 6 hlam) (by rw [hmul, heval_s, heval_r, mul_zero])
+
+private noncomputable def wt5 (d : Fin 5 →₀ ℕ) : ZMod 5 :=
+  ∑ i : Fin 5, ((i : ℕ) : ZMod 5) * (d i : ZMod 5)
+
+private lemma wt5_add (a b : Fin 5 →₀ ℕ) : wt5 (a + b) = wt5 a + wt5 b := by
+  simp [wt5, mul_add, Finset.sum_add_distrib]
+
+private lemma wt5_mon5 (a b c d e : ℕ) :
+    wt5 (mon5 a b c d e) =
+      (b : ZMod 5) + 2 * (c : ZMod 5) + 3 * (d : ZMod 5) + 4 * (e : ZMod 5) := by
+  simp only [wt5, mon5, Fin.sum_univ_five, Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply]
+  simp
+
+private lemma coeff_monomial_zero_of_wt5 {s d : Fin 5 →₀ ℕ} (hs : wt5 s = 0) (hd : wt5 d ≠ 0) :
+    (monomial s (1 : ℂ)).coeff d = 0 := by
+  classical
+  rw [MvPolynomial.coeff_monomial, ite_eq_right_iff]
+  rintro rfl
+  exact absurd hs hd
+
+private lemma l25IdealGens_coeff_wt5_ne_zero (k : Fin 6) {d : Fin 5 →₀ ℕ} (hd : wt5 d ≠ 0) :
+    (l25IdealGens k).coeff d = 0 := by
+  have hc : ∀ s : Fin 5 →₀ ℕ, wt5 s = 0 → (monomial s (1 : ℂ)).coeff d = 0 :=
+    fun s hs ↦ coeff_monomial_zero_of_wt5 hs hd
+  have h0 : ∀ a b : ℂ, a = 0 → b = 0 → a + b = 0 := fun a b ha hb ↦ by rw [ha, hb, add_zero]
+  rcases fin6_cases k with rfl | rfl | rfl | rfl | rfl | rfl
+  · rw [l25Gen0_mon5]
+    exact hc _ (by rw [wt5_mon5]; decide)
+  · rw [l25Gen1_mon5]
+    simp only [poly_coeff_add]
+    repeat' (first | apply h0 | exact hc _ (by rw [wt5_mon5]; decide))
+  · rw [l25Gen2_mon5]
+    simp only [poly_coeff_add]
+    repeat' (first | apply h0 | exact hc _ (by rw [wt5_mon5]; decide))
+  · rw [l25Gen3_mon5]
+    simp only [poly_coeff_add]
+    repeat' (first | apply h0 | exact hc _ (by rw [wt5_mon5]; decide))
+  · rw [l25Gen4_mon5]
+    simp only [poly_coeff_add]
+    repeat' (first | apply h0 | exact hc _ (by rw [wt5_mon5]; decide))
+  · rw [l25Gen5_mon5]
+    simp only [poly_coeff_add]
+    repeat' (first | apply h0 | exact hc _ (by rw [wt5_mon5]; decide))
+
+private lemma two_eq_mon5 : (2 : MvPolynomial (Fin 5) ℂ) = monomial (mon5 0 0 0 0 0) 2 := by
+  have h0 : (0 : Fin 5 →₀ ℕ) = mon5 0 0 0 0 0 := by ext i; fin_cases i <;> simp [mon5]
+  rw [← h0, ← MvPolynomial.C_apply, map_ofNat]
+
+private lemma l25ExtraSextic_mon5 : l25ExtraSextic =
+    monomial (mon5 1 2 1 2 0) 2 + monomial (mon5 0 1 0 1 4) 1 +
+    monomial (mon5 2 2 0 0 2) 1 - monomial (mon5 0 4 1 0 1) 1 +
+    monomial (mon5 3 1 2 0 0) 2 := by
+  simp only [l25ExtraSextic_def, two_eq_mon5, x0_mon5, x1_mon5, x2_mon5, x3_mon5, x4_mon5,
+    MvPolynomial.monomial_pow, MvPolynomial.monomial_mul_monomial, mon5_smul, mon5_add,
+    one_pow, mul_one]
+
+/-- `l25ExtraSextic` does not belong to `l25Ideal`, showing that `l25Ideal` is strictly
+contained in the homogeneous vanishing ideal of $\mathcal{L}_{25}$ (`main.tex` L1542). -/
+theorem l25ExtraSextic_not_mem_l25Ideal : l25ExtraSextic ∉ l25Ideal := by
+  let target : Fin 5 →₀ ℕ := mon5 0 1 0 1 4
+  have htdeg : target.degree = 6 := by simp [target, mon5_degree]
+  have htwt : wt5 target = 0 := by
+    dsimp [target]; rw [wt5_mon5]; decide
+  let J : Ideal (MvPolynomial (Fin 5) ℂ) :=
+    { carrier := {f | (∀ d : Fin 5 →₀ ℕ, d.degree < 5 → f.coeff d = 0) ∧
+        (∀ d : Fin 5 →₀ ℕ, d.degree = 5 → wt5 d ≠ 0 → f.coeff d = 0) ∧
+        f.coeff target = 0}
+      zero_mem' := ⟨fun _ _ ↦ by simp, fun _ _ _ ↦ by simp, by simp⟩
+      add_mem' := fun ha hb ↦ ⟨fun d hd ↦ by simp [ha.1 d hd, hb.1 d hd],
+        fun d hd hw ↦ by simp [ha.2.1 d hd hw, hb.2.1 d hd hw],
+        by simp [ha.2.2, hb.2.2]⟩
+      smul_mem' := fun p {f} hf ↦ by
+        refine ⟨fun d hd ↦ ?_, fun d hd hw ↦ ?_, ?_⟩
+        · rw [smul_eq_mul, MvPolynomial.coeff_mul]
+          refine Finset.sum_eq_zero fun x hx ↦ ?_
+          have hdeg : x.1.degree + x.2.degree = d.degree := by
+            rw [← map_add, Finset.mem_antidiagonal.mp hx]
+          rw [hf.1 x.2 (by omega), mul_zero]
+        · rw [smul_eq_mul, MvPolynomial.coeff_mul]
+          refine Finset.sum_eq_zero fun x hx ↦ ?_
+          have hdeg : x.1.degree + x.2.degree = 5 := by
+            rw [← map_add, Finset.mem_antidiagonal.mp hx, hd]
+          by_cases hx1 : x.1 = 0
+          · have hx2 : x.2 = d := by
+              have := Finset.mem_antidiagonal.mp hx; rwa [hx1, zero_add] at this
+            rw [hx2, hf.2.1 d hd hw, mul_zero]
+          · have hpos : 0 < x.1.degree :=
+              Nat.pos_of_ne_zero fun h0 ↦ hx1 (fin5_degree_eq_zero_iff.mp h0)
+            rw [hf.1 x.2 (by omega), mul_zero]
+        · rw [smul_eq_mul, MvPolynomial.coeff_mul]
+          refine Finset.sum_eq_zero fun x hx ↦ ?_
+          have hsum : x.1 + x.2 = target := Finset.mem_antidiagonal.mp hx
+          have hdeg : x.1.degree + x.2.degree = 6 := by rw [← map_add, hsum, htdeg]
+          by_cases hx1 : x.1 = 0
+          · have hx2 : x.2 = target := by rwa [hx1, zero_add] at hsum
+            rw [hx2, hf.2.2, mul_zero]
+          · have hpos : 0 < x.1.degree :=
+              Nat.pos_of_ne_zero fun h0 ↦ hx1 (fin5_degree_eq_zero_iff.mp h0)
+            by_cases hx2lt : x.2.degree < 5
+            · rw [hf.1 x.2 hx2lt, mul_zero]
+            · have hx2_5 : x.2.degree = 5 := by omega
+              have hx1_1 : x.1.degree = 1 := by omega
+              have hx1_0 : x.1 0 = 0 := by
+                have hle : x.1 0 ≤ target 0 := by rw [← hsum]; exact Nat.le_add_right _ _
+                have ht0 : target 0 = 0 := by simp [target, mon5]
+                omega
+              have hsum1 : x.1 1 + x.1 2 + x.1 3 + x.1 4 = 1 := by
+                have hd1 : ∑ i : Fin 5, x.1 i = 1 := by
+                  rw [Finsupp.degree_apply] at hx1_1
+                  rw [← Finset.sum_subset (Finset.subset_univ x.1.support)
+                    (fun i _ hi ↦ Finsupp.notMem_support_iff.mp hi)]
+                  exact hx1_1
+                rw [Fin.sum_univ_five, hx1_0, zero_add] at hd1
+                omega
+              have hx1_wt : wt5 x.1 ≠ 0 := by
+                rw [wt5, Fin.sum_univ_five, hx1_0]
+                rcases (by omega :
+                    (x.1 1 = 1 ∧ x.1 2 = 0 ∧ x.1 3 = 0 ∧ x.1 4 = 0) ∨
+                    (x.1 1 = 0 ∧ x.1 2 = 1 ∧ x.1 3 = 0 ∧ x.1 4 = 0) ∨
+                    (x.1 1 = 0 ∧ x.1 2 = 0 ∧ x.1 3 = 1 ∧ x.1 4 = 0) ∨
+                    (x.1 1 = 0 ∧ x.1 2 = 0 ∧ x.1 3 = 0 ∧ x.1 4 = 1)) with
+                  ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ <;>
+                  · rw [h1, h2, h3, h4]; decide
+              have hx2_wt : wt5 x.2 ≠ 0 := fun h0 ↦ hx1_wt (by
+                have hwt : wt5 x.1 + wt5 x.2 = 0 := by rw [← wt5_add, hsum, htwt]
+                rw [h0, add_zero] at hwt; exact hwt)
+              rw [hf.2.1 x.2 hx2_5 hx2_wt, mul_zero] }
+  have hle : l25Ideal ≤ J := by
+    rw [l25Ideal_def, Ideal.span_le]
+    rintro _ ⟨k, rfl⟩
+    exact ⟨fun d hd ↦ (l25IdealGens_isHomogeneous k).coeff_eq_zero hd.ne,
+      fun d _ hw ↦ l25IdealGens_coeff_wt5_ne_zero k hw,
+      (l25IdealGens_isHomogeneous k).coeff_eq_zero (by rw [htdeg]; decide)⟩
+  intro hmem
+  have h0 : l25ExtraSextic.coeff target = 0 := (hle hmem).2.2
+  have h1 : l25ExtraSextic.coeff target = 1 := by
+    rw [l25ExtraSextic_mon5]
+    simp [target, mon5_eq_iff]
+  exact one_ne_zero (h1.symm.trans h0)
+
+end L25Ideal
+
+/-! ### The Hyperplane Groupoid $(\mathcal{L}_{25}, \Pi)$ and Infinite-Order Elements -/
+
+section L25Groupoid
+
+/-- The hyperplane configuration groupoid $(\mathcal{L}_{25}, \Pi)$ generated by projections
+inside the $30$ three-dimensional hyperplanes of $\mathcal{L}_{25}$. -/
+noncomputable def l25Groupoid (t : ℂ) (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    Subgroupoid (ProjLineP4 ℂ) :=
+  lineP4HyperplaneSubgroupoid (l25LineSet t ht) (l25HyperplaneSet t)
+
+/-- Definitional unfolding of `l25Groupoid`. -/
+theorem l25Groupoid_def (t : ℂ) (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    l25Groupoid t ht = lineP4HyperplaneSubgroupoid (l25LineSet t ht) (l25HyperplaneSet t) := by
+  rfl
+
+/-- The objects of `l25Groupoid t ht` are precisely the $25$ lines of $\mathcal{L}_{25}$. -/
+@[simp] theorem mem_l25Groupoid_objs_iff {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    (L : ProjLineP4 ℂ) : L ∈ (l25Groupoid t ht).objs ↔ L ∈ l25LineSet t ht := by
+  rw [l25Groupoid_def, mem_lineP4HyperplaneSubgroupoid_objs_iff]
+
+/-- Every configuration line $\mathbf{L}_{u,v}$ is an object of `l25Groupoid t ht`. -/
+theorem l25Line_mem_l25Groupoid_objs {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    (u v : ZMod 5) : l25Line t ht u v ∈ (l25Groupoid t ht).objs :=
+  (mem_l25Groupoid_objs_iff ht _).mpr ((mem_l25LineSet_iff ht _).mpr ⟨u, v, rfl⟩)
+
+/-- Every parametrized configuration line `(l25ParamLine t ht u v).line` is an object of
+`l25Groupoid t ht`. -/
+theorem l25ParamLine_mem_l25Groupoid_objs {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    (u v : ZMod 5) : (l25ParamLine t ht u v).line ∈ (l25Groupoid t ht).objs :=
+  (l25Line_def t ht u v) ▸ l25Line_mem_l25Groupoid_objs ht u v
+
+/-- The hyperplane groupoid $(\mathcal{L}_{25}, \Pi)$ is connected. -/
+theorem l25Groupoid_connected {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    IsConnectedGroupoid ↑(l25Groupoid t ht).objs := by
+  rw [isConnectedGroupoid_iff]
+  rintro ⟨U, hU⟩ ⟨W, hW⟩
+  rw [mem_l25Groupoid_objs_iff] at hU hW
+  by_cases hUW : U = W
+  · subst hUW; exact ⟨𝟙 _⟩
+  · obtain ⟨H, ⟨hHset, hUH, hWH⟩, _⟩ := existsUnique_l25Hyperplane_of_ne ht hU hW hUW
+    have hnot : ¬ ({L : ProjLineP4 ℂ | L ∈ l25LineSet t ht ∧ L.coe ≤ H} ⊆ {U, W}) := by
+      intro hsub
+      have hle := Set.ncard_le_ncard hsub ((Set.finite_singleton W).insert U)
+      rw [l25_incidence_thirty_five ht hHset] at hle
+      have h2 : ({U, W} : Set (ProjLineP4 ℂ)).ncard ≤ 2 :=
+        (Set.ncard_insert_le U {W}).trans (by simp)
+      omega
+    obtain ⟨V, ⟨hVL, hVH⟩, hVne⟩ := Set.not_subset.mp hnot
+    have hVU : U ≠ V := fun h ↦ hVne (Or.inl h.symm)
+    have hVW : V ≠ W := fun h ↦ hVne (Or.inr h)
+    obtain ⟨idx, rfl⟩ := (mem_l25HyperplaneSet_iff t H).mp hHset
+    have hT : Module.finrank ℂ (l25Hyperplane t idx).submodule = 4 := finrank_l25Hyperplane t idx
+    obtain ⟨u₁, v₁, rfl⟩ := (mem_l25LineSet_iff ht U).mp hU
+    obtain ⟨u₂, v₂, rfl⟩ := (mem_l25LineSet_iff ht V).mp hVL
+    obtain ⟨u₃, v₃, rfl⟩ := (mem_l25LineSet_iff ht W).mp hW
+    have hskew1 : AreSkew (l25Line t ht u₁ v₁) (l25Line t ht u₂ v₂) :=
+      l25Lines_pairwise_skew ht fun h ↦ hVU (by rcases Prod.mk.inj h with ⟨rfl, rfl⟩; rfl)
+    have hskew2 : AreSkew (l25Line t ht u₂ v₂) (l25Line t ht u₃ v₃) :=
+      l25Lines_pairwise_skew ht fun h ↦ hVW (by rcases Prod.mk.inj h with ⟨rfl, rfl⟩; rfl)
+    exact ⟨⟨lineP4ProjHom hT hUH hVH hWH hskew1 hskew2,
+      lineP4ProjHom_mem_hyperplaneSubgroupoid hU hVL hW
+        ((mem_l25HyperplaneSet_iff t _).mpr ⟨idx, rfl⟩) hT hUH hVH hWH hskew1 hskew2⟩⟩
+
+private noncomputable def l25Step {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    {u₁ v₁ u₂ v₂ u₃ v₃ : ZMod 5} (idx : L25HyperplaneIdx)
+    (h₁₂ : (u₁, v₁) ≠ (u₂, v₂)) (h₂₃ : (u₂, v₂) ≠ (u₃, v₃))
+    (h1 : (l25Line t ht u₁ v₁).coe ≤ l25Hyperplane t idx)
+    (h2 : (l25Line t ht u₂ v₂).coe ≤ l25Hyperplane t idx)
+    (h3 : (l25Line t ht u₃ v₃).coe ≤ l25Hyperplane t idx) :
+    (⟨(l25ParamLine t ht u₁ v₁).line, l25ParamLine_mem_l25Groupoid_objs ht u₁ v₁⟩ :
+      ↑(l25Groupoid t ht).objs) ⟶
+    ⟨(l25ParamLine t ht u₃ v₃).line, l25ParamLine_mem_l25Groupoid_objs ht u₃ v₃⟩ :=
+  let hT := finrank_l25Hyperplane t idx
+  let hU : (l25ParamLine t ht u₁ v₁).line.coe ≤ l25Hyperplane t idx :=
+    (l25Line_def t ht u₁ v₁) ▸ h1
+  let hV : (l25ParamLine t ht u₂ v₂).line.coe ≤ l25Hyperplane t idx :=
+    (l25Line_def t ht u₂ v₂) ▸ h2
+  let hW : (l25ParamLine t ht u₃ v₃).line.coe ≤ l25Hyperplane t idx :=
+    (l25Line_def t ht u₃ v₃) ▸ h3
+  let hUV : AreSkew (l25ParamLine t ht u₁ v₁).line (l25ParamLine t ht u₂ v₂).line :=
+    (l25Line_def t ht u₁ v₁) ▸ (l25Line_def t ht u₂ v₂) ▸ l25Lines_pairwise_skew ht h₁₂
+  let hVW : AreSkew (l25ParamLine t ht u₂ v₂).line (l25ParamLine t ht u₃ v₃).line :=
+    (l25Line_def t ht u₂ v₂) ▸ (l25Line_def t ht u₃ v₃) ▸ l25Lines_pairwise_skew ht h₂₃
+  ⟨lineP4ProjHom hT hU hV hW hUV hVW,
+    lineP4ProjHom_mem_hyperplaneSubgroupoid
+      ((mem_l25LineSet_iff ht _).mpr ⟨u₁, v₁, l25Line_def t ht u₁ v₁⟩)
+      ((mem_l25LineSet_iff ht _).mpr ⟨u₂, v₂, l25Line_def t ht u₂ v₂⟩)
+      ((mem_l25LineSet_iff ht _).mpr ⟨u₃, v₃, l25Line_def t ht u₃ v₃⟩)
+      ((mem_l25HyperplaneSet_iff t _).mpr ⟨idx, rfl⟩) hT hU hV hW hUV hVW⟩
+
+private lemma l25Step_homToPGL {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    {u₁ v₁ u₂ v₂ u₃ v₃ : ZMod 5} (idx : L25HyperplaneIdx)
+    (h₁₂ : (u₁, v₁) ≠ (u₂, v₂)) (h₂₃ : (u₂, v₂) ≠ (u₃, v₃))
+    (h1 : (l25Line t ht u₁ v₁).coe ≤ l25Hyperplane t idx)
+    (h2 : (l25Line t ht u₂ v₂).coe ≤ l25Hyperplane t idx)
+    (h3 : (l25Line t ht u₃ v₃).coe ≤ l25Hyperplane t idx)
+    (M : Matrix (Fin 2) (Fin 2) ℂ) (hM : M.det ≠ 0) (c₀ c₁ d₀ d₁ : ℂ)
+    (he0 : (l25ParamLine t ht u₁ v₁).p₀ -
+      (M 0 0 • (l25ParamLine t ht u₃ v₃).p₀ + M 1 0 • (l25ParamLine t ht u₃ v₃).p₁) =
+      c₀ • (l25ParamLine t ht u₂ v₂).p₀ + c₁ • (l25ParamLine t ht u₂ v₂).p₁)
+    (he1 : (l25ParamLine t ht u₁ v₁).p₁ -
+      (M 0 1 • (l25ParamLine t ht u₃ v₃).p₀ + M 1 1 • (l25ParamLine t ht u₃ v₃).p₁) =
+      d₀ • (l25ParamLine t ht u₂ v₂).p₀ + d₁ • (l25ParamLine t ht u₂ v₂).p₁) :
+    homToPGL (l25Step ht idx h₁₂ h₂₃ h1 h2 h3).1 = pglOfMat M hM :=
+  homToPGL_lineP4ProjHom_eq_pglOfMat _ _ _ _ _ _ M hM
+    ((l25ParamLine t ht u₂ v₂).mem_line_submodule_iff.mpr ⟨c₀, c₁, he0.symm⟩)
+    ((l25ParamLine t ht u₂ v₂).mem_line_submodule_iff.mpr ⟨d₀, d₁, he1.symm⟩)
+
+private lemma l25_root_pow5 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) : t ^ 5 = 1 := by
+  linear_combination (t - 1) * ht
+
+private lemma l25_root_ne0 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) : t ≠ 0 :=
+  fun h ↦ by rw [h] at ht; norm_num at ht
+
+private lemma l25_root_ne1 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) : t ≠ 1 :=
+  fun h ↦ by rw [h] at ht; norm_num at ht
+
+private lemma l25_p0_00 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 0 0).p₀ = ![0, 1, 0, 0, -1] := by
+  ext i; change (l25ParamLine t ht (((0 : Fin 5) : ℕ) : ZMod 5) 0).p₀ i = _
+  rw [l25ParamLine_p₀_cast ht]; fin_cases i <;> simp
+
+private lemma l25_p1_00 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 0 0).p₁ = ![0, 0, 1, -1, 0] := by
+  ext i; change (l25ParamLine t ht (((0 : Fin 5) : ℕ) : ZMod 5) 0).p₁ i = _
+  rw [l25ParamLine_p₁_cast ht]; fin_cases i <;> simp
+
+private lemma l25_p0_02 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 0 2).p₀ = ![0, t ^ 2, 0, 0, -(t ^ 3)] := by
+  ext i; change (l25ParamLine t ht (((0 : Fin 5) : ℕ) : ZMod 5) 2).p₀ i = _
+  rw [l25ParamLine_p₀_cast ht]
+  fin_cases i <;> simp [show (2 : ZMod 5).val = 2 from rfl,
+    show (4 * (2 : ZMod 5)).val = 3 from rfl]
+
+private lemma l25_p1_02 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 0 2).p₁ = ![0, 0, t ^ 4, -t, 0] := by
+  ext i; change (l25ParamLine t ht (((0 : Fin 5) : ℕ) : ZMod 5) 2).p₁ i = _
+  rw [l25ParamLine_p₁_cast ht]
+  fin_cases i <;> simp [show (2 * (2 : ZMod 5)).val = 4 from rfl,
+    show (3 * (2 : ZMod 5)).val = 1 from rfl]
+
+private lemma l25_p0_20 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 2 0).p₀ = ![0, -1, 0, 1, 0] := by
+  ext i; change (l25ParamLine t ht (((2 : Fin 5) : ℕ) : ZMod 5) 0).p₀ i = _
+  rw [l25ParamLine_p₀_cast ht]; fin_cases i <;> simp [Fin.neg_def]
+
+private lemma l25_p1_20 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 2 0).p₁ = ![-1, 0, 0, 0, 1] := by
+  ext i; change (l25ParamLine t ht (((2 : Fin 5) : ℕ) : ZMod 5) 0).p₁ i = _
+  rw [l25ParamLine_p₁_cast ht]; fin_cases i <;> simp [Fin.neg_def]
+
+private lemma l25_p0_22 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 2 2).p₀ = ![0, -(t ^ 3), 0, t ^ 2, 0] := by
+  ext i; change (l25ParamLine t ht (((2 : Fin 5) : ℕ) : ZMod 5) 2).p₀ i = _
+  rw [l25ParamLine_p₀_cast ht]
+  fin_cases i <;> simp [Fin.neg_def, show (2 : ZMod 5).val = 2 from rfl,
+    show (4 * (2 : ZMod 5)).val = 3 from rfl]
+
+private lemma l25_p1_22 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 2 2).p₁ = ![-t, 0, 0, 0, t ^ 4] := by
+  ext i; change (l25ParamLine t ht (((2 : Fin 5) : ℕ) : ZMod 5) 2).p₁ i = _
+  rw [l25ParamLine_p₁_cast ht]
+  fin_cases i <;> simp [Fin.neg_def, show (2 * (2 : ZMod 5)).val = 4 from rfl,
+    show (3 * (2 : ZMod 5)).val = 1 from rfl]
+
+private lemma l25_p0_30 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 3 0).p₀ = ![0, 0, -1, 0, 1] := by
+  ext i; change (l25ParamLine t ht (((3 : Fin 5) : ℕ) : ZMod 5) 0).p₀ i = _
+  rw [l25ParamLine_p₀_cast ht]; fin_cases i <;> simp [Fin.neg_def]
+
+private lemma l25_p1_30 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 3 0).p₁ = ![1, -1, 0, 0, 0] := by
+  ext i; change (l25ParamLine t ht (((3 : Fin 5) : ℕ) : ZMod 5) 0).p₁ i = _
+  rw [l25ParamLine_p₁_cast ht]; fin_cases i <;> simp [Fin.neg_def]
+
+private lemma l25_p0_32 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 3 2).p₀ = ![0, 0, -(t ^ 3), 0, t ^ 2] := by
+  ext i; change (l25ParamLine t ht (((3 : Fin 5) : ℕ) : ZMod 5) 2).p₀ i = _
+  rw [l25ParamLine_p₀_cast ht]
+  fin_cases i <;> simp [Fin.neg_def, show (2 : ZMod 5).val = 2 from rfl,
+    show (4 * (2 : ZMod 5)).val = 3 from rfl]
+
+private lemma l25_p1_32 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 3 2).p₁ = ![t ^ 4, -t, 0, 0, 0] := by
+  ext i; change (l25ParamLine t ht (((3 : Fin 5) : ℕ) : ZMod 5) 2).p₁ i = _
+  rw [l25ParamLine_p₁_cast ht]
+  fin_cases i <;> simp [Fin.neg_def, show (2 * (2 : ZMod 5)).val = 4 from rfl,
+    show (3 * (2 : ZMod 5)).val = 1 from rfl]
+
+private lemma l25_p0_33 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 3 3).p₀ = ![0, 0, -(t ^ 2), 0, t ^ 3] := by
+  ext i; change (l25ParamLine t ht (((3 : Fin 5) : ℕ) : ZMod 5) 3).p₀ i = _
+  rw [l25ParamLine_p₀_cast ht]
+  fin_cases i <;> simp [Fin.neg_def, show (3 : ZMod 5).val = 3 from rfl,
+    show (4 * (3 : ZMod 5)).val = 2 from rfl]
+
+private lemma l25_p1_33 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 3 3).p₁ = ![t, -(t ^ 4), 0, 0, 0] := by
+  ext i; change (l25ParamLine t ht (((3 : Fin 5) : ℕ) : ZMod 5) 3).p₁ i = _
+  rw [l25ParamLine_p₁_cast ht]
+  fin_cases i <;> simp [Fin.neg_def, show (2 * (3 : ZMod 5)).val = 1 from rfl,
+    show (3 * (3 : ZMod 5)).val = 4 from rfl]
+
+private lemma l25_p0_34 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 3 4).p₀ = ![0, 0, -t, 0, t ^ 4] := by
+  ext i; change (l25ParamLine t ht (((3 : Fin 5) : ℕ) : ZMod 5) 4).p₀ i = _
+  rw [l25ParamLine_p₀_cast ht]
+  fin_cases i <;> simp [Fin.neg_def, show (4 : ZMod 5).val = 4 from rfl,
+    show (4 * (4 : ZMod 5)).val = 1 from rfl]
+
+private lemma l25_p1_34 {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (l25ParamLine t ht 3 4).p₁ = ![t ^ 3, -(t ^ 2), 0, 0, 0] := by
+  ext i; change (l25ParamLine t ht (((3 : Fin 5) : ℕ) : ZMod 5) 4).p₁ i = _
+  rw [l25ParamLine_p₁_cast ht]
+  fin_cases i <;> simp [Fin.neg_def, show (2 * (4 : ZMod 5)).val = 3 from rfl,
+    show (3 * (4 : ZMod 5)).val = 2 from rfl]
+
+private noncomputable def l25Step1 (t : ℂ) (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (⟨(l25ParamLine t ht 0 0).line, l25ParamLine_mem_l25Groupoid_objs ht 0 0⟩ :
+      ↑(l25Groupoid t ht).objs) ⟶
+    ⟨(l25ParamLine t ht 2 2).line, l25ParamLine_mem_l25Groupoid_objs ht 2 2⟩ :=
+  l25Step ht (some 1, 0) (by decide) (by decide)
+    ((l25Line_le_l25Hyperplane_iff ht 0 0 (some 1, 0)).mpr (by decide))
+    ((l25Line_le_l25Hyperplane_iff ht 3 3 (some 1, 0)).mpr (by decide))
+    ((l25Line_le_l25Hyperplane_iff ht 2 2 (some 1, 0)).mpr (by decide))
+
+private noncomputable def l25Step2 (t : ℂ) (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (⟨(l25ParamLine t ht 2 2).line, l25ParamLine_mem_l25Groupoid_objs ht 2 2⟩ :
+      ↑(l25Groupoid t ht).objs) ⟶
+    ⟨(l25ParamLine t ht 0 2).line, l25ParamLine_mem_l25Groupoid_objs ht 0 2⟩ :=
+  l25Step ht (some 0, 2) (by decide) (by decide)
+    ((l25Line_le_l25Hyperplane_iff ht 2 2 (some 0, 2)).mpr (by decide))
+    ((l25Line_le_l25Hyperplane_iff ht 3 2 (some 0, 2)).mpr (by decide))
+    ((l25Line_le_l25Hyperplane_iff ht 0 2 (some 0, 2)).mpr (by decide))
+
+private noncomputable def l25Step3 (t : ℂ) (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (⟨(l25ParamLine t ht 0 2).line, l25ParamLine_mem_l25Groupoid_objs ht 0 2⟩ :
+      ↑(l25Groupoid t ht).objs) ⟶
+    ⟨(l25ParamLine t ht 2 0).line, l25ParamLine_mem_l25Groupoid_objs ht 2 0⟩ :=
+  l25Step ht (some 4, 2) (by decide) (by decide)
+    ((l25Line_le_l25Hyperplane_iff ht 0 2 (some 4, 2)).mpr (by decide))
+    ((l25Line_le_l25Hyperplane_iff ht 3 4 (some 4, 2)).mpr (by decide))
+    ((l25Line_le_l25Hyperplane_iff ht 2 0 (some 4, 2)).mpr (by decide))
+
+private noncomputable def l25Step4 (t : ℂ) (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (⟨(l25ParamLine t ht 2 0).line, l25ParamLine_mem_l25Groupoid_objs ht 2 0⟩ :
+      ↑(l25Groupoid t ht).objs) ⟶
+    ⟨(l25ParamLine t ht 0 0).line, l25ParamLine_mem_l25Groupoid_objs ht 0 0⟩ :=
+  l25Step ht (some 0, 0) (by decide) (by decide)
+    ((l25Line_le_l25Hyperplane_iff ht 2 0 (some 0, 0)).mpr (by decide))
+    ((l25Line_le_l25Hyperplane_iff ht 3 0 (some 0, 0)).mpr (by decide))
+    ((l25Line_le_l25Hyperplane_iff ht 0 0 (some 0, 0)).mpr (by decide))
+
+/-- Explicit $4$-step loop at $\mathbf{L}_{0,0}$ in `l25Groupoid t ht` along
+$\mathbf{L}_{0,0} \to \mathbf{L}_{2,2} \to \mathbf{L}_{0,2} \to \mathbf{L}_{2,0} \to
+\mathbf{L}_{0,0}$ with centres $\mathbf{L}_{3,3}, \mathbf{L}_{3,2}, \mathbf{L}_{3,4},
+\mathbf{L}_{3,0}$. -/
+noncomputable def l25ParabolicLoop (t : ℂ) (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    (⟨(l25ParamLine t ht 0 0).line, l25ParamLine_mem_l25Groupoid_objs ht 0 0⟩ :
+      ↑(l25Groupoid t ht).objs) ⟶
+    ⟨(l25ParamLine t ht 0 0).line, l25ParamLine_mem_l25Groupoid_objs ht 0 0⟩ :=
+  l25Step1 t ht ≫ l25Step2 t ht ≫ l25Step3 t ht ≫ l25Step4 t ht
+
+private lemma l25Step1_homToPGL {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    homToPGL (l25Step1 t ht).1 =
+      pglOfMat !![0, -(t ^ 3); -t, t ^ 2]
+        (by rw [Matrix.det_fin_two]; simp [l25_root_ne0 ht]) := by
+  have ht5 := l25_root_pow5 ht
+  refine l25Step_homToPGL ht (some 1, 0) _ _ _ _ _ _ _ 0 (-t) (-(t ^ 3)) (t ^ 2) ?_ ?_
+  · rw [l25_p0_00 ht, l25_p0_22 ht, l25_p1_22 ht, l25_p0_33 ht, l25_p1_33 ht]
+    ext i; fin_cases i <;> simp
+    · linear_combination -ht5
+    · linear_combination ht5
+  · rw [l25_p1_00 ht, l25_p0_22 ht, l25_p1_22 ht, l25_p0_33 ht, l25_p1_33 ht]
+    ext i; fin_cases i <;> simp
+    · ring
+    · linear_combination -ht5
+    · linear_combination ht5
+    · ring
+
+private lemma l25Step2_homToPGL {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    homToPGL (l25Step2 t ht).1 =
+      pglOfMat !![-t, -t; -t, 0]
+        (by rw [Matrix.det_fin_two]; simp [l25_root_ne0 ht]) := by
+  have ht5 := l25_root_pow5 ht
+  refine l25Step_homToPGL ht (some 0, 2) _ _ _ _ _ _ _ (-(t ^ 2)) 0 0 (-(t ^ 2)) ?_ ?_
+  · rw [l25_p0_22 ht, l25_p0_02 ht, l25_p1_02 ht, l25_p0_32 ht, l25_p1_32 ht]
+    ext i; fin_cases i <;> simp <;> ring
+  · rw [l25_p1_22 ht, l25_p0_02 ht, l25_p1_02 ht, l25_p0_32 ht, l25_p1_32 ht]
+    ext i; fin_cases i <;> simp
+    · linear_combination -t * ht5
+    · ring
+    · ring
+
+private lemma l25Step3_homToPGL {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    homToPGL (l25Step3 t ht).1 =
+      pglOfMat !![0, -t; -(t ^ 3), t ^ 2]
+        (by rw [Matrix.det_fin_two]; simp [l25_root_ne0 ht]) := by
+  have ht5 := l25_root_pow5 ht
+  refine l25Step_homToPGL ht (some 4, 2) _ _ _ _ _ _ _ 0 (-1) (-(t ^ 3)) (t ^ 4) ?_ ?_
+  · rw [l25_p0_02 ht, l25_p0_20 ht, l25_p1_20 ht, l25_p0_34 ht, l25_p1_34 ht]
+    ext i; fin_cases i <;> simp
+  · rw [l25_p1_02 ht, l25_p0_20 ht, l25_p1_20 ht, l25_p0_34 ht, l25_p1_34 ht]
+    ext i; fin_cases i <;> simp
+    · linear_combination -(t ^ 2) * ht5
+    · linear_combination -t * ht5
+    · ring
+    · linear_combination -(t ^ 2) * ht5
+
+private lemma l25Step4_homToPGL {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    homToPGL (l25Step4 t ht).1 =
+      pglOfMat !![-1, -1; -1, 0] (by rw [Matrix.det_fin_two]; norm_num) := by
+  refine l25Step_homToPGL ht (some 0, 0) _ _ _ _ _ _ _ (-1) 0 0 (-1) ?_ ?_
+  · rw [l25_p0_20 ht, l25_p0_00 ht, l25_p1_00 ht, l25_p0_30 ht, l25_p1_30 ht]
+    ext i; fin_cases i <;> simp
+  · rw [l25_p1_20 ht, l25_p0_00 ht, l25_p1_00 ht, l25_p0_30 ht, l25_p1_30 ht]
+    ext i; fin_cases i <;> simp
+
+/-- Exact $2 \times 2$ projective matrix of `l25ParabolicLoop t ht`. -/
+theorem l25ParabolicLoop_homToPGL {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    homToPGL (l25ParabolicLoop t ht).1 =
+      pglOfMat !![1, (1 - t) ^ 2; 0, 1] (by rw [Matrix.det_fin_two]; norm_num) := by
+  have ht5 := l25_root_pow5 ht
+  change homToPGL ((l25Step1 t ht).1 ≫ (l25Step2 t ht).1 ≫ (l25Step3 t ht).1 ≫
+    (l25Step4 t ht).1) = _
+  rw [homToPGL_comp, homToPGL_comp, homToPGL_comp, l25Step1_homToPGL, l25Step2_homToPGL,
+    l25Step3_homToPGL, l25Step4_homToPGL, pglOfMat_mul, pglOfMat_mul, pglOfMat_mul]
+  congr 1
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+  · linear_combination ht5
+  · linear_combination (t ^ 2 - 2 * t + 1) * ht5
+  · linear_combination ht5
+
+/-- In $\mathrm{PGL}(2, \mathbb{C})$, the parabolic loop `l25ParabolicLoop t ht` is conjugate to
+$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ (`main.tex` L1563). -/
+theorem l25ParabolicLoop_isConj_unipotent {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    IsConj (pglOfMat (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) ℂ)
+        (by rw [Matrix.det_fin_two]; norm_num))
+      (homToPGL (l25ParabolicLoop t ht).1) := by
+  have hne : (1 - t) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.mpr (Ne.symm (l25_root_ne1 ht)))
+  let C : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, (1 - t) ^ 2]
+  have hC : C.det ≠ 0 := by rw [Matrix.det_fin_two]; simpa [C] using hne
+  rw [isConj_comm, isConj_iff]
+  refine ⟨pglOfMat C hC, ?_⟩
+  rw [l25ParabolicLoop_homToPGL ht, mul_inv_eq_iff_eq_mul, pglOfMat_mul, pglOfMat_mul]
+  congr 1
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [C, Matrix.mul_apply, Fin.sum_univ_two]
+
+private lemma unipotent_mat_pow (b : ℂ) (n : ℕ) :
+    (!![1, b; 0, 1] : Matrix (Fin 2) (Fin 2) ℂ) ^ n = !![1, (n : ℂ) * b; 0, 1] := by
+  induction n with
+  | zero => ext i j; fin_cases i <;> fin_cases j <;> simp
+  | succ n ih =>
+    rw [pow_succ, ih]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+    ring
+
+private lemma not_isOfFinOrder_unipotent {b : ℂ} (hb : b ≠ 0) :
+    ¬ IsOfFinOrder (pglOfMat !![1, b; 0, 1] (by rw [Matrix.det_fin_two]; norm_num)) := by
+  rw [isOfFinOrder_iff_pow_eq_one]
+  rintro ⟨n, hn, hpow⟩
+  have hpow' : pglOfMat !![1, (n : ℂ) * b; 0, 1] (by rw [Matrix.det_fin_two]; norm_num) = 1 := by
+    rw [← hpow, pglOfMat_pow]
+    congr 1
+    exact (unipotent_mat_pow b n).symm
+  rw [pglOfMat_eq_one_iff] at hpow'
+  have h01 : (n : ℂ) * b = 0 := hpow'.1
+  rcases mul_eq_zero.mp h01 with hnc | hb0
+  · exact hn.ne' (Nat.cast_eq_zero.mp hnc)
+  · exact hb hb0
+
+/-- `l25ParabolicLoop t ht` has infinite order in the vertex group of `l25Groupoid t ht`
+at $\mathbf{L}_{0,0}$. -/
+theorem l25ParabolicLoop_not_isOfFinOrder {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    ¬ IsOfFinOrder (l25ParabolicLoop t ht) := by
+  intro hfin
+  have h1 : IsOfFinOrder (vertexGroupToPGL (l25ParamLine t ht 0 0)
+      (l25ParabolicLoop t ht).1) := by
+    let subHom : ((⟨(l25ParamLine t ht 0 0).line,
+        l25ParamLine_mem_l25Groupoid_objs ht 0 0⟩ : ↑(l25Groupoid t ht).objs) ⟶
+        ⟨(l25ParamLine t ht 0 0).line,
+          l25ParamLine_mem_l25Groupoid_objs ht 0 0⟩) →*
+        ((l25ParamLine t ht 0 0).line ⟶ (l25ParamLine t ht 0 0).line) :=
+      { toFun := Subtype.val
+        map_one' := rfl
+        map_mul' := fun _ _ ↦ rfl }
+    exact ((vertexGroupToPGL (l25ParamLine t ht 0 0)).comp subHom).isOfFinOrder hfin
+  rw [vertexGroupToPGL_apply, isOfFinOrder_inv_iff, l25ParabolicLoop_homToPGL ht] at h1
+  exact not_isOfFinOrder_unipotent (pow_ne_zero 2 (sub_ne_zero.mpr (Ne.symm (l25_root_ne1 ht)))) h1
+
+/-- Every vertex group $\mathrm{Aut}_{(\mathcal{L}_{25}, \Pi)}(L)$ contains an element of
+infinite order (`main.tex` L1563). -/
+theorem l25Groupoid_exists_infOrder {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    (L : ↑(l25Groupoid t ht).objs) : ∃ g : L ⟶ L, ¬ IsOfFinOrder g := by
+  obtain ⟨f⟩ := (isConnectedGroupoid_iff.mp (l25Groupoid_connected ht))
+    ⟨(l25ParamLine t ht 0 0).line, l25ParamLine_mem_l25Groupoid_objs ht 0 0⟩ L
+  let φ := Groupoid.vertexGroupIsomOfMap f
+  refine ⟨φ (l25ParabolicLoop t ht), fun hfin ↦ l25ParabolicLoop_not_isOfFinOrder ht ?_⟩
+  exact (Function.Injective.isOfFinOrder_iff (f := φ.toMonoidHom) φ.injective).mp hfin
+
+/-- At the base line $\mathbf{L}_{0,0}$, the vertex group of `l25Groupoid t ht` contains an
+element of infinite order. -/
+theorem l25Groupoid_exists_infOrder_base {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0) :
+    ∃ g : (⟨l25BaseLine t ht,
+        (mem_l25Groupoid_objs_iff ht _).mpr
+          ((mem_l25LineSet_iff ht _).mpr ⟨0, 0, (l25BaseLine_def t ht).symm⟩)⟩ :
+      ↑(l25Groupoid t ht).objs) ⟶
+      ⟨l25BaseLine t ht,
+        (mem_l25Groupoid_objs_iff ht _).mpr
+          ((mem_l25LineSet_iff ht _).mpr ⟨0, 0, (l25BaseLine_def t ht).symm⟩)⟩,
+      ¬ IsOfFinOrder g :=
+  l25Groupoid_exists_infOrder ht _
+
+/-- Every vertex group $\mathrm{Aut}_{(\mathcal{L}_{25}, \Pi)}(L)$ of the $\mathcal{L}_{25}$
+hyperplane groupoid is infinite. -/
+theorem l25Groupoid_vertexGroup_infinite {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    (L : ↑(l25Groupoid t ht).objs) : Infinite (L ⟶ L) := by
+  refine not_finite_iff_infinite.mp fun _ ↦ ?_
+  obtain ⟨g, hg⟩ := l25Groupoid_exists_infOrder ht L
+  exact hg (isOfFinOrder_of_finite g)
+
+/-- Every `projP4VertexGroup` of the $\mathcal{L}_{25}$ hyperplane configuration is infinite. -/
+theorem l25Groupoid_projP4VertexGroup_infinite {t : ℂ} (ht : t ^ 4 + t ^ 3 + t ^ 2 + t + 1 = 0)
+    {L : ProjLineP4 ℂ} (hL : L ∈ l25LineSet t ht) :
+    Infinite (projP4VertexGroup (l25LineSet t ht) (l25HyperplaneSet t) hL) := by
+  have hL' : L ∈ (l25Groupoid t ht).objs := (mem_l25Groupoid_objs_iff ht L).mpr hL
+  let e : ((⟨L, hL'⟩ : ↑(l25Groupoid t ht).objs) ⟶ ⟨L, hL'⟩) ≃
+      projP4VertexGroup (l25LineSet t ht) (l25HyperplaneSet t) hL :=
+    { toFun := fun g ↦ ⟨g.1, g.2⟩
+      invFun := fun g ↦ ⟨g.1, g.2⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
+  exact e.infinite_iff.mp (l25Groupoid_vertexGroup_infinite ht ⟨L, hL'⟩)
+
+end L25Groupoid
+
+end Papers.arxiv_2511_05454

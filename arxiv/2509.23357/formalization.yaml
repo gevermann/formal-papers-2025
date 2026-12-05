@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.23357"
+  description: "Lean 4 formalization of \"Landing with the Score: Riemannian Optimization through Denoising\" (arXiv:2509.23357)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Landing with the Score: Riemannian Optimization through Denoising"
+    authors:
+      - "Andrey Kharitenko"
+      - "Zebang Shen"
+      - "Riccardo de Santi"
+      - "Niao He"
+      - "Florian Doerfler"
+    id: "https://arxiv.org/abs/2509.23357"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2509.23357"
+    source_category: "arxiv"
+    arxiv: "2509.23357"
+    arxiv_version: "v2"
+    submitted_date: "2026-02-28"
+    updated_date: "2026-03-03"
+    venue: "arXiv cs.LG (2026)"
+    note: "source_tarball_sha256=761b72094d2cb42f9daca6cf1304f4fd88c5c9cc5b2e8b4ab0a53ca3aba5bdfe"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.OC"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

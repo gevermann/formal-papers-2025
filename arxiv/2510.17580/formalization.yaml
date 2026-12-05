@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.17580"
+  description: "Lean 4 formalization of \"Numerical Error Analysis of the Poisson Equation under RHS Inaccuracies in Particle-in-Cell Simulations\" (arXiv:2510.17580)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Numerical Error Analysis of the Poisson Equation under RHS Inaccuracies in Particle-in-Cell Simulations"
+    authors:
+      - "Kai Zhang"
+      - "Xiao Tao"
+      - "Weizong Wang"
+      - "Bijiao He"
+    id: "https://arxiv.org/abs/2510.17580"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.17580"
+    source_category: "arxiv"
+    arxiv: "2510.17580"
+    arxiv_version: "v1"
+    note: "source_tarball_sha256=9b92a3ce2724416312de980539c4105ee8d77ed708e3e4f4381f0f56901e6dba"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

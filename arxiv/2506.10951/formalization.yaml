@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.10951"
+  description: "Lean 4 formalization of Frédéric Mynard's \"On (pre)-approach spaces within convergence approach spaces\" (arXiv:2506.10951v1), covering convergence spaces, pre-approach spaces, convergence approach spaces over the multiplicative unit-interval quantale, closure functions and the approach reflection, and pointfree convergence-frame characterizations.\n"
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On (pre)-approach spaces within convergence approach spaces"
+    authors:
+      - "Frédéric Mynard"
+    id: "arXiv:2506.10951v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.10951"
+    source_category: "arxiv"
+    arxiv: "2506.10951"
+    arxiv_version: "v1"
+    note: "Adapted (AI-generated Lean 4 formalization) from Frédéric Mynard, \"On (pre)-approach spaces within convergence approach spaces\", https://arxiv.org/abs/2506.10951 (arXiv:2506.10951v1, 2025-06-12), copyright (c) 2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://creativecommons.org/licenses/by/4.0/legalcode), provided as-is without warranties (Section 5 of CC BY 4.0); no endorsement implied.\n"
+
+classification:
+  arxiv:
+    - "math.GN"
+  msc2020:
+    - "54A20"
+    - "18F99"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "full-paper-with-repaired-discrepancies"
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified with zero sorry under standard Lean axioms."

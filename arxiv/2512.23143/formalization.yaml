@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.23143"
+  description: "Lean 4 formalization of \"$x$ Plays Pokemon, for Almost-Every $x$\" (arXiv:2512.23143)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "$x$ Plays Pokemon, for Almost-Every $x$"
+    authors:
+      - "C. Evans Hedges"
+    id: "https://arxiv.org/abs/2512.23143"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.23143"
+    source_category: "arxiv"
+    arxiv: "2512.23143"
+    arxiv_version: "v1"
+    submitted_date: "2025-12-29"
+    updated_date: "2025-12-30"
+    venue: "arXiv math.HO (2025)"
+
+classification:
+  arxiv:
+    - "math.HO"
+    - "cs.FL"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (zero megatheorems)."

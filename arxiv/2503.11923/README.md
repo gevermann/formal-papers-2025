@@ -1,0 +1,71 @@
+# Bikernels by Monochromatic Paths (`arXiv:2503.11923v1`)
+
+Lean 4 formalization of *Bikernels by monochromatic paths* (`arXiv:2503.11923v1`, `main.tex`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), inside `namespace Papers.arxiv_2503_11923`.
+
+## Source & Attribution
+
+- **Title**: *Bikernels by monochromatic paths*
+- **Author(s)**: Dennis J. Diaz-Diaz, Isaías F. de-la-Fuente-Jimenez, Teresa I. Hoekstra-Mendoza, Miguel E. Licona-Velázquez, Victoria Terrones-Segura
+- **Copyright**: Copyright © 2025 Dennis J. Diaz-Diaz, Isaías F. de-la-Fuente-Jimenez, Teresa I. Hoekstra-Mendoza, Miguel E. Licona-Velázquez, Victoria Terrones-Segura (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2503.11923 (`arXiv:2503.11923v1`); arXiv math.CO (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Formalization Notes
+
+- Every compiled mathematical definition, lemma, proposition, theorem, corollary, remark, and mathematical figure in `arXiv:2503.11923v1` is formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on shared `Mathlib`, `TauCeti`, and `PaperLib` digraph and double-category carriers (`Digraph`, `Digraph.orientedPath`, `Digraph.directedCycle`, `Digraph.boxProd`, `Digraph.IsOrientedTree`, `Digraph.IsAcyclic`, `Digraph.SCC`, `Digraph.IsTournament`, `CategoryTheory.Category`, `CategoryTheory.StrictDoubleCategory`).
+- **Repaired star-decomposition characterization**: Definition 6 (`main.tex:381`) includes the degree equality `d_G(v_i) = |A(S_{v_i})|`, under which Theorem 6 and Corollary 3 fail for adjacent star centers. The formalization proves a 5-vertex oriented tree counterexample (`starDecompCounterexample_not_hasStrictDegreeStarDecomposition`) and proves both Theorem 6 and Corollary 3 under the repaired star-decomposition predicate `HasStarDecomposition` (with Corollary 3 stated for `BK`-colorability `IsBKColorable T` of an uncolored oriented tree). See [Formalization Notes](#formalization-notes).
+- **Augmentations in double categories**: Section 2 formalizes both the intended unique-pair reading (`IsUniquePairAugmentation`, under which the augmentation set `A` itself is a bikernel for nonempty strict double categories) and the literal reading (`IsLiteralAugmentation`, under which any nonempty `A` yields a singleton bikernel while `A` itself need not be independent when `2 ≤ |A|`). See [Formalization Notes](#formalization-notes).
+- **Standing graph-theory conventions**: Finiteness (`[Finite V]` / `[Fintype V]`) and vertex-set nonemptiness (`[Nonempty V]`, where needed so a nonempty bikernel can exist) are included explicitly as standing hypotheses in Lemma 3, Theorem 5, Theorem 6, Theorem 8, and Theorem 10, and directed cycles with a non-consecutive chord are formalized on `Fin n` with `4 ≤ n`.
+- **Figures**: Mathematical Figures 1 (`fig1Digraph`), 3 (`noBikernelFig3Digraph`), 4 (`fig4Digraph`), 5 (`fig5Digraph`), the 4-vertex tournament in the proof of Theorem 7 (`tourFin4`), the three chord-case panels of Figure 6 (`fig6Panel1Digraph`–`fig6Panel3Digraph`), and the square diagram of Definition 8 are formalized and verified. Figure 2 (`corazon.pdf`, an informal biological illustration of blood circulation) contains no mathematical claim and is omitted.
+
+## Module Map
+
+| Module | Contents |
+| :--- | :--- |
+| [Basic.lean](Papers/arxiv_2503_11923/Basic.lean) | `ArcColor`, `BicoloredDigraph`, monochromatic paths, Definition 1 (`IsBikernel`, `HasBikernel`), `IsBKColorable`, Definitions 2–3 (colored degrees, `IsSink`, `IsSource`, `IsOneSink`, `IsTwoSource`, `IsCritical`, `IsSupercritical`), Lemma 1, and Figure 1 and Figure 3 witnesses. |
+| [PathsCyclesProducts.lean](Papers/arxiv_2503_11923/PathsCyclesProducts.lean) | Proposition 1 for directed paths, Lemma 2 for directed cycles, and Remark 1 + Theorem 1 for `(2, 2)`-regular bicolored digraphs. |
+| [CartesianProducts.lean](Papers/arxiv_2503_11923/CartesianProducts.lean) | Definition 4 (`BicoloredDigraph.boxProd`, `bicoloredBoxProdPi`), Theorem 2, Figure 4, Theorem 3, Corollary 1, and Theorem 4. |
+| [AcyclicAndStars.lean](Papers/arxiv_2503_11923/AcyclicAndStars.lean) | Lemma 3, Theorem 5, Corollary 2, Definition 6 (`IsStarCenteredAt`, `HasStarDecomposition`, `HasStrictDegreeStarDecomposition`), repaired Theorem 6 and Corollary 3, `starDecompCounterexample` disproof, and Figure 5 witness. |
+| [TournamentsAndCyclicClasses.lean](Papers/arxiv_2503_11923/TournamentsAndCyclicClasses.lean) | Theorem 7 for strongly connected tournaments on `4 ≤ |V|` (with `tourFin4` witness and `n = 3` sharpness), cyclic classes and partial orders (`SameMonoSCC`, `SameDigraphSCC`, `maxColor1SCCs`, `minColor2SCCs`), and Theorem 8. |
+| [ChordedCycles.lean](Papers/arxiv_2503_11923/ChordedCycles.lean) | `IsChordedCycle`, `baseCycleDigraph`, Lemmas 4–6, Theorem 9 (`hasBikernel_iff_chordedCycleCond`), and Figure 6 witnesses. |
+| [DoubleCategories.lean](Papers/arxiv_2503_11923/DoubleCategories.lean) | Definition 7 (`catToDigraph`, `BicoloredDigraph.Hom`, `BiGra`), Definition 8 (`HorCat`, `HorSqObj`, `VerSqObj`, `strictDoubleToBicoloredDigraph`), Definition 9 (`IsUniquePairAugmentation`, `IsPointedAugmentation`, `IsLiteralAugmentation`), Theorem 10, and separation witnesses on `SquareDouble`. |
+
+## Source Correspondence
+
+| Source Item (`main.tex`) | Primary Lean Declaration(s) |
+| :--- | :--- |
+| Def. 1 (L79–86) | `BicoloredDigraph.IsBikernel`, `BicoloredDigraph.HasBikernel` |
+| Fig. 1 (L90–133) | `fig1Digraph_isProperlyBicolored_and_isBikernel` |
+| Fig. 3 (L151–156) | `noBikernelFig3Digraph_isKernelByMonochromaticPaths`, `noBikernelFig3Digraph_not_hasBikernel` |
+| Defs. 2–3 & Lemma 1 (L183–223) | `outDegreeColor`, `inDegreeColor`, `IsOneSink`, `IsTwoSource`, `IsBikernel.mem_of_isOneSink`, `IsBikernel.mem_of_isTwoSource`, `IsBikernel.mem_of_isCritical` |
+| Prop. 1 (L225–239) | `orientedPath_hasBikernel_iff`, `orientedPath_hasBikernel_iff_of_iso` |
+| Lemma 2 (L240–247) | `directedCycle_existsUnique_bikernel_iff`, `directedCycle_existsUnique_bikernel_iff_length_le_two_of_iso` |
+| Remark 1 (L249–255) & Thm. 1 (L257–262) | `IsDisjointCycleDecomp`, `regular_existsUnique_oneFactor_and_cycle_decomp`, `isBikernel_existsUnique_mem_cycle_of_regular`, `cycleDecomp_eq_of_isOneFactor_of_hasBikernel`, `permCycleCount_eq_of_regular_of_hasBikernel` |
+| Def. 4 (L274–284) & Thm. 2 (L285–294) | `BicoloredDigraph.boxProd`, `bicoloredBoxProdPi`, `BicoloredDigraph.IsBikernel.boxProd`, `BicoloredDigraph.HasBikernel.bicoloredBoxProdPi` |
+| Fig. 4 (L298–303) | `monochromaticCycle_boxProd_isBikernel`, `fig4Digraph_isProperlyBicolored_and_isBikernel` |
+| Thm. 3 (L306–315) | `orientedPath_bicoloredBoxProdPi_hasBikernel_iff`, `orientedPath_boxProd_hasBikernel_iff_of_iso` |
+| Cor. 1 (L318–320) & Thm. 4 (L322–334) | `monochromaticCycle_boxProd_hasBikernel_iff_of_iso`, `directedCycle_boxProd_hasBikernel_iff_of_iso` |
+| Lemma 3 (L342–349) | `BicoloredDigraph.exists_isOneSink_isMonochromaticPathFromTo`, `BicoloredDigraph.exists_isTwoSource_isMonochromaticPathFromTo` |
+| Thm. 5 (L351–367) & Cor. 2 (L370–372) | `BicoloredDigraph.existsUnique_isBikernel_iff_forall_isCritical_isSupercritical`, `BicoloredDigraph.existsUnique_isBikernel_iff_forall_isCritical_isSupercritical_of_isOrientedTree` |
+| Def. 5 (L374–376), Def. 6 (L379–385), Fig. 5 (L387–392), Thm. 6 (L394–405), Cor. 3 (L408–410) | `BicoloredDigraph.IsBKColorable`, `IsStarCenteredAt`, `HasStarDecomposition`, `HasStrictDegreeStarDecomposition`, `fig5Digraph_hasStrictDegreeStarDecomposition`, `isBKColorable_iff_hasStarDecomposition_of_isAcyclic`, `isBKColorable_iff_hasStarDecomposition_of_isOrientedTree`, `starDecompCounterexample_not_hasStrictDegreeStarDecomposition` |
+| Thm. 7 (L412–437) | `isBKColorable_tourFin4`, `not_isBKColorable_directedCycle_three`, `isBKColorable_iff_isStronglyConnected_of_isTournament` |
+| Cyclic classes & Thm. 8 (L440–481) | `BicoloredDigraph.SameMonoSCC`, `BicoloredDigraph.maxColor1SCCs`, `BicoloredDigraph.minColor2SCCs`, `BicoloredDigraph.hasBikernel_iff_exists_equiv_cyclicClasses` |
+| Lemmas 4–6 (L486–523) | `mem_bikernel_of_cycle_one_two`, `no_baseMono4_of_hasBikernel`, `unique_baseMono3_and_mem_chord_of_hasBikernel` |
+| Thm. 9 & Fig. 6 (L526–627) | `hasBikernel_iff_chordedCycleCond`, `fig6Panel1Digraph_witness`, `fig6Panel2Digraph_witness`, `fig6Panel3Digraph_witness` |
+| Def. 7 (L632–643) | `catToDigraph`, `BicoloredDigraph.Hom`, `BiGra`, `instCategoryBiGra` |
+| Def. 8 (L645–667) | `HorCat`, `HorSqObj`, `VerSqObj`, `strictDouble_four_categories`, `strictDoubleToBicoloredDigraph` |
+| Def. 9 (L670–676) & Thm. 10 (L678–684) | `IsUniquePairAugmentation`, `IsPointedAugmentation`, `IsLiteralAugmentation`, `IsUniquePairAugmentation.isBikernel`, `IsLiteralAugmentation.hasBikernel` |
+
+## Formalization Notes
+
+1. **Degree-equality constraint in star decompositions (Definition 6, Theorem 6, and Corollary 3; `main.tex:381, 395, 409`, `arXiv:2503.11923v1`)**
+   - *Statement discrepancy*: Definition 6 defines a star decomposition of a digraph `G` as a set of directed stars `{S_{v_1}, ..., S_{v_k}}` whose arc sets partition `A(G)` and simultaneously requires `d_G(v_i) = |A(S_{v_i})| ≥ 2` for each center `v_i`. Whenever two star centers `v_i` and `v_j` are joined by an arc in `G`, that arc can belong to at most one of `A(S_{v_i})` or `A(S_{v_j})`, forcing `|A(S)| < d_G(c)` for the other center. Under this literal condition (`HasStrictDegreeStarDecomposition`), both Theorem 6 (for finite nonempty acyclic digraphs) and Corollary 3 (for finite oriented trees) fail.
+   - *Counterexample*: The 5-vertex oriented tree `starDecompCounterexample` (`0 → 1 → 2 → 3`, `4 → 2`, formalized in [AcyclicAndStars.lean](Papers/arxiv_2503_11923/AcyclicAndStars.lean)) satisfies `starDecompCounterexample_isOrientedTree` and `starDecompCounterexample_isBKColorable` (coloring `(0, 1)` and `(4, 2)` with color `2` and `(1, 2)` and `(2, 3)` with color `1`, giving bikernel `{0, 3, 4}`), yet `starDecompCounterexample_not_hasStrictDegreeStarDecomposition` proves that no `HasStrictDegreeStarDecomposition` exists (since vertices `1` and `2` must be the two star centers and share arc `(1, 2)`, leaving at most `2` arcs for the star at `2` whereas `d(2) = 3`).
+   - *Repair*: Dropping the extra degree constraint `d_G(v_i) = |A(S_{v_i})|` (`HasStarDecomposition`) restores both Theorem 6 (`isBKColorable_iff_hasStarDecomposition_of_isAcyclic`) and Corollary 3 (`isBKColorable_iff_hasStarDecomposition_of_isOrientedTree`), matching the explicit star construction `A(S_v) = {(u, v) : u ∈ N_2^-(v)} ∪ {(v, u) : u ∈ N_1^+(v)}` given in the paper's proof (`main.tex:404`).
+   - *Additional wording slip in Corollary 3*: `main.tex:409` states *"Let T be a directed tree, then T has a bikernel if and only if T has a decomposition in stars"*, omitting the `BK`-colorability phrasing from Theorem 6 immediately above it (`T` is uncolored). The formalization states `isBKColorable_iff_hasStarDecomposition_of_isOrientedTree` in terms of `BicoloredDigraph.IsBKColorable T`.
+
+2. **Augmentation quantifiers and informal color-label swap (Definition 9 and Theorem 10; `main.tex:670–684`, `arXiv:2503.11923v1`)**
+   - *Statement discrepancy*: Definition 9 (`main.tex:670–674`) states that an augmentation `A` of a double category `D` satisfies: for every object `d` of `D` and `a, a' ∈ A`, there exists a unique morphism `a → d` in `Hor(D)` and a unique morphism `d → a'` in `Ver(D)`. Under this literal universal quantification over `a, a' ∈ A` (`IsLiteralAugmentation` in [DoubleCategories.lean](Papers/arxiv_2503_11923/DoubleCategories.lean)), Theorem 10's existence statement remains true whenever `A.Nonempty` (via any singleton `{a₀} ⊆ A`, proved in `IsLiteralAugmentation.hasBikernel`), whereas the proof's claim (`main.tex:683`) that `A` itself is a bikernel fails whenever `2 ≤ |A|` (`IsLiteralAugmentation.not_isBikernel_of_nontrivial`, separated on `SquareDouble Indiscrete2` in `squareDouble_indiscrete2_separation`). Under the intended unique-pair quantifier order (`IsUniquePairAugmentation`: for every `d`, there is a unique pair `(a, M)` with `a ∈ A`, `M : Pro a d` and a unique pair `(a', u)` with `a' ∈ A`, `u : d ⟶ a'`), `A` itself is a bikernel for every nonempty strict double category (`IsUniquePairAugmentation.isBikernel`), even when `2 ≤ |A|` (`squareDouble_discrete2_uniquePairAugmentation_and_isBikernel`). Both variants require nonemptiness (`squareDouble_poset2_not_hasBikernel`, `squareDouble_empty_uniquePairAugmentation_not_hasBikernel`).
+   - *Informal prose slip*: In the explanatory paragraph between Definition 9 and Theorem 10 (`main.tex:675`), the words *"color two"* and *"color one"* are swapped relative to Definition 1 (`main.tex:83–84`) and the proof of Theorem 10 (`main.tex:683`). The formalization aligns color `1` (absorbent) with vertical morphisms and color `2` (dominant) with horizontal proarrows, matching Definition 1, Definition 8, and the proof of Theorem 10.

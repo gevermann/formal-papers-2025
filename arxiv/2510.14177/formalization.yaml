@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.14177"
+  description: "Lean 4 formalization of \"Reconstruction of the non-linear wave at a buoy from shoreline data and applications to the tsunami inverse problem for piece-wise sloping bathymetry\" (arXiv:2510.14177)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reconstruction of the non-linear wave at a buoy from shoreline data and applications to the tsunami inverse problem for piece-wise sloping bathymetry"
+    authors:
+      - "Oleksandr Bobrovnikov"
+      - "Madison Jones"
+      - "Shriya Prasanna"
+      - "Josiah Smith"
+      - "Alexei Rybkin"
+      - "Efim Pelinovsky"
+    id: "https://arxiv.org/abs/2510.14177"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2510.14177"
+    source_category: "arxiv"
+    arxiv: "2510.14177"
+    arxiv_version: "v2"
+    submitted_date: "2026-02-16"
+    updated_date: "2026-02-18"
+    note: "source_tarball_sha256=8d661c6e85314cd0b817340fa3659089182b2c6a9279c138d7ad96dd077f7591"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

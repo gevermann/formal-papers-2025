@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.03996"
+  description: "Lean 4 formalization of \"On the Semidefinite Representability of Continuous Quadratic Submodular Minimization With Applications to Pricing and Moment Problems\" (arXiv:2504.03996)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Semidefinite Representability of Continuous Quadratic Submodular Minimization With Applications to Pricing and Moment Problems"
+    authors:
+      - "Samuel Burer"
+      - "Karthik Natarajan"
+      - "Rick Willemsen"
+    id: "https://arxiv.org/abs/2504.03996"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.03996"
+    source_category: "arxiv"
+    arxiv: "2504.03996"
+    arxiv_version: "v3"
+    submitted_date: "2026-08-31"
+    updated_date: "2026-09-01"
+    note: "source_tarball_sha256=a040afa0a8e344aafc1c72db6928934f2263f2ce16e2e28e37441b75d1fd2d6f"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

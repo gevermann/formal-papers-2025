@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.20222"
+  description: "Lean 4 formalization of \"The Ordered Zeckendorf Game\" (arXiv:2508.20222v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Ordered Zeckendorf Game"
+    authors:
+      - "Ivan Bortnovskyi"
+      - "Michael Lucas"
+      - "Steven J. Miller"
+      - "Iana Vranesko"
+      - "Ren Watson"
+      - "Cameron White"
+    id: "https://arxiv.org/abs/2508.20222"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.20222"
+    source_category: "arxiv"
+    arxiv: "2508.20222"
+    arxiv_version: "v2"
+    updated_date: "2026-03-31"
+    note: "source_tarball_sha256=23fc1e2a68e32ebe2d8f23e3bf36f2a27c665ffa50cf412362d9e025ddc82e47"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

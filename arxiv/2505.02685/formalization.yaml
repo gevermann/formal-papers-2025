@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.02685"
+  description: "Lean 4 formalization of \"On the Spectral Expansion of Monotone Subsets of the Hypercube\" (arXiv:2505.02685v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Spectral Expansion of Monotone Subsets of the Hypercube"
+    authors:
+      - "Yumou Fei"
+      - "Renato Ferreira Pinto Jr."
+    id: "https://arxiv.org/abs/2505.02685"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.02685"
+    source_category: "arxiv"
+    arxiv: "2505.02685"
+    arxiv_version: "v2"
+    submitted_date: "2026-07-03"
+    updated_date: "2026-07-07"
+    note: "source_tarball_sha256=67ef683a2033ac664688bcd64feca547f53e346a94846b5b12e0cf193c567031"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

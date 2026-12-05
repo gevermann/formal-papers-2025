@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2511.19637"
+  description: "Lean 4 formalization of \"Extending Douglas-Rachford Splitting for Convex Optimization\" (arXiv:2511.19637)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Extending Douglas-Rachford Splitting for Convex Optimization"
+    authors:
+      - "Max Nilsson"
+      - "Anton Åkerman"
+      - "Pontus Giselsson"
+    id: "https://arxiv.org/abs/2511.19637"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2511.19637"
+    source_category: "arxiv"
+    arxiv: "2511.19637"
+    arxiv_version: "v2"
+    submitted_date: "2025-12-11"
+    updated_date: "2025-12-12"
+    note: "source_tarball_sha256=f090c07b4a418b6848ca4856cf1b81f6dfd9b19223bac9e9851ec862cd436f5d"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

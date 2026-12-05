@@ -1,0 +1,50 @@
+# Kinetic Model of the Emergence of Autocatalysis (`arXiv:2501.01795v1`)
+
+Lean 4 formalization of P. O. Mchedlov-Petrosyan and L. N. Davydov, *Kinetic Model of the Emergence of Autocatalysis* (`arXiv:2501.01795v1`), formalized inside `namespace Papers.arxiv_2501_01795` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Formalization Notes
+
+No key results of `arXiv:2501.01795v1` are refuted; all deviations from literal print in `main.tex` are minor typographical normalizations, standard regularity/integrability guards, or rigorous replacements for formal steps:
+
+- **Minor typographical normalizations in `main.tex`**:
+  - Eqs. `(1.2)` and `(3.1)`: the transition integral prints `dx` for the bound integration variable `x'`; formalized with integration over `x'` (`∫ x' : ℝ, (wCond x x' * f x' t - wCond x' x * f x t)`) in `isMasterEquationSol` (`MasterEquation.lean`).
+  - Eq. `(3.17)` and prose before `(4.31)`: the inline continuation after `(3.17)` prints `R = exp[Γ(t)]` instead of `R(t) = exp[k Γ(t)]` (as defined two lines earlier), and the parallel inline prose before `(4.31)` similarly omits the factor `k` in `exp[Γ(t)]`; formalized with the `k` factor as `Complex.exp ((k : ℂ) * (Γ t : ℂ))` in `R_ode_and_explicit` (`DiffusionalApprox.lean`) and in the random-coefficient Fourier derivation (`RandomCoefficientsPDE.lean`).
+  - Eq. `(4.41)`: the preceding prose introduces the second moment `⟨x²⟩_f`, whereas the displayed equation `(4.41)` is the squared mean `⟨x⟩_f²`; formalized as `randomCoeffFourierSol_mean_sq` alongside the exact dispersion `(4.42)` in `randomCoeffFourierSol_dispersion` (`RandomCoefficientsMoments.lean`).
+- **Tacit domain, positivity, and support guards made explicit**:
+  - `main_result_emergence_of_autocatalysis` (`MasterEquationMoments.lean`): adds `hw_pos : 0 < ∫ z in Ioi (0 : ℝ), w z` so positive productivity jumps occur with positive total rate.
+  - `tendsto_diffDispersionFormula_atTop` vs. `tendsto_diffDispersionFormula_of_bounded_above` (`AsymptoticComparison.lean`), and `eventually_pos_deriv_dispersionFormula_of_bounded_above` (`MasterEquationMoments.lean`): `diffDispersionFormula k ζ f₀ t → +∞` is proved unconditionally without an upper support bound in `tendsto_diffDispersionFormula_atTop`, whereas the purely diffusive asymptotic equivalence `diffDispersionFormula k ζ f₀ t / (2 * ζ * t) → 1` stated in prose after `(3.24)` requires the Section 1 bounded-above initial support assumption `x ≤ x₀`, without which `exists_not_tendsto_diffDispersionFormula_div` constructs an explicit nonnegative normalized density satisfying `∀ a, Integrable (fun z ↦ Real.exp (a * z) * f₀ z)` for which `diffDispersionFormula k ζ f₀ t / (2 * ζ * t)` is unbounded (`↛ 1`).
+  - `theta_signs_of_correlator` (`RandomCoefficientsIBP.lean`): adds `0 ≤ σ` and `0 ≤ s` alongside `0 ≤ q(0)` and `q''(0) ≤ 0` so the sign assertions on `θ₁`, `θ₃`, and `θ₄` hold unconditionally.
+  - PDE solution predicates (`isMasterEquationSol`, `isMasterEquationDiffKernel`, `masterFourierExact`, `reducedFourierPDE`, `isDiffusionalPDESol`, `satisfiesNonlinearAutocatalysisPDE`, `isNonlinearAutocatalysisSol`): bundle explicit `Integrable` / exponential-integrability, nonzero-denominator, and `DifferentiableAt ℂ` conditions matching classical solutions.
+- **Section 4 random-coefficient averaging scope**: Eqs. `(4.8)`–`(4.10)` use formal exponential-operator and Dirac-delta functional-derivative manipulations heuristically to motivate `(4.12)`; the formalization replaces those heuristic steps with rigorous finite-dimensional Gaussian integration by parts (`gaussian_ibp_oneD`, `gaussian_ibp_std`), multivariate Novikov–Furutsu identities (`novikov_furutsu_linear`, `novikov_furutsu_cov`), and a mollified Dirac-delta pairing limit (`deltaPairingMollified_eq_integral`, `tendsto_deltaPairingMollified`) deriving `(4.12)`–`(4.15)`.
+
+## Source & Attribution
+
+- **Title**: *Kinetic Model of the Emergence of Autocatalysis*
+- **Author(s)**: P. O. Mchedlov-Petrosyan, L. N. Davydov
+- **Copyright**: Copyright © 2025 P. O. Mchedlov-Petrosyan, L. N. Davydov (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2501.01795 (`arXiv:2501.01795v1`); arXiv cond-mat.stat-mech (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Notes
+
+All formalizable definitions, exact solutions, moment/dispersion formulas, PDE verifications, Gaussian integration-by-parts / Novikov–Furutsu derivations, nonlinear autocatalysis cases, and asymptotic / comparative-statics results in Sections 1–6 of `main.tex` are proved under standard Lean axioms.
+
+- **Section 4 random-coefficient averaging (`RandomCoefficientsIBP.lean`, `RandomCoefficientsPDE.lean`)**: The Gaussian integration-by-parts identity (`gaussian_ibp_oneD`), finite-dimensional Novikov–Furutsu theorems (`novikov_furutsu_linear`, `novikov_furutsu_cov`), and mollified Dirac-delta pairing limit (`tendsto_deltaPairingMollified`) justify the averaged fourth-order PDE (`(4.15)`), while exact solutions in Fourier space (`randomCoeffFourierSol`) and physical space (for the deterministic Gaussian solution) are verified directly against `isRandomCoeffPDESol`.
+- **Section 5 nonlinear autocatalysis (`NonlinearAutocatalysis.lean`)**: Conservation of mass (`hasDerivAt_integral_mass_conservation`), general characteristic/quadrature solutions for linear (`n = 0`) and nonlinear (`n ≥ 1`) diffusion-free models, and explicit Gaussian, Cauchy–Lorentz, and rectangular front/rear solutions are verified; front-edge limits at the moving rectangular boundary `a₂ + ν t` are formulated via one-sided interior `ε`-shifts `a₂ + ν * t - ε` as `ε → 0+` (`𝓝[>] 0`), matching `(5.16)`.
+
+## Module Map
+
+- [Papers/arxiv_2501_01795.lean](Papers/arxiv_2501_01795/): Top-level umbrella re-exporting all submodules.
+- [Basic.lean](Papers/arxiv_2501_01795/Basic.lean): Normalized Fourier representation (`fourierRep`), moments (`meanProductivity`, `secondMoment`, `dispersion`), exponential-tilted moments and variance bridged to `MeasureTheory.Measure.tilted`, and reference densities (`gaussianDensity`, `cauchyDensity`, `heaviside`, `rectangularDensity`).
+- [MasterEquation.lean](Papers/arxiv_2501_01795/MasterEquation.lean): Nonlocal master equation `(1.1)`–`(1.3)` (`isMasterEquationSol`, `isMasterEquationDiffKernel`), mass conservation, Fourier reduction `(2.4)`–`(2.9)`, and factorization `(2.10)`–`(2.12)` (`masterFourierSol`).
+- [MasterEquationInversion.lean](Papers/arxiv_2501_01795/MasterEquationInversion.lean): Fourier inversion and direct verification of `masterRealSol` solving `isMasterEquationSol`, including Gaussian data.
+- [MasterEquationMoments.lean](Papers/arxiv_2501_01795/MasterEquationMoments.lean): Exact mean productivity `(2.13)`–`(2.15)` (`meanProductivityFormula`), emergence of autocatalysis (`main_result_emergence_of_autocatalysis`), dispersion `(2.16)`–`(2.20)` (`dispersionFormula`), and Gaussian kernel formulas `(2.21)`–`(2.24)`.
+- [DiffusionalApprox.lean](Papers/arxiv_2501_01795/DiffusionalApprox.lean): Kramers–Moyal expansion `(3.1)`–`(3.8)`, diffusional PDE `(3.11)` (`isDiffusionalPDESol`), Fourier and real-space solutions `(3.12)`–`(3.31)` (`diffFourierSol`, `diffDiracSol`, `diffRealSol`), moments `(3.22)`–`(3.24)`, and negative-drift non-monotonicity `(3.26)`–`(3.29)`.
+- [RandomCoefficientsIBP.lean](Papers/arxiv_2501_01795/RandomCoefficientsIBP.lean): One-dimensional Gaussian integration by parts, multivariate Novikov–Furutsu theorem `(4.7)`, delta-mollified functional variation limit, and fourth-order PDE operator equivalence `(4.12)`–`(4.15)`.
+- [RandomCoefficientsPDE.lean](Papers/arxiv_2501_01795/RandomCoefficientsPDE.lean): Averaged random-coefficient PDE (`isRandomCoeffPDESol`), characteristic polynomials `Omega`, `QPoly`, `Q0Poly`, `GPoly`, exact Fourier solution `(4.34)`–`(4.38)` (`randomCoeffFourierSol`), and physical Gaussian solution (`gaussianPhysicalSol_isRandomCoeffPDESol`).
+- [RandomCoefficientsMoments.lean](Papers/arxiv_2501_01795/RandomCoefficientsMoments.lean): Mean and dispersion formulas `(4.39)`–`(4.43)` and Section 6 limiting regimes `(6.1)`–`(6.4)` comparing drift-only and diffusion-only fluctuations (`diffOnly_dominates_driftOnly`).
+- [NonlinearAutocatalysis.lean](Papers/arxiv_2501_01795/NonlinearAutocatalysis.lean): Nonlinear autocatalysis models `(5.1)`–`(5.4)` (`isNonlinearAutocatalysisSol`), reduced linear and `n ≥ 1` characteristic solutions `(5.5)`–`(5.22)`, Gaussian and Cauchy–Lorentz traveling waves `(5.12)`, `(5.30)`, and rectangular front/rear sharpening `(5.15)`–`(5.17)`, `(5.36)`.
+- [AsymptoticComparison.lean](Papers/arxiv_2501_01795/AsymptoticComparison.lean): Diffusional asymptotic divergence (`tendsto_diffMeanFormula_atTop`, `tendsto_diffDispersionFormula_atTop`, `tendsto_diffDispersionFormula_of_bounded_above`, `exists_not_tendsto_diffDispersionFormula_div`), turning-time comparative statics `(3.28)` (`diffTurningTime`), Gaussian regime transitions, and linear-vs-quadratic rectangular comparisons.
+- `## Formalization Notes`: Collegial record of minor source normalizations, explicit regularity/support guards, the diffusional dispersion counterexample without upper support bounds, and Section 4 averaging scope.

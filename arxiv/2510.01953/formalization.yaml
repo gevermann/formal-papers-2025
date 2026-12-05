@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2510_01953"
+  description: "Lean 4 formalization of \"Formal Framework for Quantum Advantage\" (arxiv:2510.01953)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Formal Framework for Quantum Advantage"
+    authors:
+      - "Harry Buhrman"
+      - "Niklas Galke"
+      - "Konstantinos Meichanetzidis"
+    id: "arxiv:2510.01953"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.01953"
+    source_category: "arxiv"
+    arxiv: "2510.01953"
+    arxiv_version: "v2"
+    submitted_date: "2025-10-02"
+    updated_date: "2025-10-03"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

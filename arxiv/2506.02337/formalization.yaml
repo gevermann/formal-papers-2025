@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.02337"
+  description: "Lean 4 formalization of \"Discovery of Probabilistic Dirichlet-to-Neumann Maps on Graphs\" (arXiv:2506.02337)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Discovery of Probabilistic Dirichlet-to-Neumann Maps on Graphs"
+    authors:
+      - "Adrienne M. Propp"
+      - "Jonas A. Actor"
+      - "Elise Walker"
+      - "Houman Owhadi"
+      - "Nathaniel Trask"
+      - "Daniel M. Tartakovsky"
+    id: "https://arxiv.org/abs/2506.02337"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.02337"
+    source_category: "arxiv"
+    arxiv: "2506.02337"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-24"
+    updated_date: "2026-01-27"
+    note: "source_tarball_sha256=7b730707e96eb63a95b878f2e6edf721a865054638ae82b1c041f5440c763afb"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.NA"
+    - "math-ph"
+    - "math.MP"
+    - "math.NA"
+    - "physics.comp-ph"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

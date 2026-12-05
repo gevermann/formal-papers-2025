@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.18064"
+  description: "Lean 4 formalization of \"Lower Bounds on Intersection Families for Certain Graphs\" (arXiv:2510.18064)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lower Bounds on Intersection Families for Certain Graphs"
+    authors:
+      - "Paul Hamrick"
+      - "Gary Hu"
+    id: "https://arxiv.org/abs/2510.18064"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.18064"
+    source_category: "arxiv"
+    arxiv: "2510.18064"
+    arxiv_version: "v2"
+    submitted_date: "2025-11-22"
+    updated_date: "2025-11-25"
+    note: "source_tarball_sha256=08b0cb2e94b630ac21680c16519e2a17554c0a5950db6296b60aac7924dedcb6"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor numerical off-by-one in Table 1 (S=5 crossover t=2403 vs. printed 2404); see README.md ## Formalization Notes."
+
+review:
+  status: "agent-reviewed"

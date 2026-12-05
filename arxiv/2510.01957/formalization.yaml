@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.01957"
+  description: "Lean 4 formalization of \"Numerical tests of formulae for volume enclosed by flux surfaces of integrable magnetic fields\" (arXiv:2510.01957)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Numerical tests of formulae for volume enclosed by flux surfaces of integrable magnetic fields"
+    authors:
+      - "David Martinez-del-Rio"
+      - "Robert S. MacKay"
+    id: "https://arxiv.org/abs/2510.01957"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.01957"
+    source_category: "arxiv"
+    arxiv: "2510.01957"
+    arxiv_version: "v2"
+    submitted_date: "2025-11-25"
+    updated_date: "2025-11-26"
+    doi: "10.3390/math13233772"
+    note: "source_tarball_sha256=6af146571ca4e54b500f35b6f01f14d118f8a3c636f0934081de7734690f90c1"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "physics.plasm-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Sign of Eq. (5) under the left-contraction convention (rev_manuscript.tex:260-269, arXiv:2510.01957v2): literal + sign refuted by not_volumeForm_eq_pos_det_div_density_wedge; repaired identity Ω = -(Δ/ρ) dθ₁ ∧ dθ₂ ∧ dΨ proved in volumeForm_eq_det_div_density_wedge with all downstream theorems intact."
+
+review:
+  status: "agent-reviewed"

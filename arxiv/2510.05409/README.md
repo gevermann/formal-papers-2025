@@ -1,0 +1,78 @@
+# Directional Poincaré Inequality on Compact Lie Groups (`arXiv:2510.05409v1`)
+
+Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, and corollaries in *Directional Poincaré inequality on compact Lie groups* (`arXiv:2510.05409v1`).
+
+## Formalization Notes
+
+These notes document the repaired statements, compiling counterexamples, and explicit regularity/zero-mode hypotheses used in the formalization of `arXiv:2510.05409v1` (*Directional Poincaré inequality on compact Lie groups*, Paulo L. Dattori da Silva and André Pedroso Kowacs, 2025).
+
+---
+
+### 1. Corollary 3.6 (`coro_poincare_multipliers`, `main.tex:505`)
+
+- **Source location**: `arXiv:2510.05409v1`, Section 3.1, Corollary 3.6 (`main.tex:505`).
+- **Discrepancy**: Corollary 3.6 states that for a left-invariant continuous linear operator $P : C^\infty(G) \to C^\infty(G)$ and $\delta \ge 1$, there exists $c > 0$ such that
+  $$\|\nabla_G f\|_{L^2(G)}^{\delta - 1} \|P f\|_{L^2(G)} \ge c \|f\|_{L^2(G)}^\delta, \qquad \forall f \in (\ker P|_{H^1(G)})^\perp,$$
+  if and only if there exists $C > 0$ such that
+  $$\lambda_{\min}^{>0}[\sigma_P(\xi)] \ge C \langle \xi \rangle^{-(\delta - 1)}$$
+  for every $[\xi] \in \widehat{G}$ satisfying $\sigma_P(\xi) \neq 0$.
+
+  When $\delta > 1$ and $\sigma_P(\mathbf{1}_G) \neq 0$ on the trivial representation $[\mathbf{1}_G]$ (where the Laplace--Beltrami eigenvalue $\nu_{\mathbf{1}_G} = 0$), constant functions $f_k = k \mathbf{1}_G$ ($k > 0$) lie in $(\ker P|_{H^1(G)})^\perp$ because $\sigma_P(\mathbf{1}_G)$ is invertible on the 1-dimensional trivial representation, yet $\nabla_G f_k = 0$ while $\|f_k\|_{L^2(G)} = k > 0$. Consequently, the left-hand side of the directional Poincaré inequality vanishes while the right-hand side is $c k^\delta > 0$. In addition, for $\|P f\|_{L^2(G)}$ to be defined on all of $(\ker P|_{H^1(G)})^\perp \subseteq H^1(G)$, $P$ must have order $m \le 1$.
+- **Lean counterexample**: [`coro_poincare_multipliers_counterexample_id`](Papers/arxiv_2510_05409/DirectionalPoincare.lean) instantiates $P = \operatorname{Id}$ ($\sigma_{\operatorname{Id}}(\xi) = I_{d_\xi}$ for all $[\xi] \in \widehat{G}$, so $\lambda_{\min}^{>0}[\sigma_{\operatorname{Id}}(\xi)] = 1 \ge \langle \xi \rangle^{-1}$ everywhere) and $\delta = 2$, showing that the directional Poincaré inequality fails on $(\ker \operatorname{Id}|_{H^1(G)})^\perp = H^1(G)$ for every $c > 0$.
+- **Repaired statement**: [`directional_poincare_multiplier_iff`](Papers/arxiv_2510_05409/DirectionalPoincare.lean) adds the sharp necessary and sufficient guard $\delta = 1 \lor \sigma_P(\mathbf{1}_G) = 0$ (along with order $m \le 1$ so $P : H^1(G) \to L^2(G)$ is bounded).
+
+---
+
+### 2. Proposition 3.7 and Corollary 4.4 (`m ≤ 1` and Zero-Mode Hypotheses)
+
+- **Proposition 3.7 (`prop_composed_ineq_general`, `main.tex:523–554`)**: [`composed_ineq_normal`](Papers/arxiv_2510_05409/DirectionalPoincare.lean) and [`composed_ineq_normal_orthKer`](Papers/arxiv_2510_05409/DirectionalPoincare.lean) inherit the repaired hypotheses `m ≤ 1` (so $P$ maps $H^1(G)$ into $L^2(G)$) and $\delta = 1 \lor \sigma_P(\mathbf{1}_G) = 0$ from Corollary 3.6 (`directional_poincare_multiplier_iff`).
+- **Corollary 4.4 (`main.tex:1058–1070`)**: [`coro_globally_solvable_iff_directional_poincare`](Papers/arxiv_2510_05409/SolvabilityAndTube.lean) makes explicit the order bound `m ≤ 1` and the zero-mode/ellipticity guard `P.symbol i₀ = 0 ∨ ∃ C > 0, ∀ i, P.symbol i ≠ 0 → C ≤ smallestPosSingularValue (P.symbol i)`, which covers both operators vanishing on the trivial representation and globally solvable $\delta = 1$ elliptic operators such as $P = \operatorname{Id}$.
+
+---
+
+### 3. Theorem 5.1 (`theo_poincare_tube`, `main.tex:1118–1121`)
+
+- **Source location**: `arXiv:2510.05409v1`, Section 5, Theorem 5.1 (`main.tex:1118–1121`).
+- **Discrepancy**: For $Y = \partial_t + a(t) X$ on $\mathbb{T}^1 \times G$ with $a_0 = \frac{1}{2\pi}\int_0^{2\pi} a(t)\,dt$ and diagonalized symbol $\sigma_X(\xi) = \operatorname{diag}(i \mu_1(\xi), \dots, i \mu_{d_\xi}(\xi))$, Theorem 5.1 states the Diophantine condition as
+  $$\min_{1 \le r \le d_\xi} |k + a_0 \mu_r(\xi)| \ge C (|k| + \langle \xi \rangle)^{-(\delta - 1)}$$
+  for every $(k, [\xi]) \in \mathbb{Z} \times \widehat{G}$ satisfying $\min_{1 \le r \le d_\xi} |k + a_0 \mu_r(\xi)| \neq 0$.
+
+  When a representation $[\xi]$ of dimension $d_\xi \ge 2$ possesses both a zero eigenvalue $k + a_0 \mu_{r_0}(\xi) = 0$ and a nonzero small divisor $0 < |k + a_0 \mu_{r_1}(\xi)| < C(|k| + \langle \xi \rangle)^{-(\delta - 1)}$, the outer condition $\min_{1 \le r \le d_\xi} |k + a_0 \mu_r(\xi)| \neq 0$ excludes $(k, [\xi])$ altogether, even though the $([\xi], r_1)$ mode lies in $(\ker Y_0|_{H^1(\mathbb{T}^1 \times G)})^\perp$ and violates the directional Poincaré inequality. The condition inside the minimum must restrict to $1 \le r \le d_\xi$ with $k + a_0 \mu_r(\xi) \neq 0$, matching $\lambda_{\min}^{>0}[\sigma_{Y_0}(k, \xi)]$.
+- **Lean counterexample**: [`theo_poincare_tube_counterexample_u2`](Papers/arxiv_2510_05409/TubeApplications.lean) constructs $G = U(2) \times U(2)$, $X = \operatorname{diag}(0, i\alpha) \oplus \operatorname{diag}(0, -i)$ with $\alpha = \mathrm{liouvilleNumber}\, 3$, and $a(t) \equiv 1$ ($a_0 = 1$). On the irreducible representations $\xi_{q, p}$ of highest weight $(q, 0) \otimes (p, 0)$ ($q, p \ge 1$, Casimir eigenvalue $\nu_{q, p} = q(q+2) + p(p+2)$), at $k = 0$ the $(0, 0)$ weight gives $\mu_{0, 0}(\xi_{q, p}) = 0$, so $\min_{r_1, r_2} |0 + 1 \cdot \mu_{r_1, r_2}(\xi_{q, p})| = 0$ for every $(q, p)$, whereas for every $\delta \ge 1$ and $C > 0$ infinitely many pairs $(q, p)$ satisfy $0 < |\alpha q - p| < C (1 + \nu_{q, p})^{-(\delta - 1)/2}$.
+- **Repaired statement**: [`theo_poincare_tube_iff`](Papers/arxiv_2510_05409/TubeApplications.lean) (along with [`theo_poincare_tube_Y0_iff`](Papers/arxiv_2510_05409/TubeVectorFields.lean) and [`coro_tube_1`](Papers/arxiv_2510_05409/TubeApplications.lean)) states the Diophantine lower bound $|k + a_0 \mu_r(\xi)| \ge C (|k| + \langle \xi \rangle)^{-(\delta - 1)}$ over all triples $(k, [\xi], r)$ satisfying $k + a_0 \mu_r(\xi) \neq 0$, proved on the full untruncated orthogonal complement $(\ker Y|_{H^1(\mathbb{T}^1 \times G)})^\perp$ (`orthKerTubeH1`).
+
+---
+
+### 4. Variance Constant in the Proof of Theorem 5.1 and in Corollary 5.2 (`main.tex:1143, 1146, 1192`)
+
+- **Source location**: `arXiv:2510.05409v1`, Section 5, proof of Theorem 5.1 (`main.tex:1143, 1146`), and Corollary 5.2 (`coro_tube_1`, `main.tex:1192`).
+- **Discrepancy**: For $\widehat{(\Psi^{-1} f)}(t, \xi) = \operatorname{diag}(e^{i\mu_r(\xi) A(t)}) \widehat{f}(t, \xi)$ with $A'(t) = a(t) - a_0$, differentiating in $t$ gives $\partial_t\widehat{(\Psi^{-1} f)}_r = e^{i\mu_r(\xi)A(t)}(\partial_t\widehat{f}_r + i\mu_r(\xi)(a(t) - a_0)\widehat{f}_r)$. In `main.tex:1143`, the squared norm is written as a sum of squares without the cross term $2\operatorname{Re}\langle \partial_t\widehat{f}_r, i\mu_r(\xi)(a(t) - a_0)\widehat{f}_r\rangle$, leading to the claimed gradient bound $\|\nabla(\Psi^{-1} f)\|_{L^2} \le (\operatorname{var}(a) + 1)^{1/2} \|\nabla f\|_{L^2}$ (`main.tex:1146`) and constant $c_0 = c / (\operatorname{var}(a) + 1)^{(\delta - 1)/2}$ (`main.tex:1192`), as well as an implicit unit-normalization $|\mu_r(\xi)|^2 \le \nu_\xi$ ($C_X = 1$) of $X$.
+- **Lean counterexample**: [`tubeFourierPsiInv_grad_counterexample_unscaled_var`](Papers/arxiv_2510_05409/TubeApplications.lean) instantiates $\mathbb{T}^2 = \mathbb{T}^1_t \times \mathbb{T}^1_x$, $X = \partial_x$ ($C_X = 1$), $a(t) = \frac{1}{2}\cos t$ ($a_0 = 0$, $\operatorname{var}(a) = \sup_t |a(t) - a_0|^2 = \frac{1}{4}$), and $f = \Psi^{-1}_{a, \partial_x}(e^{ix}) \in C^\infty(\mathbb{T}^2)$, proving that $\|\nabla f\|_{L^2}^2 = \frac{9}{8}$ while $\|\nabla(\Psi^{-1} f)\|_{L^2}^2 = \frac{3}{2} = \frac{48}{32} > \frac{45}{32} = (\operatorname{var}(a) + 1)\|\nabla f\|_{L^2}^2$.
+- **Repaired statement**: Applying $|z_1 + z_2|^2 \le 2|z_1|^2 + 2|z_2|^2$ and $|\mu_r(\xi)|^2 \le C_X \nu_\xi$ ($C_X > 0$) yields the sharp gradient estimate $\|\nabla(\Psi^{\pm 1} u)\|_{L^2} \le \sqrt{2(C_X \operatorname{var}(a) + 1)}\,\|\nabla u\|_{L^2}$ in [`memSobolev_one_and_gradientNorm_tubeFourierPsi_le`](Papers/arxiv_2510_05409/TubeSolvability.lean) and [`memSobolev_one_and_gradientNorm_tubeFourierPsiInv_le`](Papers/arxiv_2510_05409/TubeSolvability.lean), and the quantitative fixed-$\delta$ constants $c / (2(C_X \operatorname{var}(a) + 1))^{(\delta - 1)/2}$ (specializing to $2(\operatorname{var}(a) + 1)$ when $C_X = 1$) in [`coro_tube_1_fixed_delta_mp`](Papers/arxiv_2510_05409/TubeApplications.lean), [`coro_tube_1_fixed_delta_mpr`](Papers/arxiv_2510_05409/TubeApplications.lean), [`coro_tube_1_fixed_delta_unit_mp`](Papers/arxiv_2510_05409/TubeApplications.lean), and [`coro_tube_1_fixed_delta_unit_mpr`](Papers/arxiv_2510_05409/TubeApplications.lean).
+
+## Source & Attribution
+
+- **Title**: *Directional Poincaré inequality on compact Lie groups*
+- **Author(s)**: Paulo L. Dattori da Silva, André Pedroso Kowacs
+- **Copyright**: Copyright © 2025 Paulo L. Dattori da Silva, André Pedroso Kowacs (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2510.05409 (`arXiv:2510.05409v1`); arXiv math.AP (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Section-to-Module Mapping
+
+| Paper Section | Source Labels | Lean Module | Key Declarations |
+| --- | --- | --- | --- |
+| §2 Preliminaries | `sect_pre` | [`Preliminaries.lean`](Papers/arxiv_2510_05409/Preliminaries.lean) | `hsInner`, `hsNorm`, `smallestSingularValue`, `smallestPosSingularValue`, `fourierCoeff`, `plancherel_norm_sq`, `parseval_inner`, `MemSobolev`, `sobolevNorm`, `MemSmooth`, `MemDistribution`, `FourierMultiplierSymbol`, `multiplierApply` |
+| §3.1 General compact Lie groups | `sect_nec_suff`, `prop_necessary`, `prop_composed_ineq_general`, `theo_directional_poincare_general`, `coro_poincare_multipliers` | [`DirectionalPoincare.lean`](Papers/arxiv_2510_05409/DirectionalPoincare.lean) | `directional_poincare_meanZero_mp`, `directional_poincare_meanZero_of_dim_eq_one`, `composed_ineq_normal`, `composed_ineq_vectorField`, `directional_poincare_general_iff`, `directional_poincare_multiplier_iff`, `coro_poincare_multipliers_counterexample_id` |
+| §2 & §3.1 Torus rigidity | `prop_necessary`, `coro_poincare_implies_torus` | [`GreenfieldWallach.lean`](Papers/arxiv_2510_05409/GreenfieldWallach.lean) | `infinitesimalRep`, `lieVectorFieldSymbol`, `lieVectorFieldSymbol_skew_hermitian`, `lieVectorFieldSymbol_trivial`, `greenfield_wallach_torus_rigidity`, `directional_poincare_meanZero_mpr`, `directional_poincare_meanZero_iff`, `coro_poincare_implies_torus` |
+| §3.2 Tridiagonal matrices & $\mathfrak{sl}_2$ | `lemma_tridiagonal_eig` | [`TridiagonalSl2.lean`](Papers/arxiv_2510_05409/TridiagonalSl2.lean) | `exp_conj_of_sl2_triple`, `tridiagHalfIntMatrix`, `tridiagIntMatrix`, `tridiagHalfIntMatrix_isConj_diag`, `tridiagIntMatrix_isConj_diag` |
+| §3.2 The sphere $\mathbb{S}^3 \cong SU(2)$ | `section_sphere`, `theo_directional_sphere` | [`SphereSU2.lean`](Papers/arxiv_2510_05409/SphereSU2.lean) | `su2LaplacianEig`, `su2VectorFieldSymbol`, `su2_symbol_smallestPosSingularValue_ge`, `su2IrrepModelSymbol_def`, `directional_poincare_sphere` |
+| §3.1.1 Torus $\mathbb{T}^n$ applications | `coro_irrational`, `coro_rational` | [`TorusApplications.lean`](Papers/arxiv_2510_05409/TorusApplications.lean) | `torusIrrepModel`, `diophantineDirectionSet`, `coro_irrational_mono`, `coro_irrational_iff`, `coro_irrational_empty_of_lt_one`, `coro_irrational_empty_of_lt`, `coro_irrational_nonempty_of_gt`, `coro_irrational_nonempty_two`, `coro_irrational_uncountable_of_nonempty`, `rationalDirectionSet`, `coro_rational_iff`, `coro_rational_uncountable`, `coro_rational_measure_zero` |
+| §3.1.1 Two-torus $\mathbb{T}^2$ applications | `coro_t2` | [`TorusTwoApplications.lean`](Papers/arxiv_2510_05409/TorusTwoApplications.lean) | `coro_t2_iff`, `coro_t2_of_gt_irrationalityExponent`, `coro_t2_of_quadratic`, `coro_torus_loss_of_derivatives_iff`, `coro_irrational_nonempty_self`, `coro_irrational_nonempty`, `coro_irrational_nonempty_iff` |
+| §4 & §5.1 Global solvability | `sect_solvability`, `prop_kernel_annihi_range`, `prop_globally_solvable`, `coro_GS_sphere`, `remark_normal_ran_ker` | [`SolvabilityAndTube.lean`](Papers/arxiv_2510_05409/SolvabilityAndTube.lean) | `fourierDualityPair`, `transposeDualSymbol`, `InKerTransposeAnnihilator`, `IsGloballySolvable`, `prop_kernel_annihi_range`, `prop_globally_solvable`, `coro_globally_solvable_iff_directional_poincare`, `coro_GS_sphere`, `remark_normal_ran_ker` |
+| §5 Tube-type vector fields (phase conjugation & $Y_0$) | `sect_tube` | [`TubeVectorFields.lean`](Papers/arxiv_2510_05409/TubeVectorFields.lean) | `tubeProductModel`, `tubeCircleMean`, `tubeCircleVar`, `tubePhasePrim`, `tubePsi`, `tubePsiInv`, `tubePsiInv_conj_Y`, `tubeSymbolY0`, `theo_poincare_tube_Y0_iff`, `circleConvSeq`, `tsum_norm_sq_circleConvSeq_unitary` |
+| §5 Tube-type vector fields (Sobolev & $\mathcal{D}'$ conjugation) | `sect_tube` | [`TubeSobolev.lean`](Papers/arxiv_2510_05409/TubeSobolev.lean) | `tubeFourierPsi`, `tubeFourierPsiInv`, `tubeFourierY`, `tubeFourierPsiInv_psi`, `tubeFourierPsi_psiInv`, `tubeFourierY_psi`, `tubeFourierPsiInv_conj_Y`, `memSobolev_tubeFourierPsi_of_shift`, `memSmooth_tubeFourierPsi`, `memDistribution_tubeFourierPsi` |
+| §5 Tube-type vector fields ($H^1$ bounds & global solvability) | `sect_tube`, `remark_normal_ran_ker` | [`TubeSolvability.lean`](Papers/arxiv_2510_05409/TubeSolvability.lean) | `memSobolev_zero_and_norm_tubeFourierPsi`, `memSobolev_one_and_gradientNorm_tubeFourierPsiInv_le`, `orthKerTubeH1`, `mem_orthKerTubeH1_iff_psiInv_mem_orthKerSobolev`, `tubeTransposeY`, `IsTubeGloballySolvable`, `remark_tube_ran_ker`, `isTubeGloballySolvable_iff_Y0` |
+| §5 Tube-type vector fields (main theorems & $\mathbb{T}^2$) | `sect_tube`, `theo_poincare_tube`, `coro_tube_1`, `coro_tube_t2` | [`TubeApplications.lean`](Papers/arxiv_2510_05409/TubeApplications.lean) | `theo_poincare_tube_counterexample_u2`, `tubeFourierPsiInv_grad_counterexample_unscaled_var`, `coro_tube_1_fixed_delta_mp`, `coro_tube_1_fixed_delta_mpr`, `coro_tube_1_fixed_delta_iff`, `theo_poincare_tube_iff`, `coro_tube_1`, `coro_tube_t2_iff`, `coro_tube_t2_of_gt_irrationalityExponent`, `coro_tube_t2_of_quadratic` |

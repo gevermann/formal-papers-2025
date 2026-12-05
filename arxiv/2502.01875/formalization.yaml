@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2502.01875"
+  description: "Lean 4 formalization of \"On a formula of the $q$-series $_{2k+4}\\phi_{2k+3}$ and its applications\" (arXiv:2502.01875)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On a formula of the $q$-series $_{2k+4}\\phi_{2k+3}$ and its applications"
+    authors:
+      - "George E. Andrews"
+      - "Mohamed El Bachraoui"
+    id: "https://arxiv.org/abs/2502.01875"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2502.01875"
+    source_category: "arxiv"
+    arxiv: "2502.01875"
+    arxiv_version: "v1"
+    submitted_date: "2025-02-03"
+    updated_date: "2025-02-03"
+    doi: "10.1007/s11139-025-01044-3"
+    venue: "arXiv math.CO"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

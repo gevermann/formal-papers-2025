@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.01368"
+  description: "Lean 4 formalization of \"On the future cover of a sofic shift\" (arXiv:2512.01368)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the future cover of a sofic shift"
+    authors:
+      - "Klaus Thomsen"
+    id: "https://arxiv.org/abs/2512.01368"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.01368"
+    source_category: "arxiv"
+    arxiv: "2512.01368"
+    arxiv_version: "v4"
+    updated_date: "2026-11-17"
+    venue: "arXiv math.DS (2026)"
+    note: "source_tarball_sha256=b14cbaa7f83764024af05e72fd272d1a77981c1bf9edea56100d41c78f15b88a"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

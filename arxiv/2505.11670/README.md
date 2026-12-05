@@ -1,0 +1,102 @@
+# An Adaptive and Parameter-Free Nesterov's Accelerated Gradient Method for Convex Optimization
+
+Lean 4 (`v4.36.0`, `module` system) formalization of Jaewook J. Suh and Shiqian Ma, *"An Adaptive and Parameter-Free Nesterov's Accelerated Gradient Method for Convex Optimization"* (`arXiv:2505.11670v1`, 16 May 2025).
+
+## Formalization Notes
+
+All entries below document discrepancies in the compiled source of Jaewook J. Suh and Shiqian Ma, *"An Adaptive and Parameter-Free Nesterov's Accelerated Gradient Method for Convex Optimization"* (`arXiv:2505.11670v1`), each verified by a compiling Lean 4 counterexample on genuine convex smooth functions over `ℝ` or `EuclideanSpace ℝ (Fin 2)` and paired with a proved amended statement.
+
+### 1. Literal `(0.14, 2)` constant in `thm:main_tight` and locally smooth extensions
+
+* **Source location**: `main_body/3_adanag.tex:72-83` (`thm:main_tight`), `appendix/appendix_sec4_adanag_additional.tex:99,110-120` (`thm:adanag_local_smooth`), and `appendix/appendix_sec4_adanag_additional.tex:145` (`prop:adanag_local_smooth`), `arXiv:2505.11670v1`.
+* **Note**: `thm:main_tight` rounds `prop:proof_of_thm_1_2` / Table 3 (`0.3045`, `1.4424`) downward in the negative direction to `0.14` and `2 / L`, defining
+  $$R_{\text{lit}} = \|x_0 - x_\star\|^2 + 0.14 \frac{1}{L_0}\left(\frac{1}{L_0} - \frac{2}{L}\right)\|\nabla f(x_0)\|^2.$$
+  When $L_0 \ll L$ and $\nabla f(x_0) \ne 0$, $(0.14, 2)$ underestimates the true Lyapunov energy $(0.3045\ldots, 1.4424\ldots)$, making $5.5 L / \theta_{k+2}^2 \cdot R_{\text{lit}}$ and $22 L / (k+4)^2 \cdot R_{\text{lit}}$ strictly smaller than $f(x_k) - f_\star$. Together with the $k = 1 \to 2$ step-size bottleneck $C_1 = \alpha_1^2 \alpha_2 / (\alpha_2 + \alpha_1^2) \approx 0.0784319$ (Item 2), the valid rounded constants are $(0.31, 1.4)$ for $R$ and $1/(2 C_1) \le 6.375$, $2 / C_1 \le 25.5$, $1 / C_1^2 \approx 162.56 \le 163$, and $12 / C_1^2 \approx 1950.72 \le 1956$.
+* **Lean counterexamples**:
+  * `adaNAG_main_tight_counterexample` (`CounterexamplesAdaNAGGD.lean`): on `adaNAGQuadHuberF` over `EuclideanSpace ℝ (Fin 2)` ($L = 1$, $L_0 = 10^{-5}$), both the $5.5 / \theta_{1202}^2 \cdot R_{\text{lit}}$ and $22 / (1200+4)^2 \cdot R_{\text{lit}}$ literal bounds fail at $k = 1200$.
+  * `adaNAGRelaxed_local_smooth_counterexample` (`CounterexamplesAdaNAGGD.lean`): for all $N \ge 3$ and $\varepsilon > 0$, relaxed AdaNAG matches unrelaxed AdaNAG through $k = 1200$ and violates both literal $(0.14, 2)$ bounds.
+* **Amended theorems**: `adaNAG_main_tight_exact` and `adaNAG_main_tight_rounded` (`AdaNAG.lean`), `adaNAGRelaxed_local_smooth`, `adaNAGRelaxed_local_smooth_rounded`, `adaNAGRelaxed_local_smooth_proper`, `adaNAGRelaxed_local_smooth_rounded_proper`, `adaNAG_thm_local_smooth`, `adaNAG_thm_local_smooth_rounded`, `adaNAG_thm_local_smooth_proper`, and `adaNAG_thm_local_smooth_rounded_proper` (`AdaNAGLocalRates.lean`), using exact `adaNAGRExact` or valid rounded bounds $(0.31, 1.4)$ together with $(6.375, 25.5, 163, 1956)$.
+
+### 2. Step-size lower bound at `k = 2` (`lemma:stepsize_lowerbound`, `lemma:stepsize_lowerbound_locally_smooth`, `lemma:stepsize_constant_lowerbound_locally_smooth`)
+
+* **Source location**: `main_body/4_convergence_analysis.tex:422` (`lemma:stepsize_lowerbound`), `main_body/4_convergence_analysis.tex:489` (`lemma:stepsize_lowerbound_L_smooth`), and `appendix/appendix_sec4_adanag_additional.tex:321,364` (`lemma:stepsize_lowerbound_locally_smooth`, `lemma:stepsize_constant_lowerbound_locally_smooth`), `arXiv:2505.11670v1`.
+* **Note**: The proof of `lemma:stepsize_lowerbound` compares the $k \ge 1$ rule coefficient $\frac{\alpha_k^2}{\alpha_{k+1} + \alpha_k^2}$ against $\frac{\alpha_2^2 \alpha_3}{\alpha_3 + \alpha_2^2} / \alpha_{k+1}$ using monotonicity for $k \ge 2$ (`ineq:core_of_stepsize_lowerbound`), omitting the step $k = 1 \to 2$. At $k = 1$, $\frac{\alpha_1^2 \alpha_2}{\alpha_2 + \alpha_1^2} \approx 0.0784319 < 0.0913108 \approx \frac{\alpha_2^2 \alpha_3}{\alpha_3 + \alpha_2^2}$, so $s_2 \alpha_2$ can drop to $\frac{\alpha_1^2 \alpha_2}{\alpha_2 + \alpha_1^2} S_2$.
+* **Lean counterexamples**: `adaNAG_stepsize_lowerbound_counterexample_quadratic` (`AdaNAG.lean`) and `adaNAGRelaxed_stepsize_lowerbound_counterexample_quadratic` (`CounterexamplesAdaNAGGD.lean`): on $f(x) = x^2 / 2$ over $\mathbb{R}$ with $x_0 = 1$, $\tilde{x}_0 = 0$ ($L_0 = L = 1$), both unrelaxed AdaNAG and relaxed AdaNAG ($N \ge 3$) satisfy $S_2 = 1$ and $s_2 < \frac{\alpha_2^2 \alpha_3}{\alpha_3 + \alpha_2^2} \frac{1}{\alpha_2} S_2$.
+* **Amended theorems**: `adaNAG_stepsize_lowerbound` and `adaNAG_stepsize_lowerbound_L_smooth` (`AdaNAG.lean`), plus `adaNAGRelaxed_stepsize_lowerbound`, `adaNAGRelaxed_stepsize_constant_lowerbound`, and `adaNAGRelaxed_stepsize_constant_lowerbound_proper` (`AdaNAGLocalRates.lean`), establish the lower bound with `adaNAGConstTight = α₁² α₂ / (α₂ + α₁²)` for all $k \ge 1$, while retaining `adaNAGConst = α₂² α₃ / (α₃ + α₂²)` at $k = 1$ (`adaNAGS_one_ge_adaNAGConst`, `adaNAGRelaxedS_one_ge_adaNAGConst`).
+
+### 3. Literal `alg:AdaNAG-S` display and unconditional `24` constant in `thm:main_simple`
+
+* **Source location**: `appendix/appendix_sec4_adanag_additional.tex:28-29,40-41,54-55,64-80` (`alg:AdaNAG-S`, `thm:main_simple`), `arXiv:2505.11670v1`.
+* **Note**:
+  1. Line 40 of `alg:AdaNAG-S` prints unbound $x_k$ instead of $x_0$ in $y_1 = x_0 - s_0 \nabla f(x_k)$.
+  2. Line 41 prints $\frac{60}{127}$ instead of $\alpha_0 \theta_2 = \frac{120}{127}$ in $z_1 = z_0 - s_0 \frac{60}{127}\nabla f(x_0)$, which causes $V_0 > V_{-1}$ on smooth convex objectives.
+  3. Prose lines 28–29 and line 55 print the $k \mapsto k - 2$ shifted rational coefficients $\frac{k(k+3)}{(k+1)(k+2)}$ and $\frac{k^2(k+3)}{3k^3+13k^2+16k+8}$ instead of the $\alpha_k = \frac{1}{2}(1 - \frac{2}{k+4})$ ratios $\frac{(k+2)(k+5)}{(k+3)(k+4)}$ and $\frac{(k+2)^2(k+5)}{2(k+3)(k+4)^2 + (k+2)^2(k+5)}$; even with lines 40–41 fixed, literal line 55 breaks `thm:main_simple` under both `24` and `28.5`.
+  4. On the formula-consistent algorithm (`AdaNAGSimple.lean`), `thm:main_simple` claims $f(x_k) - f_\star \le \frac{24 L}{(k+3)(k+5)} R$ with $R = \|x_0 - x_\star\|^2 + 0.15 \frac{1}{L_0}(\frac{1}{L_0} - \frac{2}{L})\|\nabla f(x_0)\|^2$ for all $k \ge 0$, whereas the $k = 1 \to 2$ step-size bottleneck $\alpha_2 s_2 \ge \frac{9}{127 L} < \frac{15}{59 L}$ yields unconditional worst-case constant $\frac{254}{9} = 28.222\ldots > 24$ (and rounded $28.5$ for $R$, alongside $64516 / 27 \approx 2389.48 \le 2407$ vs `1671` for the gradient norm).
+* **Lean counterexamples**:
+  * `adaNAGSimple_lit41_counterexample` (`AdaNAGSimpleRates.lean` / `Counterexamples.lean`): on the $1$-smooth convex Huber function `huberLit` over $\mathbb{R}$ ($x_0 = -100$, $\tilde{x}_0 = 1$, $x_\star = 0$, $L_0 = 2 / 101$), literal line 41 (`60 / 127`) yields $V_{-1} < V_0$, giving a counterexample to both Lyapunov non-increase and the $k = -1$ descent bound.
+  * `adaNAGSimple_lit55_counterexample` (`AdaNAGSimpleRates.lean` / `Counterexamples.lean`): on `ceFun (1 / 500)` over $\mathbb{R}$ ($x_0 = 251 / 250$, $\tilde{x}_0 = 1$, $L_0 = L = 1$), even with lines 40–41 fixed, literal line 55 violates `thm:main_simple` at $k = 150$ under both `24` and `28.5` (`57 / 2`).
+  * `adaNAGSimple_main_simple_counterexample_subopt` (`AdaNAGSimpleRates.lean`) and `adaNAGSimple_erratum_counterexample` (`Counterexamples.lean`): on `ceFun (1 / 500)` over $\mathbb{R}$ ($L_0 = L = 1$), the formula-consistent algorithm violates the unconditional `24` bound at $k = 150$.
+* **Amended definitions and theorems**: formula-consistent `adaNAGSimpleStep` (`AdaNAGSimple.lean`), together with `adaNAGSimple_subopt_bound` (`28.5`), `adaNAGSimple_grad_norm_rounded` (`2407`), `adaNAGSimple_subopt_zero`, `adaNAGSimple_subopt_one`, and `adaNAGSimple_subopt_bound_exact_24_of_step2` (conditional `24`) in `AdaNAGSimpleRates.lean`, using `adaNAGSimple_stepsize_lowerbound_all`, `adaNAGSimple_stepsize_lowerbound_ge_two`, and `adaNAGSimple_stepsize_lowerbound_L_smooth` in `AdaNAGSimple.lean`.
+
+### 4. Missing square root in AdaGD local-smoothness ball radii (`thm:gd`, `cor:adagd_1/k_rate`, `lemma:gd_lyapunov_analysis`, `lemma:gd_stepsize_lowerbound`)
+
+* **Source location**: `main_body/5_adagd.tex:55-57,108,177` and `appendix/appendix_sec5_adagd.tex:148-149`, `arXiv:2505.11670v1`.
+* **Note**: `prop`/`thm` define $\bar{R} = \|x_0 - x_\star\|^2 + (B_0 + 1) s_0^2 \|\nabla f(x_0)\|^2$ (a squared energy with $V_{-1} = \frac{1}{2}\bar{R}$) and state $x_k \in \bar{B}_{\bar{R}}(x_\star)$ and local smoothness on $\bar{B}_{3\bar{R}}(x_\star) \cup \bar{B}_{3\|\tilde{x}_0 - x_\star\|}(x_\star)$. When $\bar{R} < 1$, $\frac{1}{2}\|x_k - x_\star\|^2 \le \frac{1}{2}\bar{R}$ only implies $\|x_k - x_\star\| \le \sqrt{\bar{R}}$ (with $\sqrt{\bar{R}} > \bar{R}$).
+* **Lean counterexample**: `adaGD_missing_sqrt_counterexample` (`CounterexamplesAdaNAGGD.lean`): on a piecewise convex quadratic `adaGDMissingSqrtF` over $\mathbb{R}$, $g$ is $1$-Lipschitz on $\bar{B}_{3\bar{R}}(0) \cup \bar{B}_{3|\tilde{x}_0|}(0)$ with $\bar{R} < 10^{-3}$, yet $x_0 = \frac{1}{50} \notin \bar{B}_{\bar{R}}(0)$, $s_1 < r / 1$, $R < 0$, and $f(x_1) - f(0)$ exceeds the stated rate bounds.
+* **Amended definition and theorems**: `adaGDRegion`, `adaGDX_mem_closedBall`, `adaGDV_zero_le_smooth`, `adaGDV_succ_sub_le_smooth`, `div_L_le_adaGDS`, `div_L_le_adaGDTildeS`, `adagd_nonergodic_rate`, `adagd_min_val_rate`, `adagd_sum_grad_sq_le`, `adagd_min_grad_sq_rate`, `adagd_theorem_proper`, and `corAdagd_rates` (`AdaGD.lean`), using closed balls of radius $\sqrt{\bar{R}}$ and $3\sqrt{\bar{R}}$.
+
+### 5. Missing `k = -1` boundary condition `B_1 ≤ A_0^2 - 1` in `ineq:gd_A_B_relation`
+
+* **Source location**: `main_body/5_adagd.tex:51-54` (`ineq:gd_A_B_relation`) and `appendix/appendix_sec5_adagd.tex:85-87,119-123`, `arXiv:2505.11670v1`.
+* **Note**: `thm:gd` assumes `B_{k+2} ≤ A_{k+1}^2 / (A_k + 1) - 1` only for `k ≥ 0`, whereas the Lyapunov proof at $k = 0$ (`appendix_sec5_adagd.tex:86,122`) uses $B_1 + 1 \le A_0^2 / (A_{-1} + 1) = A_0^2$ (using $A_{-1} = 0$). Without $B_1 \le A_0^2 - 1$, $V_1$ can strictly exceed $V_0$.
+* **Lean counterexample**: `adaGD_missing_B1_cond_counterexample` (`CounterexamplesAdaNAGGD.lean`): with $A_k = k + 3$, $B_0 = 1$, $B_1 = 100$, $B_{k+2} = k + 3$, $r = 3 / 110$, and the $1$-smooth Huber function on $\mathbb{R}$, all literal hypotheses of `5_adagd.tex:45-54` hold while $B_1 \le A_0^2 - 1$ fails and $V_0 < V_1$.
+* **Amended definition/theorems**: `AdaGDAdmissible` and all downstream theorems in `AdaGD.lean` explicitly require $B_1 \le A_0^2 - 1$.
+
+### 6. Mismatched `θ_0^2`, `θ_2` indices in `thm:adanag_g` (`cor:adanag_12`, `cor:adanag_half`)
+
+* **Source location**: `main_body/6_generalized_adanag.tex:76` (`thm:adanag_g`) and `appendix/appendix_sec6_adanag_g.tex:51` (`lemma:adanag_g_lyapunov_analysis`), `arXiv:2505.11670v1`.
+* **Note**: The initial energy $R$ in `thm:adanag_g` writes
+  $$\|x_0 - x_\star\|^2 + \left(s_0^2 (B_0 + \alpha_0^2 \theta_0^2) - \frac{s_0 \alpha_0 \theta_2}{2L}\right)\|\nabla f(x_0)\|^2,$$
+  carrying over $\theta_0^2, \theta_2$ from AdaNAG instead of the generalized parameters $\tau_0^2, \tau_0$. Whenever $\tau_0 > \theta_0 = 1$ and $B_0 + \alpha_0^2 \tau_0^2$ is needed in $V_{-1}$ (`lemma:adanag_g_lyapunov_analysis`), replacing $\tau_0^2$ by $\theta_0^2$ underestimates $R$ and violates the convergence bound even at $k = 1$. (In addition, `AdaNAGGAdmissible` makes explicit the positive-denominator/convex-combination requirements $0 < B_k$ and $1 < \tau_k$.)
+* **Lean counterexample**: `adaNAGG_erratum_counterexample` (`Counterexamples.lean`): on $f(u) = \frac{1}{400}u_0^2 + \frac{1}{2}u_1^2$ over `EuclideanSpace ℝ (Fin 2)` under `cor:adanag_half` ($\tau_0 = 2\sqrt{3}$, $L_0 = 1 / 200$), the literal `θ_0^2 / θ_2` energy $R_{\text{lit}}$ fails the $k = 1$ bound of `cor:adanag_half`.
+* **Amended definitions/theorems**: `adaNAGGConst`, `adaNAGGConstWeak`, `AdaNAGGAdmissible`, `adaNAGG_convergence`, and `adaNAGG_convergence_weak` (`AdaNAGG.lean`), plus `adaNAGG_poly_convergence`, `adaNAGG_12_convergence`, and `adaNAGG_sqrt_convergence` (`AdaNAGGParams.lean`), using $\tau_0^2$ and $\tau_0$ in `adaNAGGConst` (together with both the sharp $-s_0 \alpha_0 \tau_0 / L$ and paper-style $-s_0 \alpha_0 \tau_0 / (2L)$ forms).
+
+## Source & Attribution
+
+- **Title**: *An Adaptive and Parameter-Free Nesterov's Accelerated Gradient Method for Convex Optimization*
+- **Author(s)**: Jaewook J. Suh, Shiqian Ma
+- **Copyright**: Copyright © 2025 Jaewook J. Suh, Shiqian Ma (retained under CC BY 4.0).
+- **Source**: <https://arxiv.org/abs/2505.11670> (`arXiv:2505.11670v1`, 16 May 2025); arXiv math.OC (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint inside `namespace Papers.arxiv_2505_11670`, with literal statement discrepancies and genuine-carrier counterexamples documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Formalization Scope
+
+- **Covered sections**: All mathematical sections and appendices of `arXiv:2505.11670v1` — Section 2 & Appendix A (`2_preliminary.tex`, `appendix_sec2_smoothness_properties.tex`), Section 3 (`3_adanag.tex`), Section 4 & Appendix B (`4_convergence_analysis.tex`, `appendix_sec4_adanag_additional.tex`), Section 5 & Appendix C (`5_adagd.tex`, `appendix_sec5_adagd.tex`), and Section 6 & Appendix D (`6_generalized_adanag.tex`, `appendix_sec6_adanag_g.tex`).
+- **Non-theorem sections**: Section 7 (Python numerical experiments on LIBSVM datasets) and Section 8 (narrative conclusion) contain no formalizable mathematical theorems and are omitted from Lean formalization.
+- **Discrepancies & repairs**: Minor constant/index discrepancies identified during formalization are proved false in the literal form via genuine-carrier counterexamples and formalized in amended form; see `## Formalization Notes`.
+
+## Section-to-Module Map
+
+| Source Section / Appendix | Module | Key Declarations |
+|---|---|---|
+| §2, App. A (`lemma:local_smoothness`, `cor:L_k_bound`, `eq:initial_guess`) | [`Smoothness.lean`](Papers/arxiv_2505_11670/Smoothness.lean) | `IsLocallySmooth`, `local_smoothness_ineq`, `stepLipEst`, `stepLipEst_le_of_closedBall`, `exists_stepLipEst_le_of_isCompact`, `stepLipEst_le_of_hasLipschitzGrad`, `initialGuessL0`, `adaMinInv` |
+| §3.1, App. B.1, App. B.4 (`lem:theta_properties`, Table 3, `barEpsilon`) | [`AdaNAGWeights.lean`](Papers/arxiv_2505_11670/AdaNAGWeights.lean) | `thetaSeq`, `alphaSeq`, `alphaTilde0`, `adaNAGConst`, `adaNAGR0`, `adaNAGA`, `adaNAGB`, `barEpsilon`, `thetaSeq_one_bounds`..`thetaSeq_five_bounds` |
+| §3–4 (`alg:AdaNAG`, `lemma:lyapunov_analysis`, `lemma:lyapunov_analysis_k0`, `lemma:stepsize_lowerbound`, `prop:proof_of_thm_1_2`, `prop:adanag_gradient_norm`, `thm:main_tight`) | [`AdaNAG.lean`](Papers/arxiv_2505_11670/AdaNAG.lean) | `AdaNAGState`, `adaNAGIter`, `adaNAGX`, `adaNAGS`, `adaNAGConstTight`, `adaNAG_lyapunov_analysis`, `adaNAG_lyapunov_k0`, `adaNAG_stepsize_lowerbound`, `adaNAG_stepsize_lowerbound_L_smooth`, `adaNAG_grad_norm_sum_bound`, `adaNAG_main_tight_exact`, `adaNAG_main_tight_rounded`, `adaNAG_stepsize_lowerbound_counterexample_quadratic` |
+| App. B.2 (`alg:AdaNAG-S`) | [`AdaNAGSimple.lean`](Papers/arxiv_2505_11670/AdaNAGSimple.lean) | `thetaSimple`, `alphaSimple`, `AdaNAGSimpleState`, `adaNAGSimpleIter`, `adaNAGSimpleX`, `adaNAGSimpleS`, `adaNAGSimple_lyapunov_analysis`, `adaNAGSimple_stepsize_lowerbound_all`, `adaNAGSimple_stepsize_lowerbound_ge_two`, `adaNAGSimple_stepsize_lowerbound_L_smooth` |
+| App. B.2 (`alg:AdaNAG-S`, `thm:main_simple`) | [`AdaNAGSimpleRates.lean`](Papers/arxiv_2505_11670/AdaNAGSimpleRates.lean) | `adaNAGSimpleR`, `adaNAGSimple_subopt_bound`, `adaNAGSimple_subopt_bound_exact_24_of_step2`, `adaNAGSimple_grad_norm_rounded`, `adaNAGSimple_main_simple_counterexample_subopt`, `adaNAGSimpleLitStep`, `adaNAGSimple_lit41_counterexample`, `adaNAGSimple_lit55_counterexample` |
+| App. B.3 (`eq:step_size_rule_relaxed`, `lemma:lyapunov_analysis_locally`) | [`AdaNAGLocal.lean`](Papers/arxiv_2505_11670/AdaNAGLocal.lean) | `adaNAGRelaxedIter`, `adaNAGRelaxedX`, `adaNAGRelaxedS`, `adaNAGRelaxed_lyapunov_analysis`, `adaNAGRelaxed_lyapunov_locally` |
+| App. B.3 (`prop:adanag_boundedness_locally`, `prop:adanag_boundedness`, `lemma:stepsize_lowerbound_locally_smooth`, `prop:adanag_local_smooth`, `thm:adanag_local_smooth`) | [`AdaNAGLocalRates.lean`](Papers/arxiv_2505_11670/AdaNAGLocalRates.lean) | `adaNAGRadiusSeq`, `adaNAGRelaxed_boundedness_locally`, `adaNAG_boundedness`, `adaNAGRelaxed_stepsize_lowerbound`, `adaNAGRelaxed_stepsize_constant_lowerbound_proper`, `AdaNAGRates`, `adaNAGRelaxed_local_smooth_rounded_proper`, `adaNAG_thm_local_smooth_rounded_proper` |
+| §5, App. C (`alg:AdaGD`, `thm:gd`, `cor:adagd_1/k_rate`, pointwise conv., §5.3 table) | [`AdaGD.lean`](Papers/arxiv_2505_11670/AdaGD.lean) | `adaGDPair`, `adaGDX`, `adaGDS`, `AdaGDAdmissible`, `adagd_nonergodic_rate`, `adagd_theorem_proper`, `adagd_tendsto_minimizer`, `adagd_func_tendsto_min`, `corAdagd_rates`, `adaGDOne_admissible`, `adaGDOne_tendsto_ratios`, `adaGDSqrt_admissible`, `adaGDSqrt_nonergodic_isBigO`, `adaGDZero_admissible`, `adaGDZero_ergodic_isBigO`, `adaGDZero_func_tendsto` |
+| §6, App. D.1 (`alg:AdaNAG-G`, `thm:adanag_g`, `lemma:adanag_g_lyapunov_analysis`, `lemma:adanag_g_stepsize_lowerbound`, `lemma:asymptotic_lower_bound_step_size`) | [`AdaNAGG.lean`](Papers/arxiv_2505_11670/AdaNAGG.lean) | `adaNAGGState`, `adaNAGGX`, `adaNAGGS`, `AdaNAGGAdmissible`, `adaNAGG_lyapunov_step`, `adaNAGG_lyapunov_succ_le`, `adaNAGG_lyapunov_init`, `adaNAGG_stepsize_lowerbound`, `adaNAGG_convergence`, `adaNAGG_asymptotic_stepsize_liminf` |
+| App. D.2–D.4 (`prop:ananaga_g_p`, `cor:adanag_12`, `cor:adanag_half`) | [`AdaNAGGParams.lean`](Papers/arxiv_2505_11670/AdaNAGGParams.lean) | `adaNAGGPolyTau`, `adaNAGGPolyAlpha`, `adaNAGGSqrtTau`, `adaNAGGSqrtAlpha`, `adaNAGG_poly_convergence`, `adaNAGG_12_convergence`, `adaNAGG_sqrt_convergence` |
+| Counterexamples & non-vacuity | [`CounterexamplesAdaNAGGD.lean`](Papers/arxiv_2505_11670/CounterexamplesAdaNAGGD.lean), [`Counterexamples.lean`](Papers/arxiv_2505_11670/Counterexamples.lean) | `adaNAGRelaxed_stepsize_lowerbound_counterexample_quadratic`, `adaNAG_main_tight_counterexample`, `adaNAGRelaxed_local_smooth_counterexample`, `adaGD_missing_sqrt_counterexample`, `adaGD_missing_B1_cond_counterexample`, `adaNAGG_erratum_counterexample`, `adaNAGSimple_erratum_counterexample`, `adaNAGSimple_lit41_erratum_counterexample`, `adaNAGSimple_lit55_erratum_counterexample`, `joint_intended_domain_nonvacuity` |
+
+## Upstream Carrier Reuse
+
+* `TauCeti.HasLipschitzGrad`, `TauCeti.div_two_mul_norm_grad_sub_sq_le_bregman`, `TauCeti.convexOn_univ_of_forall_add_inner_le`, `TauCeti.hasLipschitzGrad_half_norm_sq` (`PaperLib.Analysis.Optimization.Smoothness`)
+* `LocallyLipschitz`, `exists_lipschitzOnWith_of_locallyLipschitz_of_isCompact` (`PaperLib.Analysis.Optimization.ConvexGradient`)
+* `Optimization.HasConvexLipschitzGradOn` (`PaperLib.Optimization.InexactAcceleratedGradient.ProximalSmoothness`)
+* `TauCeti.nesterovWeight`, `TauCeti.chambolleDossalWeight` (`PaperLib.Analysis.Optimization.AcceleratedProximal`)
+* `quasi_fejer_additive` (`PaperLib.Analysis.FormalizedPaper.FejerMonotone`)

@@ -1,0 +1,59 @@
+# Szekeres Universes with GUP Corrections (`arXiv:2502.11189v1`)
+
+## Source & Attribution
+
+- **Title**: *Szekeres Universes with GUP corrections*
+- **Author(s)**: Andronikos Paliathanasis
+- **Copyright**: Copyright © 2025 Andronikos Paliathanasis (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2502.11189 (`arXiv:2502.11189v1`); DOI: https://doi.org/10.1016/j.jheap.2025.100357; JHEAp 46, 100357 (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Modules
+
+This package formalizes all sections and mathematical claims of `main.tex` (`arXiv:2502.11189v1`) on canonical `Mathlib` and `TauCeti` carriers (`TauCeti.stdSymplecticForm`, `TauCeti.Analysis.ODE.Linear`, `HasDerivAt`, `HasFDerivAt`, `Matrix.charpoly`, `Module.End.HasEigenvalue`), strictly within `namespace Papers.arxiv_2502_11189`.
+
+- `Papers/arxiv-2502.11189.lean`: Root umbrella re-exporting all eight modules.
+- `Papers/arxiv-2502.11189/Defs.lean`: Classical Szekeres ODEs `IsSzekeresSystemAt`, spatial curvature `spatialCurvature`, deceleration parameter `decelerationParam`, canonical `(u, v)` and `(ρ, Z)` Hamiltonians, GUP-deformed Hamiltonian vector field `gupHamiltonianVectorField`, GUP-modified Szekeres system `IsModifiedSzekeresSystemAt` / `IsModifiedSzekeresFullAt`, repaired 3D field `szekeresGUPField`, Jacobian `szekeresGUPJacobian`, stationary families `P1`..`P8` and exact algebraic families `P2Exact`..`P8Exact`, and the 4D cosmological-constant extension `IsLambdaModifiedSzekeresAt`, `szekeresGUPLambdaField`, `szekeresGUPLambdaJacobian`, `PLambda`, `PLambdaExact`.
+- `Papers/arxiv-2502.11189/Hamiltonian.lean`: Section 2 constraint `(ss.05)` and deceleration formula `(ss.05a)`, Section 2.1 `(u, v)` symplectic Hamiltonian `(ss.06)` deriving `(ss.01)-(ss.04)` with explicit interval/point trajectory witnesses, Section 3 GUP Poisson bracket `(md1)`, uniform `(1 - β f(p))` scaling and energy conservation for `(md3)`, plus formal disproofs and exact repairs for `(ss.07)-(ss.15)` and `(md3) -> (ms.01)-(ms.04)`.
+- `Papers/arxiv-2502.11189/ModifiedSzekeres.lean`: Section 4 `(ms.06)` deceleration parameter, undeformed limit `β f(p) = 0`, isotropic Milne and anisotropic vacuum acceleration criteria (with the `β f(p) → -1` disproof and repair), dimensionless reduction `(ms.07) -> (ms.08')-(ms.12)`, `(ms.08)` `-Ω_m` sign disproof at `P₂(0)`, and global non-vacuity trajectory witnesses.
+- `Papers/arxiv-2502.11189/StationaryPoints.lean`: `O(β²)` residual bounds for `P₁..P₈`, exact stationarity and `O(β²)` proximity bounds for `P₂Exact..P₈Exact`, spatial curvature `Ω_R` and deceleration `q̃` formulas (including disproofs/repairs for `P₃` and `P₄`), physical acceptance criteria for `P₇`/`P₈`, and global `HasFDerivAt` for `szekeresGUPField`.
+- `Papers/arxiv-2502.11189/StabilityP1ToP4.lean`: Linearized `O(β²)` Jacobian `szekeresGUPJacobianLin`, IVT eigenvalue localization, exact spectrum and `stableSubspace = ⊤` stability at `P₁`, `P₂`/`P₂Exact` saddle classification (with disproof and repair for the third eigenvalue), `P₃` hyperbolic source proof, and `P₄` saddle classification (with disproof and repair for the first eigenvalue).
+- `Papers/arxiv-2502.11189/StabilityP5ToP6.lean`: Exact three-linear factorization at vacuum `(0, S, 0)` equilibria, `P₅`/`P₅Exact` source classification and `unstableSubspace = ⊤` (disproving the `P₅` saddle claim), and `P₆`/`P₆Exact` zero-eigenvalue limit (`β = 0`) and hyperbolic saddle classification (`β ≠ 0`).
+- `Papers/arxiv-2502.11189/StabilityP7ToP8.lean`: `P₇`/`P₇Exact` and `P₈`/`P₈Exact` hyperbolic saddle proofs (disproving the `P₇` and `P₈` source claims), plus recovery of the seven classical equilibria at `β = 0`, pairwise distinctness of all eight equilibria for `β ≠ 0`, and absence of flat vacuum (Kasner) equilibria.
+- `Papers/arxiv-2502.11189/CosmologicalConstant.lean`: Section 5 4D dimensionless reduction, sign comparisons for literal `main.tex` line 583 and line 611 against `(593)`/`(601)-(621)`, de Sitter equilibria `PLambda` / `PLambdaExact`, `q̃_Λ = -1` (exact) and `-1 + 2β²` (perturbative), `Ω_R(P_Λ) = -2β` repair and disproof of `2β`, `0 < Ω_Λ` positive-`Λ` clarification, and global de Sitter attractor stability (`stableSubspace = ⊤`).
+
+## Formalization Notes
+
+During formalization of `main.tex` (`arXiv:2502.11189v1`), several literal formulas, signs, and stability labels in the preprint were found not to hold as written. All sound definitions and upstream/independent results are proved cleanly, while each literal discrepancy is documented below alongside its verified `0`-`sorry`, standard-Lean-axioms disproof theorem and sharp repair inside `Papers.arxiv_2502_11189`.
+
+1. **`(ρ, Z)` Hamiltonian `(ss.07)-(ss.15)` (`main.tex:275-312`, `arXiv:2502.11189v1`)**:
+   - `(ss.08)` writes `θ = -ρ̇` instead of `(ss.01)` (`ρ̇ = -θ ρ`), which fails whenever `ρ ≠ 1` and `θ ≠ 0`; meanwhile `∂h/∂p_ρ = θ` by `(ss.09)` rather than `-θ` or `-θ ρ`. Disproved in `ss07_ss08_incompatible_with_ss01`.
+   - `(ss.11)-(ss.12)` swap signs relative to the true algebraic inverse of `(ss.09)-(ss.10)`. Disproved at `(1, 0, 1, 1)` in `momentaOfThetaSigmaPaper_not_inverse`, with exact inverse `momentaOfThetaSigmaExact` proved in `momentaOfThetaSigmaExact_comp` and `momentaOfThetaSigmaExact_leftInverse`.
+   - `(ss.14)` and `(ss.15)` do not match `-∂h/∂ρ` and `-∂h/∂Z` for `(ss.07)` (e.g., mismatched exponents `ρ^{1/2}` vs `ρ^{1/3}` and missing factor `1/2` in `(ss.14)`). Disproved in `rhoZHamiltonianPaper_deriv_ne_ss14_ss15` and `rhoZHamiltonianPaper_derivZ_ne_ss15`.
+2. **Deformed Hamilton's equations `(md3)` vs `(ms.01)-(ms.04)` (`main.tex:346-390`, `arXiv:2502.11189v1`)**:
+   - In `(347)` and `(364)`, `ṗ^i = +(1 - β f(p)) ∂H/∂x_i` omits the symplectic minus sign and therefore fails to conserve `H` even at `β = 0`; disproved in `gupLiteralSign_not_conserved`, while `gupHamiltonianVectorField` uses `TauCeti.stdSymplecticForm` and conserves `H` (`gupHamiltonianVectorField_conserves`).
+   - Uniform `(1 - β f(p))` scaling in `(md3)` scales every observable's time derivative by `(1 - β f(p))` (`gupDeformedHamiltonian_uniform_scaling`), which is incompatible with the opposite `(1 + β f)` vs `(1 - β f)` signs in `(ms.01)` and `(ms.02)` (`gupScaling_incompatible_with_ms01`, `gupUniformScaling_incompatible_with_ms01_ms02`, `not_isModifiedSzekeresSystemAt_of_gupHamiltonian`). The paper's explicit ODEs `(ms.01)-(ms.05)` are formalized directly as `IsModifiedSzekeresSystemAt`.
+3. **Isotropic Milne de Sitter limit (`main.tex:417`, `arXiv:2502.11189v1`)**:
+   - The text states that de Sitter expansion `q̃ = -1` is recovered as `β f(p) → -1`. Under `(ms.06)`, `q̃ = -β f(p)`, so `β f(p) = -1` gives `q̃ = 1` (decelerating), whereas de Sitter `q̃ = -1` occurs at `β f(p) = 1`. Proved in `decelerationParam_isotropic_vacuum_eq_neg_one_iff`, `decelerationParam_isotropic_vacuum_neg_one_erratum`, and `exists_isotropic_vacuum_neg_one_witness`.
+4. **Dimensionless time convention and `(ms.08)` sign (`main.tex:439-450`, `arXiv:2502.11189v1`)**:
+   - Line 450 prints `dt = θ dτ` rather than `dτ = θ dt` (`dt/dτ = θ⁻¹`); literal `dt/dτ = θ` multiplies the vector field by `θ²` (`hasDerivAt_dimless_of_dt_eq_theta_dtau`, disproved in `dimlessReduction_dt_eq_theta_dtau_erratum`), whereas `HasDerivAt t (θ (t τ))⁻¹ τ` yields the intended autonomous system (`dimlessReduction_of_isModifiedSzekeresFullAt`).
+   - Literal `(ms.08)` (`szekeresGUPFieldPaper`) prints `- Ω_m` instead of `+ Ω_m` in the `O(1)` factor of `Ω_m'`. At `P₂(0) = (1, 0, 0)`, the literal formula gives `-2/3 ≠ 0`, whereas the exact flat dust FLRW trajectory has constant dimensionless state `P₂(0)`. Disproved in `szekeresGUPFieldPaper_erratum_at_P2`, and repaired as `szekeresGUPField`.
+5. **Stationary points `P₂..P₈` are `O(β²)` approximations (`main.tex:478-553`, `arXiv:2502.11189v1`)**:
+   - Under the explicit `O(β²) → 0` approximation (`main.tex:478`), `P₁` is an exact zero while `P₂..P₈` have `O(β²)` residuals (`szekeresGUPField_P2`..`szekeresGUPField_P8`); exact algebraic solutions `P2Exact`..`P8Exact` are formalized with `szekeresGUPField_P2Exact`..`szekeresGUPField_P8Exact` and `O(β²)` proximity bounds `norm_P2Exact_sub_P2`..`norm_P8Exact_sub_P8`.
+6. **Spatial curvature at `P₃` and `P₄` (`main.tex:506,518`, `arXiv:2502.11189v1`)**:
+   - `main.tex:506` prints `Ω_R(P₃) = 8β/5`, whereas `Ω_R = Ω_m - 1 + 9Σ²` evaluates to `24β/5 + 144β²/25` (`omegaR_P3`, disproved in `omegaR_P3_erratum` and `omegaR_P3_ne_paper`).
+   - `main.tex:518` prints `Ω_R(P₄) = -5/16 + 3β/20`, whereas `Ω_R(P₄) = -15/16 + 9β/20 + 81β²/100` (`omegaR_P4`, disproved in `omegaR_P4_erratum` and `omegaR_P4_ne_paper`).
+7. **Linear stability eigenvalues and classifications at `P₂`, `P₄`, `P₅`, `P₇`, `P₈` (`main.tex:498-553`, `arXiv:2502.11189v1`)**:
+   - `P₂` (`main.tex:499`): the third eigenvalue is printed as `(15 + 8β)/5`, whereas the true linearization yields `(5 + 24β)/15 + O(β²)` (`P2_eigenvalue_paper_erratum`, `eigenvalues_P2_saddle`, `eigenvalues_P2Exact_saddle`).
+   - `P₄` (`main.tex:520`): the first eigenvalue is printed as `-(5 - 23β)/4`, whereas the true linearization yields `-(5 + 23β)/20 + O(β²)` (`P4_eigenvalue_paper_erratum`, `eigenvalues_P4_saddle`).
+   - `P₅` (`main.tex:539`): the text writes `"Thus P_5 is always a saddle point"` (echoing `P₆`), although all three eigenvalues `1 - β/3`, `1 + β`, `2 + 5β/3` are strictly positive (`eigenvalues_P5_source`, `unstableSubspace_P5_eq_top`, `P5_not_saddle_erratum`, `eigenvalues_P5Exact_source`).
+   - `P₇` (`main.tex:546`): the listed eigenvalues `-1/2 - 3β`, `4β/3`, `(1 + 5β)/2` have opposite signs (`-1/2 - 3β < 0 < (1 + 5β)/2`) for small `β`, so `P₇` and `P₇Exact` are saddle points, not sources (`eigenvalues_P7_saddle`, `P7_not_source_erratum`, `eigenvalues_P7Exact_saddle`).
+   - `P₈` (`main.tex:552`): `P₈` and `P₈Exact` have a negative eigenvalue near `-1 + β/3` alongside two positive eigenvalues near `1 + 2β` and `1/2 + 7β/6`, so they are saddles, not sources (`eigenvalues_P8_saddle`, `P8_not_source_erratum`, `eigenvalues_P8Exact_saddle`).
+8. **Cosmological constant section signs and spatial curvature (`main.tex:576,583,601-602,610-611,625`, `arXiv:2502.11189v1`)**:
+   - Line 576 mentions `"negative Λ"`, whereas `(582)-(589)` (`Ω_Λ = 3Λ/θ²`) give `Ω_Λ(P_Λ) = 1 - 2β > 0` (`deSitter_requires_positive_omegaLambda`).
+   - Lines 582–584 print `+ β(Λ - ρ/2 - θ²/3 - 6σ²)` whereas `(593)`, `(601)-(606)`, `(612)-(615)`, and `(621)` use `-(1 + β) Ω_Λ` and `+(1 + β) Ω_m / 2` (consistent with `θ̇ = -(1 - β)(θ²/3 + 6σ²) - (1 + β)(ρ/2 - Λ)`); quantified in `lambdaSign_erratum_note`.
+   - Lines 601–602 print `-Ω_m` in the `O(1)` factor of `Ω_m'` (same sign discrepancy as `(ms.08)`); repaired as `+ Ω_m` in `szekeresGUPLambdaField`.
+   - Lines 608–611 print `-2 Ω_Λ` inside `-(β/6)(2 A (5 + 9Σ(1 + 4Σ) - Ω_m - 2Ω_Λ) + Σ Ω_m)`, whereas `IsLambdaModifiedSzekeresAt` yields `+2 Ω_Λ` (changing the `J 2 2` diagonal entry at `P_Λ` and `P_Λ^{exact}`); disproved in `lambdaA_sign_erratum` and repaired in `szekeresGUPLambdaField`.
+   - Line 625 prints `Ω_R(P_Λ) = 2β`, whereas `Ω_R = Ω_m + Ω_Λ - 1 + 9Σ²` gives `-2β` at `P_Λ` (`omegaRLambda_PLambda`, disproved in `omegaRLambda_PLambda_erratum`) and `-2β / (1 + β)` at `PLambdaExact` (`omegaRLambda_PLambdaExact`).

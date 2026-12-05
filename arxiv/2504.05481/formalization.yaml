@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.05481"
+  description: "Lean 4 formalization of \"Describing the Numerical Range and $C$-Numerical Range of Matrices via Their Unitary Orbits and the Joukowsky Transform\" (arXiv:2504.05481)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Describing the Numerical Range and $C$-Numerical Range of Matrices via Their Unitary Orbits and the Joukowsky Transform"
+    authors:
+      - "Ryan O'Loughlin"
+    id: "https://arxiv.org/abs/2504.05481"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.05481"
+    source_category: "arxiv"
+    arxiv: "2504.05481"
+    arxiv_version: "v4"
+    note: "source_tarball_sha256=fa7ef711b59943fb0bd38dbff9e38c159333c8aa30267cdbf742b07a23c5f586"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

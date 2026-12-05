@@ -1,0 +1,69 @@
+# Locational Energy Storage Bid Bounds for Facilitating Social Welfare Convergence (`arXiv:2502.18598v3`)
+
+Lean 4 formalization of the mathematical model, chance-constrained reformulation, locational storage bid bounds, comparative statics, and economic withholding formulations in Ning Qi and Bolun Xu, *Locational Energy Storage Bid Bounds for Facilitating Social Welfare Convergence* (`arXiv:2502.18598v3`). All declarations in `Papers.arxiv_2502_18598` and its supporting probability library modules (`PaperLib.Probability.Distributions.Versatile` and `PaperLib.Probability.Concentration.SymmetricUnimodal`) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Formalization Notes
+
+The notes below record mathematical statement discrepancies and formalization adjustments identified during the Lean 4 formalization of Ning Qi and Bolun Xu, *Locational Energy Storage Bid Bounds for Facilitating Social Welfare Convergence* (`arXiv:2502.18598v3`, `CCOP.tex`).
+
+### 1. Reversed Inequality Sign in Appendix A, Equation (14)
+
+- **Source location**: `CCOP.tex` (`arXiv:2502.18598v3`), Appendix A, Equation (14).
+- **Note**: In deriving the upper bound on the Oracle Economic Dispatch (OED) locational marginal price $\mathrm{LMP}_{m,t}$ from the Chance-Constrained Economic Dispatch (CED) risk-aware locational marginal price $\widehat{\mathrm{LMP}}_{m,t}$ evaluated at the $(1 - \epsilon)$-quantile netload $d^+_{n,t}$, Equation (14) prints:
+  $$\mathbb{P}\bigl(\mathrm{LMP}_{m,t} \ge \widehat{\mathrm{LMP}}_{m,t}\bigr) \ge 1 - \epsilon.$$
+  Under the paper's standing convexity assumption on marginal generator cost ($C_i'' \ge 0$, so $C_i'$ is nondecreasing) and the $(1 - \epsilon)$-quantile dominance $d^+_{n,t} \ge d_{n,t}$ with probability at least $1 - \epsilon$, higher netload and more severe congestion under CED produce a *higher* marginal price $\widehat{\mathrm{LMP}}_{m,t} \ge \mathrm{LMP}_{m,t}$, which is also the direction required to bound the OED opportunity cost $\theta_{s,t}$ from above in Theorem 1.
+- **Counterexample (`Papers.arxiv_2502_18598.counterexample_appendix1_eq15`)**: In `Papers/arxiv_2502_18598/ErrataCounterexamples.lean`, a 2-bus, 1-line, 1-generator, 1-storage, 1-period DC-OPF `PowerNetwork` with non-trivial PTDF (`1/2` and `-1/2`), strictly convex quadratic generation cost $C(g) = g^2 + 10 g$, continuous symmetric unimodal uniform shock $\xi \sim \mathrm{Uniform}[-\sqrt{3}, \sqrt{3}]$ with exact mean $0$ and exact variance $1$, uncertain nodal netload $d_{1,0}(\omega) = 3 + \omega$ ($\mu_{1,0} = 3$, $\sigma_{1,0} = 1$), risk tolerance $\epsilon = 1/5 \in (1/6, 1/2]$, and exact $(1 - \epsilon)$-quantile $q = \mathrm{symmetricUnimodalQuantileBound}(1/5) = \frac{3}{5}\sqrt{3}$ attaining $\mathbb{P}(d_{1,0} \le \mu_{1,0} + q\sigma_{1,0}) = 4/5 = 1 - \epsilon$ satisfies full CED primal/chance-constrained feasibility and KKT stationarity as well as OED primal feasibility and KKT stationarity across the support $[-\sqrt{3}, \sqrt{3}]$, yet yields $\mathbb{P}(\mathrm{LMP}_{m,t} \ge \widehat{\mathrm{LMP}}_{m,t}) = 1/5 < 4/5 = 1 - \epsilon$.
+- **Amended statement (`Papers.arxiv_2502_18598.repaired_appendix1_eq15`, `Papers.arxiv_2502_18598.prob_lmpOED_le_riskAwareLmp`, `Papers.arxiv_2502_18598.witness_repaired_appendix1_eq15`)**: Reversing the inequality direction yields
+  $$\mathbb{P}\bigl(\mathrm{LMP}_{m,t} \le \widehat{\mathrm{LMP}}_{m,t}\bigr) \ge 1 - \epsilon,$$
+  which is proved from convexity of $C_i$, quantile netload dominance, and congestion differential monotonicity, holds sharply with equality ($\mathbb{P}(\mathrm{LMP}_{m,t} \le \widehat{\mathrm{LMP}}_{m,t}) = 4/5 = 1 - \epsilon$) on the counterexample network, and is used to prove Theorem 1 (`Papers.arxiv_2502_18598.theorem_1_discharge_bid_bound`, `Papers.arxiv_2502_18598.theorem_1_charge_bid_bound_inf`, `Papers.arxiv_2502_18598.theorem_1_charge_bid_bound_at`).
+
+### 2. Multi-Period Charge Bid Bound in Theorem 1, Equations (6a)–(6b)
+
+- **Source location**: `CCOP.tex` (`arXiv:2502.18598v3`), Section IV-A, Theorem 1, Equations (6a)–(6b), and Appendix A, Equation (10a).
+- **Note**: Equations (6a)–(6b) state $\mathbb{P}(B_{s,t} \le \overline{B}_{s,t}) \ge 1 - \epsilon$ with $\overline{B}_{s,t} = \min_{\tau}(\hat{\theta}_{s,\tau})\eta_s - M_s$. On multi-period horizons with multiple cleared charging periods, $\min_{\tau \in T_{\mathrm{ch}}} \theta_{s,\tau} \le \min_{\tau \in T_{\mathrm{ch}}} \hat{\theta}_{s,\tau}$ (Appendix A, Equation (10a)) does not guarantee $\theta_{s,t} \le \min_{\tau \in T_{\mathrm{ch}}} \hat{\theta}_{s,\tau}$ at a non-minimizing period $t \in T_{\mathrm{ch}}$.
+- **Formalization adjustment**: The Lean formalization provides two complementary forms in `Papers/arxiv_2502_18598/BidBounds.lean`:
+  1. `Papers.arxiv_2502_18598.theorem_1_charge_bid_bound_inf` (and `theorem_1_charge_bid_bound_inf_of_quantile`), which proves $\mathbb{P}(\min_{\tau \in T_{\mathrm{ch}}} B_{s,\tau} \le \min_{\tau \in T_{\mathrm{ch}}}(\hat{\theta}_{s,\tau})\eta_s - M_s) \ge 1 - \epsilon$ matching Appendix A, Equation (10a); and
+  2. `Papers.arxiv_2502_18598.theorem_1_charge_bid_bound_at` (and `theorem_1_charge_bid_bound_at_of_quantile`), which proves the slot-specific bound $\mathbb{P}(B_{s,t} \le \hat{\theta}_{s,t}\eta_s - M_s) \ge 1 - \epsilon$ at each cleared charging period $t$.
+
+### 3. Chain-Rule Sign in Appendix B.3, Equation (18)
+
+- **Source location**: `CCOP.tex` (`arXiv:2502.18598v3`), Appendix B.3, Equation (18).
+- **Note**: In differentiating $\widehat{\mathrm{LMP}}_{m,t}$ with respect to the risk tolerance $\epsilon$, Appendix B.3 Equation (18) writes a redundant minus sign in front of the chain-rule derivative. Because $u = 1 - \epsilon$ has $\partial u / \partial \epsilon = -1$ and $(F^{-1})'(1 - \epsilon) \ge 0$, the exact derivative is
+  $$\frac{\partial \widehat{\mathrm{LMP}}_{m,t}}{\partial \epsilon} = -C_i''(g_{i,t})\,\sigma\,(F^{-1})'(1 - \epsilon) \le 0.$$
+- **Formalization adjustment**: `Papers.arxiv_2502_18598.hasDerivAt_riskAwareLmpOfEps`, `hasDerivAt_dischargeBidBound_of_eps`, `hasDerivAt_chargeBidBound_of_eps`, `proposition_3_antitoneOn_dischargeBidBound`, and `proposition_3_antitoneOn_chargeBidBound` in `Papers/arxiv_2502_18598/BidSensitivity.lean` use this exact negative chain-rule derivative.
+
+## Source & Attribution
+
+- **Title**: *Locational Energy Storage Bid Bounds for Facilitating Social Welfare Convergence*
+- **Author(s)**: Ning Qi, Bolun Xu
+- **Copyright**: Copyright © 2025 Ning Qi, Bolun Xu (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2502.18598 (`arXiv:2502.18598v3`); DOI: https://doi.org/10.1109/TEMPR.2025.3579671; IEEE Transactions on Energy Markets, Policy and Regulation, vol. 3, no. 4, pp. 486-497, Dec. 2025
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Scope
+
+This formalization covers all mathematical definitions, propositions, theorems, corollaries, remarks, and appendix derivations in Sections III–IV, Section V-A (step 3-d), and Appendices A–C of `CCOP.tex` (`arXiv:2502.18598v3`):
+
+- **Section III-A & III-B (`DispatchModels.lean`)**: Multi-period Oracle Economic Dispatch (OED, eqs. `(1a)`–`(1k)`), Locational Marginal Price ($\mathrm{LMP}_{n,t}$), Remark 1 opportunity-value dual $\theta_{s,t}$, Single-Period Economic Dispatch (SED, eqs. `(2a)`–`(2c)`), feasibility inheritance from OED to SED, optimal hindsight storage marginal costs $A_{s,t} = M_s + \theta_{s,t}/\eta_s$ and $B_{s,t} = \theta_{s,t}\eta_s - M_s$ (eqs. `(3a)`–`(3b)`), and partial Lagrangian decomposition of the inter-temporal SoC dynamics.
+- **Section III-C, Section III-D & Appendix A (`ChanceConstrainedDispatch.lean`)**: Chance-Constrained Multi-Period Economic Dispatch (CED, eqs. `(4a)`–`(4k)`), risk-aware $\widehat{\mathrm{LMP}}_{n,t}$, deterministic reformulation (eqs. `(5a)`–`(5c)`) with measure-theoretic soundness theorems, Remark 2 and Table 1 quantile formulas, domination bounds, and $\epsilon$-antitonicity across all six models (Gaussian, Cantelli NA, symmetric Chebyshev S, Vysochanskij–Petunin U, Gauss SU, and three-parameter Versatile distribution) together with measure-theoretic $(1 - \epsilon)$ probability coverage theorems for Gaussian, Versatile, NA, S, and SU, and Appendix A KKT stationarity and cleared-unit opportunity-cost bounds (eqs. `(9)`–`(12)`).
+- **Section IV-A & Appendix A (`BidBounds.lean`)**: Theorem 1 (eqs. `(6a)`–`(6b)`) establishing probabilistic domination of hindsight storage marginal costs by locational bid bounds (both directly and bridged from Section III-D's affine netload quantile reformulation), Corollary 1 (eq. `(7)`) equating anticipated bid bounds to extreme risk-aware LMPs, and Appendix A two-step opportunity-cost bounds (eqs. `(10a)`–`(10b)`) and marginal-generator LMP domination (eqs. `(13)`–`(14)`).
+- **Section IV-B–IV-C, Appendices B–C & Section V-A (`BidSensitivity.lean`)**: Remark 3 (eq. `(8)`) nonnegativity, strict positivity, and convergence of centered discrete second-order cost differences, Propositions 1–3 (Appendix B eqs. `(15)`–`(18)`) establishing exact `PowerNetwork` and Corollary 1 bridges, derivatives, convexity, and global monotonicity/antitonicity of `dischargeBidBound` ($\overline{A}_{s,t}$) and `chargeBidBound` ($\overline{B}_{s,t}$) with respect to prior SoC $e_{s,t-1}$, netload uncertainty $\sigma_{n,t}$, and risk tolerance $\epsilon$, Appendix C dynamic programming Bellman recursion and economic withholding bid curves (eqs. `(19)`–`(20)`), and Section V-A step 3-d bid capping.
+- **Section V (Numerical Case Study)**: Section V otherwise reports empirical MATLAB/Gurobi simulations on an 8-zone ISO-NE test system; its mathematical bid-capping step (Section V-A, step 3-d) is formalized in `BidSensitivity.lean`.
+
+## Section-to-Module Mapping
+
+| Source Location (`CCOP.tex`, `arXiv:2502.18598v3`) | Lean Module | Key Declarations |
+|:--- |:--- |:--- |
+| Section III-A (eqs. `(1a)`–`(1k)`, Remark 1) | `Papers.arxiv_2502_18598.DispatchModels` | `PowerNetwork`, `OEDSchedule`, `oedObjective`, `nodalInjection`, `IsOEDFeasible`, `OEDDuals`, `lmp` |
+| Section III-B (eqs. `(2)`–`(3)`) | `Papers.arxiv_2502_18598.DispatchModels` | `SEDDispatch`, `sedObjective`, `IsSEDFeasible`, `IsOEDFeasible.isSEDFeasible_at`, `hindsightDischargeCost`, `hindsightChargeCost`, `oedSoCLagrangian`, `oed_soCLagrangian_eq_sed_sum` |
+| Section III-C (eqs. `(4a)`–`(4k)`) | `Papers.arxiv_2502_18598.ChanceConstrainedDispatch` | `IsCEDFeasible`, `CEDDuals`, `CEDDuals.IsDualNonneg`, `riskAwareLmp` |
+| Section III-D (eqs. `(5a)`–`(5c)`, Remark 2, Table 1) | `Papers.arxiv_2502_18598.ChanceConstrainedDispatch` | `IsCEDReformulatedFeasible`, `IsCEDReformulatedFeasible.isCEDFeasible`, `gaussianUpperQuantile`, `measureReal_le_gaussianUpperQuantile`, `measureReal_le_versatileQuantile`, `measureReal_le_cantelliQuantileBound` |
+| Appendix A (eqs. `(9)`–`(12)`) | `Papers.arxiv_2502_18598.ChanceConstrainedDispatch` | `IsKKTStationary`, `IsKKTStationary.theta_eq_charge`, `IsKKTStationary.theta_eq_discharge`, `IsKKTStationary.charge_theta_ge`, `IsKKTStationary.discharge_theta_le`, `IsKKTStationary.inf'_theta_charge_eq`, `IsKKTStationary.sup'_theta_discharge_eq` |
+| Section IV-A, Theorem 1 (eqs. `(6a)`–`(6b)`) & Appendix A (`(10)`, `(13)`–`(14)`) | `Papers.arxiv_2502_18598.BidBounds` | `dischargeBidBound`, `chargeBidBound`, `marginalGenOutput_le_of_quantile`, `prob_lmpOED_le_riskAwareLmp`, `prob_lmpOED_le_riskAwareLmp_of_quantile`, `prob_thetaOED_le_sup_thetaOED_le_sup_thetaCED`, `theorem_1_discharge_bid_bound`, `theorem_1_discharge_bid_bound_of_quantile`, `theorem_1_charge_bid_bound_inf_of_quantile`, `theorem_1_charge_bid_bound_at_of_quantile` |
+| Section IV-A, Corollary 1 (eq. `(7)`) | `Papers.arxiv_2502_18598.BidBounds` | `corollary_1_dischargeBidBound_eq_sup_riskAwareLmp`, `corollary_1_chargeBidBound_eq_inf_riskAwareLmp`, `corollary_1_dischargeBidBound_eq_riskAwareLmp_at`, `corollary_1_chargeBidBound_eq_riskAwareLmp_at` |
+| Section IV-B, Remark 3 (eq. `(8)`) | `Papers.arxiv_2502_18598.BidSensitivity` | `discreteSecondDeriv`, `discreteSecondDeriv_nonneg_of_convexOn`, `discreteSecondDeriv_pos_of_strictConvexOn`, `tendsto_discreteSecondDeriv` |
+| Section IV-B–IV-C, Propositions 1–3 & Appendix B (`(15)`–`(18)`) | `Papers.arxiv_2502_18598.BidSensitivity` | `hasDerivAt_dischargeBidBoundOfPrevSoC`, `hasDerivAt_chargeBidBoundOfPrevSoC`, `antitone_dischargeBidBoundOfPrevSoC`, `antitone_chargeBidBoundOfPrevSoC`, `convexOn_dischargeBidBoundOfPrevSoC`, `convexOn_chargeBidBoundOfPrevSoC`, `hasDerivAt_dischargeBidBound_of_sigma`, `hasDerivAt_chargeBidBound_of_sigma`, `proposition_2_monotone_dischargeBidBound`, `proposition_2_monotone_chargeBidBound`, `hasDerivAt_dischargeBidBound_of_eps`, `hasDerivAt_chargeBidBound_of_eps`, `proposition_3_antitoneOn_dischargeBidBound`, `proposition_3_antitoneOn_chargeBidBound` |
+| Appendix C (eqs. `(19)`–`(20)`) & Section V-A step 3-d | `Papers.arxiv_2502_18598.BidSensitivity` | `bellmanStageReward`, `bellmanValueStep`, `bellmanExpectedValue`, `withholdingDischargeBid`, `withholdingChargeBid`, `cappedDischargeBid`, `cappedChargeBid` |
+| Appendix A, eq. `(14)` formalization note & repair | `Papers.arxiv_2502_18598.ErrataCounterexamples` | `counterexample_appendix1_eq15`, `repaired_appendix1_eq15`, `witness_repaired_appendix1_eq15` |

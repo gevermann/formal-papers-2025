@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.10311"
+  description: "Lean 4 formalization of \"Structure-Preserving High-Order Methods for the Compressible Euler Equations in Potential Temperature Formulation for Atmospheric Flows\" (arXiv:2509.10311)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Structure-Preserving High-Order Methods for the Compressible Euler Equations in Potential Temperature Formulation for Atmospheric Flows"
+    authors:
+      - "Marco Artiano"
+      - "Oswald Knoth"
+      - "Peter Spichtinger"
+      - "Hendrik Ranocha"
+    id: "https://arxiv.org/abs/2509.10311"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.10311"
+    source_category: "arxiv"
+    arxiv: "2509.10311"
+    arxiv_version: "v4"
+    submitted_date: "2026-07-29"
+    updated_date: "2026-07-31"
+    doi: "10.1016/j.jcp.2026.115221"
+    venue: "Journal of Computational Physics, 2026"
+    note: "source_tarball_sha256=10284cabbdfef736c828a4777abaf7cfa51819daa8cfb5f5727cca5d1b3de29c"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "physics.ao-ph"
+    - "physics.comp-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor statement/sign discrepancies resolved and documented in README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

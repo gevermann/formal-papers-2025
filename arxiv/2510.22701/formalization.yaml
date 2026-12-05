@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.22701"
+  description: "Lean 4 formalization of \"Gaussian and non-Gaussian fluctuations in mean field stable matchings\" (arXiv:2510.22701)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Gaussian and non-Gaussian fluctuations in mean field stable matchings"
+    authors:
+      - "Daniel Ahlberg"
+      - "Maria Deijfen"
+      - "Tiffany Y. Y. Lo"
+    id: "https://arxiv.org/abs/2510.22701"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.22701"
+    source_category: "arxiv"
+    arxiv: "2510.22701"
+    arxiv_version: "v2"
+    updated_date: "2026-09-14"
+    venue: "arXiv math.PR"
+    note: "source_tarball_sha256=2596935c49704cd071d65e3414200c93d7ff17acebcfd041c46e67ca4f32117f"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

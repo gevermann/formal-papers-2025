@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.18489"
+  description: "Lean 4 formalization of \"Tight Lower Bound for Multicolor Discrepancy\" (arXiv:2504.18489)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Tight Lower Bound for Multicolor Discrepancy"
+    authors:
+      - "Pasin Manurangsi"
+      - "Raghu Meka"
+    id: "https://arxiv.org/abs/2504.18489"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.18489"
+    source_category: "arxiv"
+    arxiv: "2504.18489"
+    arxiv_version: "v4"
+    submitted_date: "2026-10-29"
+    updated_date: "2026-10-30"
+    doi: "10.46298/theoretics.26.18"
+    venue: "TheoretiCS, Volume 5 (2026), Article 18, 1-13"
+    note: "source_tarball_sha256=c23b31c2fb53c1920a7bf26398c8f40997958b6422b84eac28a7d7513f31f1ce"
+
+classification:
+  arxiv:
+    - "cs.DM"
+    - "cs.GT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

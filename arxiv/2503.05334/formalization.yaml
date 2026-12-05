@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.05334"
+  description: "Lean 4 formalization of \"A median QMC method for unbounded integrands over $$\\mathbb {R}^{s}$$ in weighted unanchored Sobolev spaces\" (arXiv:2503.05334)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A median QMC method for unbounded integrands over $$\\mathbb {R}^{s}$$ in weighted unanchored Sobolev spaces"
+    authors:
+      - "Ziyang Ye"
+      - "Josef Dick"
+      - "Xiaoqun Wang"
+    id: "https://arxiv.org/abs/2503.05334"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.05334"
+    source_category: "arxiv"
+    arxiv: "2503.05334"
+    arxiv_version: "v4"
+    updated_date: "2026-07-24"
+    doi: "10.1007/s00211-026-01548-0"
+    note: "source_tarball_sha256=741ba462c26785abadeaeccafba3b94d974e05a6aaa30de14868ebf2bfc619f5"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

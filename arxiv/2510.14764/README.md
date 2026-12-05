@@ -1,0 +1,69 @@
+# Quantum Knizhnik-Zamolodchikov Equations and Integrability of Quantum Field Theories with Time-dependent Interaction Strength
+
+Lean 4 formalization of Parameshwar R. Pasnoori, *Quantum Knizhnik-Zamolodchikov Equations and Integrability of Quantum Field Theories with Time-dependent Interaction Strength* (`arXiv:2510.14764v1`).
+
+## Source & Attribution
+
+- **Title**: *Quantum Knizhnik-Zamolodchikov Equations and Integrability of Quantum Field Theories with Time-dependent Interaction Strength*
+- **Author(s)**: Parameshwar R. Pasnoori
+- **Copyright**: Copyright © 2025 Parameshwar R. Pasnoori (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2510.14764 (`arXiv:2510.14764v1`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Formalization Notes
+
+All statements in `arXivversion.tex` (`arXiv:2510.14764v1`) are formalized in full under standard Lean axioms. For six minor algebraic/notational slips in the compiled manuscript, we commit explicit counterexamples showing the literal expressions fail, prove the sharp repairs in full generality, and verify every downstream result against the repaired statements:
+
+1. **Left-mover coordinate argument in constant-coupling ansatz (`eq:1conststrength`, `arXivversion.tex:201`, and `arXivversion.tex:382`, `arXiv:2510.14764v1`)**:
+   - *Manuscript*: Line 201 prints $f_{La}(z) = e^{-i k \bar{z}} A_{La}$ and line 382 prints $\prod_{l=1}^{N_L} e^{-i k_j z_j}$.
+   - *Formalization*: Uses the light-cone coordinate $\bar{z}_l = x_l + t$ and distinct momentum $k_l$ as required by `eq:1pse` and `eq:1pansatz` (`Papers.arxiv_2510_14764.oneParticlePlaneWaveL`, `Papers.arxiv_2510_14764.constPlaneWave`).
+
+2. **Factor of $2$ in the distributional spin-exchange term (`eq:se2p` at `arXivversion.tex:212`, `eq:se3p` at `arXivversion.tex:252`, `eq:senp` at `arXivversion.tex:331`, and `eq:senpti` at `arXivversion.tex:387`, `arXiv:2510.14764v1`)**:
+   - *Manuscript*: Prints $+g(t)\,\delta(x_j - x_k)\,\vec{\sigma}_j \cdot \vec{\sigma}_k$ without the factor of $2$ arising when differentiating the symmetric-Heaviside two-body jump with the Hamiltonian coupling $g(t)$ in `eq:Hamiltonian` (`arXivversion.tex:131`).
+   - *Formalization*: Proves explicit counterexamples for the literal $c = 1$ jump coefficient (`Papers.arxiv_2510_14764.twoParticleJumpEq_literal_counterexample`, `Papers.arxiv_2510_14764.threeParticleJumpEq_literal_counterexample`, `Papers.arxiv_2510_14764.nParticleJumpEq_literal_counterexample`) and proves the sharp $c = 2$ jump-matrix equivalences matching `gnSMatrix` (`Papers.arxiv_2510_14764.twoParticleJumpResidual_two_iff_gnSMatrix`, `Papers.arxiv_2510_14764.nParticleJumpResidual_two_iff_gnSMatrix`, `Papers.arxiv_2510_14764.constPlaneWave_jumpResidual_two_iff`, `Papers.arxiv_2510_14764.exactWavefunction_jumpResidual_eq_zero`).
+
+3. **Three-particle difference equation typos (`eq:3pme2`, `arXivversion.tex:305`, `arXiv:2510.14764v1`)**:
+   - *Manuscript*: Prints $Z_1(z_1,\bar{z}_2,\bar{z}_3)\,f^{RLL,123}(z_2,\bar{z}_2,\bar{z}_3)$ on the right-hand side of both the $\bar{z}_2 - L$ and $\bar{z}_3 - L$ shift equations instead of $Z_2, Z_3$ acting on $f^{RLL,123}(z_1,\bar{z}_2,\bar{z}_3)$.
+   - *Formalization*: Proves a counterexample for the literal `Z_1` equation (`Papers.arxiv_2510_14764.threeParticle_matrixDiffEq2_literal_counterexample`) and proves the repaired three-particle system (`Papers.arxiv_2510_14764.threeParticle_matrixDiffEq2`, `Papers.arxiv_2510_14764.threeParticle_matrixDiffEq3`) together with the full $N$-particle transport difference equation (`Papers.arxiv_2510_14764.nParticle_diffEq`).
+
+4. **Constant-coupling energy sign, eigenvalue phase, and chirality numbering (`eq:eigen` at `arXivversion.tex:389`, `eq:eigenconst` at `arXivversion.tex:404`, `eq:transportopconst` at `arXivversion.tex:407`, `arXiv:2510.14764v1`)**:
+   - *Manuscript*: `eq:eigen` prints $E = \sum_{j=N_L+1}^N k_j - \sum_{l=1}^{N_L} k_l$ (with a minus sign instead of plus); `eq:eigenconst` prints $e^{i k_j L} A^{N\dots 1} = Z_j A^{N\dots 1}$ (shifting $z_j \mapsto z_j - L$ yields $e^{-i k_j L}$ for right movers and $e^{+i k_j L}$ for left movers); and `eq:transportopconst` temporarily renumbers right movers as $1,\dots,N_R$ versus $1,\dots,N_L$ left movers in lines 339/369/439.
+   - *Formalization*: Proves counterexamples for both `eq:eigen` and `eq:eigenconst` (`Papers.arxiv_2510_14764.constEnergy_literal_counterexample`, `Papers.arxiv_2510_14764.constTransportOp_eigen_literal_counterexample`), proves the repaired eigenvalue and energy identities (`Papers.arxiv_2510_14764.constTimeIndepAction_constPlaneWave_iff`, `Papers.arxiv_2510_14764.constTransportOp_eigen_of_diffEq`), and preserves consistent $0 \le l < N_L$ left / $N_L \le j < N$ right numbering throughout, culminating in the interacting Bethe singlet witness `Papers.arxiv_2510_14764.constTransportOp_singlet_witness`.
+
+5. **XXX $R$-matrix normalization and qKZ equation typos (`eq:separation` at `arXivversion.tex:422`, `eq:relsmatrmat` at `arXivversion.tex:426,428`, `eq:qkz` at `arXivversion.tex:436`, `eq:qkzop` at `arXivversion.tex:439`, `arXiv:2510.14764v1`)**:
+   - *Manuscript*: Line 426 writes $i\lambda + 1$ in the denominator instead of $i\lambda + 1/\alpha$; line 428 writes $R^{kl}(z_k - z_l)$ instead of $R^{kl}(z_l - z_k)$; line 422 omits the $+L$ shift on inverted $(l,j)$ pairs in the scalar prefactor; line 436 prints $A^{1\dots N}$ on the right-hand side while the left-hand side has $A^{N\dots 1}$; and line 439 omits $+\beta/\alpha$ in $R^{jm}(\bar{z}_m - z_j + \beta/\alpha)$.
+   - *Formalization*: Commits counterexamples for each literal expression (`Papers.arxiv_2510_14764.xxxRMatrix_L426_literal_counterexample`, `Papers.arxiv_2510_14764.sameChiralitySMatrix_L428_literal_counterexample`, `Papers.arxiv_2510_14764.separation_literal_L422_counterexample`, `Papers.arxiv_2510_14764.qkzEq_L436_literal_counterexample`, `Papers.arxiv_2510_14764.qkzOp_L439_literal_counterexample`) and proves the repaired rescaling, separation, and qKZ equations (`Papers.arxiv_2510_14764.gnSMatrix_eq_xxxRMatrix_rescaled`, `Papers.arxiv_2510_14764.exactPhaseProd_swap_adj`, `Papers.arxiv_2510_14764.qkzAmplitude_solves_qkz`).
+
+6. **Off-shell Bethe ansatz formula and large-$(\alpha,\beta)$ Gamma ratio (`footnote 2` at `arXivversion.tex:451`, `eq:ansatzstatefinalform` at `arXivversion.tex:458`, and `h(x)` at `arXivversion.tex:475`, `arXiv:2510.14764v1`)**:
+   - *Manuscript*: Footnote 2 omits the downstream Lax factors $\prod_{j>i} \frac{w_j - u}{w_j - u - i\eta}$ in $B(\{w_i\},u)|\Omega\rangle$; `eq:ansatzstatefinalform` writes a nested double product $\prod_{i=N_L+1}^N \prod_{j=1}^{N_L}$ instead of the single site product $\prod_{i=1}^N$ and leaves the convergence conditions $\mathrm{Re}(i/(\alpha L)) < 0$ (equivalently $\mathrm{Im}(\alpha) < 0$ for $L > 0$) and $2(M - 1) < N$ implicit; and line 475 writes $\Gamma((x+\beta/\alpha-i/\alpha)/L)/\Gamma((x+\beta/\alpha-i/(2\alpha))/L)$, dropping $O(g^2)$ in `eq:smatlr` and yielding a non-unitary $(Y - i/\alpha)/(Y - i/(2\alpha))$ ratio rather than $(Y - i/(4\alpha))/(Y + i/(4\alpha))$ for $g_{\mathrm{approx}}(t) = 1/(4(\alpha t + \beta/2))$.
+   - *Formalization*: Commits counterexamples for each literal expression (`Papers.arxiv_2510_14764.abaB_footnote2_literal_counterexample`, `Papers.arxiv_2510_14764.ansatzState_L458_literal_counterexample`, `Papers.arxiv_2510_14764.approxPhaseSolution_literal_counterexample`), proves exact agreement to $O(1/Y)$ with the $O(1/Y^2)$ discrepancy (`Papers.arxiv_2510_14764.approxPhaseSolution_literal_O_one_div_Y_sq`), proves the small-$(\alpha,\beta)$ linear expansion at line 477 (`Papers.arxiv_2510_14764.smallCoupling_integrableCouplingPlus_linear_eq`, `Papers.arxiv_2510_14764.smallCoupling_integrableCouplingPlus_linear_le`), proves the repaired Gamma ratio `Papers.arxiv_2510_14764.approxPhaseSolution_analyticDiffEq`, constructs an everywhere-differentiable nonvanishing solution $h$ for the exact integrable coupling (`Papers.arxiv_2510_14764.exists_differentiable_analyticDiffEq`), and instantiates all equations on a concrete $N=2, N_L=1, M=1$ witness (`Papers.arxiv_2510_14764.exactWavefunction_nondegenerate_witness`).
+
+## Modules
+
+### Paper Modules (`Papers/arxiv-2510.14764/`)
+
+- `Papers/arxiv-2510.14764.lean` — Root aggregator importing all paper modules.
+- `Papers/arxiv-2510.14764/ModelDefs.lean` — Fermion chiralities, cutoff/Heaviside/light-cone coordinates, Gross--Neveu kinetic and spin-exchange operators, chiral sector conservation, global $SU(2)/\mathbb{Z}_2$ symmetries, and $S$-matrices (`gnSMatrix`, `sameChiralitySMatrix`).
+- `Papers/arxiv-2510.14764/OneTwoThreeParticle.lean` — Sections 2.1--2.3: $1$-, $2$-, and $3$-particle wavefunctions, jump relations, affine coupling condition `eq:intconst`/`eq:intstrength` from Yang--Baxter consistency, and $3$-particle matrix difference equations + compatibility.
+- `Papers/arxiv-2510.14764/NParticleAnsatz.lean` — Section 2.4: $N$-particle chamber ansatz, free kinetic PDE off collision hyperplanes, `NParticleRel` / `NParticlePBC`, Yang--Baxter algebra, `nTransportOp`, `nParticle_diffEq`, `nTransportOp_comm`, and $N$-particle jump equivalence.
+- `Papers/arxiv-2510.14764/ConstantCoupling.lean` — Section 2.5: Constant-coupling plane waves, time-independent Schrodinger equation, transport eigenvalue equations, inhomogeneous transfer-matrix equivalence, algebraic Bethe ansatz diagonalization, and singlet witness.
+- `Papers/arxiv-2510.14764/AnalyticDifference.lean` — Section 3: XXX $R$-matrix rescaling, `AnalyticDiffEq`, elementary Hermite-glued existence theorem for smooth phases, large-$(\alpha,\beta)$ Gamma approximation, and order-aware scalar separation `exactPhaseProd`.
+- `Papers/arxiv-2510.14764/ExactWavefunction.lean` — Section 3: Full off-shell Bethe ansatz wavefunction `exactWavefunction`, proof of `NParticleRel`, `NParticlePBC`, `nParticle_diffEq`, kinetic PDE, jump relation, total $S^z = N/2 - M$, and unconditional non-degenerate witness.
+
+### Reusable Mathematical Foundations (`PaperLib/`)
+
+- `PaperLib.Analysis.SpecialFunctions.GammaDifference` — Gamma integer-shift products, Euler reflection, polynomial asymptotics along $\mathbb{Z}$, `gammaShiftRatio`, `qkzKernel`, telescoping identities, and multidimensional $\mathbb{Z}^M$-lattice summability.
+- `PaperLib.Algebra.QuantumGroup.XXXSpinChain` — $N$-qubit spin operators, site swaps, rational XXX $R$-matrices, Yang--Baxter equation, and Cayley spin-exchange operators.
+- `PaperLib.Algebra.QuantumGroup.XXXBetheAnsatz` — XXX Lax and monodromy matrices, RTT relations, algebraic Bethe ansatz commutation relations, and on-shell eigenvector theorem.
+- `PaperLib.Algebra.QuantumGroup.XXXQKZ` — Cyclic shift operators, off-shell Bethe ansatz vectors `offShellBetheQKZ`, lattice summability, and adjacent-site $R$-matrix exchange symmetry.
+- `PaperLib.Algebra.QuantumGroup.XXXQKZSubchain` — Subchain monodromies, head/tail magnon decompositions, cyclic shift intertwining, and total-$S^z$ weight formulas.
+- `PaperLib.Algebra.QuantumGroup.XXXMonodromyTrace` — Auxiliary trace identities, polynomial commutativity extension, and inhomogeneous transfer-matrix evaluation at rapidities $v = w_j$.
+- `PaperLib.Algebra.QuantumGroup.XXXQKZLatticeShift` — Uniform Gamma-ratio lattice bounds and shift/kernel reindexing lemmas for cyclic qKZ states.
+- `PaperLib.Algebra.QuantumGroup.XXXQKZAnalyticity` — Uniform Weierstrass M-test convergence and complex differentiability of the off-shell Bethe qKZ series.
+- `PaperLib.Algebra.QuantumGroup.XXXQKZEquations` — Cyclic shift identity `offShellBetheQKZ_cyclic`, `qkzTransportOp`, `offShellBetheQKZ_solves_qkz`, `qkzTransportOp_comm`, `transferOp_comm`, `transferOp_eval_eq_prod_xxxRMatrix`, `totalSpinZ_offShellBetheQKZ`, `differentiableAt_offShellBetheQKZ`, and nontrivial $N=2, M=1$ witness.
+
+## Verification
+
+All Lean 4 modules in `Papers/arxiv-2510.14764/` and supporting `PaperLib/` foundations compile cleanly under `lake build`, pass Lean's `runLinter` and module-system checks, contain zero `sorry`s, and depend exclusively on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

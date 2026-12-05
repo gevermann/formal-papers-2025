@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2512.20119"
+  description: "Lean 4 formalization of Mustafa Bakr and Smain Amari, \"Group-Theoretical Origin of the Sectoral-Tesseral-Zonal Trichotomy in Spherical Harmonics\" (arXiv:2512.20119v1): SO(3) ladder algebra, continuous sectoral modes, hypergeometric singularity dichotomy, group-theoretical classification, electromagnetic cavity wedge quantisation, TE zonal mode survival, and counterexamples to two literal prose/classification claims."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Group-Theoretical Origin of the Sectoral-Tesseral-Zonal Trichotomy in Spherical Harmonics"
+    authors:
+      - "Mustafa Bakr"
+      - "Smain Amari"
+    id: "arxiv:2512.20119"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.20119"
+    source_category: "arxiv"
+    arxiv: "2512.20119"
+    arxiv_version: "v1"
+    submitted_date: "2025-12-23"
+    updated_date: "2025-12-24"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all analytical definitions, theorems, propositions, remarks, and electromagnetic cavity boundary-value formulas in arXiv:2512.20119v1 under standard Lean axioms."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.«arxiv-2512.20119».theorem_continuous_sectoral_family"
+      file: "Papers/arxiv-2512.20119/Sectoral.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.20119».theorem_integrality_requirement"
+      file: "Papers/arxiv-2512.20119/LadderAlgebra.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.20119».proposition_singularity_dichotomy"
+      file: "Papers/arxiv-2512.20119/SingularityDichotomy.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.20119».theorem_group_theoretical_classification"
+      file: "Papers/arxiv-2512.20119/ClassificationAndCavities.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.20119».te_zonal_modes_survive_arbitrary_wedge"
+      file: "Papers/arxiv-2512.20119/ClassificationAndCavities.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Two literal claims in main_geomtric__2_.tex (the sin(νπ) south-pole factor in Section 4.1 and Remark 4.1 for non-integer m, and the sentence 'No continuous family of tesseral harmonics exists' in Theorem 5.1 when m > 0 varies continuously along ν = m + k) are paired with machine-checked counterexamples in Counterexamples.lean and sharp repaired theorems."
+
+review:
+  status: "agent-reviewed"

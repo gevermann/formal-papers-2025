@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.12647"
+  description: "Lean 4 formalization of \"Expected values for SUSY hierarchies of Jaynes-Cummings Hamiltonians\" (arXiv:2512.12647)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Expected values for SUSY hierarchies of Jaynes-Cummings Hamiltonians"
+    authors:
+      - "İsmail Burak Ateş"
+      - "Şengül Kuru"
+      - "Javier Negro"
+      - "Ege Özkan"
+    id: "https://arxiv.org/abs/2512.12647"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.12647"
+    source_category: "arxiv"
+    arxiv: "2512.12647"
+    arxiv_version: "v3"
+    submitted_date: "2026-05-15"
+    updated_date: "2026-05-18"
+    doi: "10.1088/1402-4896/ae6e2c"
+    note: "source_tarball_sha256=1a332ae433d92af8fba681cd53aa5bfd0978019a0d2f4bf34089a85710a6426d"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Eq. (3.5) (label phittr, 26_JCarxiv_revised2.tex:376-383, arXiv:2512.12647v3) requires λ ≥ 0 as written (counterexample at λ = -1 in fockEvolution_resonant_sign_counterexample); both fockEvolution_resonant (λ ≥ 0) and fockEvolution_resonant_real (unrestricted λ ∈ ℝ) are formalized. See Papers/arxiv-2512.12647/README.md (Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

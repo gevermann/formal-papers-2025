@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.13931"
+  description: "Lean 4 formalization of \"Random positive linear operators and their applications to nonparametric statistics\" (arXiv:2508.13931)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Random positive linear operators and their applications to nonparametric statistics"
+    authors:
+      - "José A. Adell"
+      - "J. T. Alcalá"
+      - "C. Sangüesa"
+    id: "https://arxiv.org/abs/2508.13931"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.13931"
+    source_category: "arxiv"
+    arxiv: "2508.13931"
+    arxiv_version: "v1"
+    updated_date: "2026-10-01"
+    doi: "10.1007/s11749-025-00984-8"
+    note: "source_tarball_sha256=17e6e751d6b318cb31a4a8550bcff17685c0ddecb7d49918671345a21cddc1e3"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

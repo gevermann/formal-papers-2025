@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.04523"
+  description: "Lean 4 formalization of \"Completely Integrable Gradient System on the bivariate beta statistical manifold\" (arXiv:2508.04523)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Completely Integrable Gradient System on the bivariate beta statistical manifold"
+    authors:
+      - "Prosper Rosaire Mama Assandje"
+      - "Joseph Dongho"
+      - "Thomas Bouetou Bouetou"
+    id: "https://arxiv.org/abs/2508.04523"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.04523"
+    source_category: "arxiv"
+    arxiv: "2508.04523"
+    arxiv_version: "v1"
+    submitted_date: "2025-08-06"
+    updated_date: "2025-08-06"
+
+classification:
+  arxiv:
+    - "math.DG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

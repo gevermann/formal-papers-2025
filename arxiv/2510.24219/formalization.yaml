@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.24219"
+  description: "Lean 4 formalization of \"Denseness in total variation and the class of rational-infinitely divisible distributions\" (arXiv:2510.24219)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Denseness in total variation and the class of rational-infinitely divisible distributions"
+    authors:
+      - "Alexey Khartov"
+    id: "https://arxiv.org/abs/2510.24219"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2510.24219"
+    source_category: "arxiv"
+    arxiv: "2510.24219"
+    arxiv_version: "v2"
+    updated_date: "2026-10-14"
+    venue: "arXiv math.PR (2026)"
+    note: "source_tarball_sha256=205ce75e585e9a02303b15acdfd0192b49e9ccb7285e58b00d9ccd255f2993ce"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

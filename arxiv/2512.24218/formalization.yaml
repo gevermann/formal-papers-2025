@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.24218"
+  description: "Lean 4 formalization of \"An Equivalence Result on the Order of Differentiability in Frobenius' Theorem\" (arXiv:2512.24218)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An Equivalence Result on the Order of Differentiability in Frobenius' Theorem"
+    authors:
+      - "Yuhki Hosoya"
+    id: "https://arxiv.org/abs/2512.24218"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.24218"
+    source_category: "arxiv"
+    arxiv: "2512.24218"
+    arxiv_version: "v3"
+    updated_date: "2026-09-02"
+    doi: "10.23952/cot.2027.11"
+    venue: "Y. Hosoya, An equivalence result on the order of differentiability in Frobenius' theorem, Communications in Optimization"
+    note: "source_tarball_sha256=ef0b286878068ee1e2b60581e7e9be41b6f471d7506a1ca763ef21c2c845019f"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

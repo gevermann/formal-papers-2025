@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.24168"
+  description: "Lean 4 formalization of \"Rydberg Atomic Receivers for Multi-Band Communications and Sensing\" (arXiv:2505.24168)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Rydberg Atomic Receivers for Multi-Band Communications and Sensing"
+    authors:
+      - "Mingyao Cui"
+      - "Qunsong Zeng"
+      - "Minze Chen"
+      - "Zhanwei Wang"
+      - "Tianqi Mao"
+      - "Dezhi Zheng"
+      - "Kaibin Huang"
+    id: "https://arxiv.org/abs/2505.24168"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.24168"
+    source_category: "arxiv"
+    arxiv: "2505.24168"
+    arxiv_version: "v3"
+    updated_date: "2026-01-21"
+    venue: "arXiv cs.IT (2026)"
+    note: "source_tarball_sha256=4f61682f34d1506f70b2b948e3d6253fae53a8873cd195d26f03917b64296f6f"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,119 @@
+# `arxiv-2503.05078` — A Traffic Evacuation Model for Enhancing Resilience During Railway Disruption
+
+Lean 4 (`v4.36.0`, standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) formalization of:
+
+> Hangli Ge, Xiaojie Yang, Jinyu Chen, Francesco Flammini, and Noboru Koshizuka, *A Traffic Evacuation Model for Enhancing Resilience During Railway Disruption*, `arXiv:2503.05078v1` (`conference_101719.tex`).
+
+## Formalization Notes
+
+Source: Hangli Ge, Xiaojie Yang, Jinyu Chen, Francesco Flammini, and Noboru Koshizuka, *A Traffic Evacuation Model for Enhancing Resilience During Railway Disruption*, `arXiv:2503.05078v1` (`conference_101719.tex`).
+
+The notes below record two localized matrix-notation discrepancies in the compiled LaTeX equations of `arXiv:2503.05078v1`, together with compiling Lean separation witnesses on physical railway network parameters, the amended formulations used in the optimization theorems, and two notation clarifications for the constraint and objective formulas.
+
+---
+
+### 1. Identity Matrix $\bm{I}$ vs. All-Ones Matrix $\bm{1}_{n \times n}$ in the Fused Travel Cost Formula (Section III-B, Equation 3)
+
+1. **Compiled source location (`conference_101719.tex`, `arXiv:2503.05078v1`, Section III-B, Equation (3), lines 254–266)**:
+   ```latex
+   \bm{A_{cost}} = \bm{T_{train}} \odot \bm{A}_{con} \;+\; (\bm{I} \;-\; \bm{A}_{con}) \;\odot\; \left(\frac{\bm{A}_{dis}}{s}\right)
+   ```
+   followed on line 266 by:
+   > $\bm{I}$ is the identity matrix. $\bm{T_{train}} \in \mathbb{R}^{n \times n}$ where each element $t_{i,j}$ denotes the shortest travel time by train from station $v_i$ to $v_j$. To determine the travel cost, we calculate the minimum travel time between all pairs of stations with one transfer (either walking or taking a train). $\left(\frac{\bm{A}_{dis}}{s}\right)$ denotes the walking time between two stations and we set the average walking speed is $s$ (set to be 5km~/h).
+
+2. **Note**:
+   For every distinct pair of stations $i \ne j$, the $(i, j)$ entry of the identity matrix $\bm{I}$ is $0$. Consequently, in the literal expression $\bm{T}_{\mathrm{train}} \odot \bm{A}_{\mathrm{con}} + (\bm{I} - \bm{A}_{\mathrm{con}}) \odot (\bm{A}_{\mathrm{dis}} / s)$:
+   - Whenever stations $v_i$ and $v_j$ ($i \ne j$) are **not** connected by rail ($a_{i,j} = 0$), the $(i, j)$ entry of $\bm{I} - \bm{A}_{\mathrm{con}}$ is $0 - 0 = 0$, so the literal formula assigns **zero** travel cost rather than the walking time $d_{i,j} / s > 0$.
+   - Whenever stations $v_i$ and $v_j$ ($i \ne j$) **are** connected by rail ($a_{i,j} = 1$), the $(i, j)$ entry of $\bm{I} - \bm{A}_{\mathrm{con}}$ is $0 - 1 = -1$, so the literal formula evaluates to $t_{i,j} - d_{i,j} / s$, which becomes **strictly negative** whenever train travel is faster than walking ($t_{i,j} < d_{i,j} / s$).
+
+   Replacing $\bm{I}$ by the $n \times n$ all-ones matrix $\bm{1}_{n \times n} = \bm{J}\bm{J}^\top$ (`Matrix.of 1`) — or equivalently replacing $\bm{I} - \bm{A}_{\mathrm{con}}$ on off-diagonal entries by the complement adjacency matrix $\bm{A}_{\mathrm{con}}^{\mathrm{compl}}$ since $d_{i,i} = 0$ — yields $t_{i,j}$ on rail-connected station pairs, walking time $d_{i,j} / s$ on unconnected station pairs, and $0$ on the diagonal, matching both the Section III-B prose and Section V-B (line 521).
+
+3. **Compiling Lean witness (`Papers/arxiv_2503_05078/CostMatrix.lean`)**:
+   - `Papers.arxiv_2503_05078.fusedCostRawLiteral_connMatrix_of_not_adj`: proves that for any simple graph `G`, `i ≠ j`, and `¬ G.Adj i j`, `fusedCostRawLiteral (connMatrix G) Ttrain Adis s i j = 0`.
+   - `Papers.arxiv_2503_05078.fusedCostRawLiteral_connMatrix_of_adj`: proves that when `G.Adj i j`, `fusedCostRawLiteral (connMatrix G) Ttrain Adis s i j = Ttrain i j - Adis i j / s`.
+   - `Papers.arxiv_2503_05078.fusedCostRawLiteral_discrepancy_witness`: exhibits a 3-station railway network (`Fin 3`) with distinct geographic coordinates in $(-\pi/2, \pi/2) \times (-\pi, \pi]$ on Earth radius $R = 6371\text{ km}$ and walking speed $s = 5/60\text{ km/min}$ (`5 km/h`), rail connection `G.Adj 0 1`, non-adjacency `¬ G.Adj 0 2`, and positive symmetric train travel time $T_{\mathrm{train}}(0, 1) = 2\text{ min} < d_{0,1} / s$, where simultaneously `fusedCostRawLiteral ... 0 1 < 0`, `fusedCostRawLiteral ... 0 2 = 0 < d_{0,2} / s`, `fusedCostRaw ... 0 1 = 2`, and `fusedCostRaw ... 0 2 = d_{0,2} / s`.
+
+4. **Amended formulation (`Papers/arxiv_2503_05078/CostMatrix.lean`)**:
+   - `Papers.arxiv_2503_05078.fusedCostRaw` defines $\bm{T}_{\mathrm{train}} \odot \bm{A}_{\mathrm{con}} + (\bm{1}_{n \times n} - \bm{A}_{\mathrm{con}}) \odot (s^{-1} \bm{A}_{\mathrm{dis}})$, with complement-graph equivalence `fusedCostRaw_eq_add_compl`, piecewise characterizations `fusedCostRaw_connMatrix_of_adj`, `fusedCostRaw_connMatrix_of_not_adj`, `fusedCostRaw_connMatrix_self`, and nonnegativity `fusedCostRaw_connMatrix_nonneg`.
+
+---
+
+### 2. Vanishing of the Inflow Term $\bm{K}^\top (\bm{J} - \bm{\hat{J}})$ in the Matrix Capacity Constraint (Section III-D, Equation 7)
+
+1. **Compiled source location (`conference_101719.tex`, `arXiv:2503.05078v1`, Section III-D, Equations (6) & (7), lines 296–312)**:
+   - Scalar capacity bound (Equation (6), lines 298–302):
+     $$y_i' \le x_i y_i,$$
+     where $y_i$ is the original passenger count at station $i$, $x_i > 1$ is the upper-limit capacity ratio, and $y_i'$ is the post-evacuation volume at station $i$.
+   - Matrix capacity inequality (Equation (7), lines 303–310):
+     ```latex
+     \bm{Y} \odot (\bm{J} - \bm{\hat{J}}) \;+\; \bm{K}^{\top} \, (\bm{J} - \bm{\hat{J}}) \;\;\le\;\; \bm{X} \,\odot\, \bm{Y} \,\odot\, (\bm{J} - \bm{\hat{J}}).
+     ```
+
+2. **Note**:
+   Under Diagonal Constraint (3) ($k_{i,i} = 0$, Equation (8)) and Row/Column Status Constraint (4) (Equation (9): if $\hat{j}_{i,0} = 0$, then $k_{i,j} = 0$ for all $j \ne i$), every normal station $i$ ($\hat{j}_{i,0} = 0$) has zero outflow ($k_{i,j} = 0$ for all $j$). For any target station $j$, the $j$-th component of $\bm{K}^\top (\bm{J} - \bm{\hat{J}})$ is
+   $$\bigl(\bm{K}^\top (\bm{J} - \bm{\hat{J}})\bigr)_{j,0} = \sum_{i=1}^n k_{i,j} (1 - \hat{j}_{i,0}).$$
+   Every term in this sum vanishes: when $\hat{j}_{i,0} = 1$, the factor $1 - \hat{j}_{i,0} = 0$ vanishes; when $\hat{j}_{i,0} = 0$, Constraint (4) and Constraint (3) force $k_{i,j} = 0$. Thus $\bm{K}^\top (\bm{J} - \bm{\hat{J}}) = \bm{0}$ identically for every matrix $\bm{K}$ satisfying Constraints (3) and (4), reducing literal Equation (7) to $\bm{Y} \odot (\bm{J} - \bm{\hat{J}}) \le \bm{X} \odot \bm{Y} \odot (\bm{J} - \bm{\hat{J}})$, which is independent of $\bm{K}$ and places no upper bound on passenger inflow into normal stations.
+
+   Because evacuated passengers originate at blocked stations ($\hat{j}_{i,0} = 1$) and normal-to-blocked flows vanish ($k_{i,j} = 0$ whenever $\hat{j}_{j,0} = 1$), total evacuated inflow into each station is given by $\bm{K}^\top \bm{\hat{J}} = \bm{K}^\top \bm{J} = (\bm{K}^\top \bm{J}) \odot (\bm{J} - \bm{\hat{J}})$, whose $j$-th component is $\sum_{i=1}^n k_{i,j}$ for normal stations ($\hat{j}_{j,0} = 0$) and $0$ for blocked stations ($\hat{j}_{j,0} = 1$). Replacing $\bm{K}^\top (\bm{J} - \bm{\hat{J}})$ by $\bm{K}^\top \bm{\hat{J}}$ (equivalently $\bm{K}^\top \bm{J}$) recovers the exact scalar capacity bound $y_j + \sum_i k_{i,j} \le x_j y_j$ of Equation (6) on every normal station $j$.
+
+3. **Compiling Lean witness (`Papers/arxiv_2503_05078/Constraints.lean`)**:
+   - `Papers.arxiv_2503_05078.transpose_mul_onesCol_sub_eq_zero`: proves that for every binary indicator $\bm{\hat{J}}$ (`IsBinaryCol Jhat`) and every matrix $\bm{K}$ satisfying `IsZeroDiag K` and `IsStatusConsistent Jhat K`, `Kᵀ * (onesCol n - Jhat) = 0`.
+   - `Papers.arxiv_2503_05078.isCapacityFeasibleLiteral_iff_independent`: proves that under `IsBinaryCol Jhat`, `IsZeroDiag K`, and `IsStatusConsistent Jhat K`, `IsCapacityFeasibleLiteral Jhat Y X K` is equivalent to `∀ j, Jhat j 0 = 0 → Y j 0 ≤ X j 0 * Y j 0` (independent of `K`).
+   - `Papers.arxiv_2503_05078.isCapacityFeasibleLiteral_overload_witness`: exhibits a 3-station railway instance (`Fin 3`) satisfying all standing assumptions (`Jhat = blockedCol {0}`, positive passenger counts `Y = colOfVec ![100, 10, 200]`, capacity ratios `X = colOfVec ![1.5, 1.5, 1.5]` strictly greater than `1`) and a flow matrix `K_over` sending all `100` disrupted passengers into station `1` (whose expanded capacity is $1.5 \times 10 = 15$), such that `K_over` satisfies Constraints (1), (3), (4), and literal Equation (7) (`IsCapacityFeasibleLiteral`), while its post-evacuation volume $10 + 100 = 110$ strictly exceeds $15$ (`X 1 0 * Y 1 0 < Y 1 0 + ∑ i, K_over i 1` and `¬ IsCapacityFeasible Jhat Y X K_over`), alongside a feasible assignment `K_ok` satisfying `IsEvacuationFeasible Jhat Y X K_ok`.
+
+4. **Amended formulation (`Papers/arxiv_2503_05078/Constraints.lean`)**:
+   - `Papers.arxiv_2503_05078.IsCapacityFeasible` defines $\bm{Y} \odot (\bm{J} - \bm{\hat{J}}) + \bm{K}^\top \bm{\hat{J}} \le \bm{X} \odot \bm{Y} \odot (\bm{J} - \bm{\hat{J}})$, and `isCapacityFeasible_iff_mul_onesCol`, `isCapacityFeasible_iff_hadamard_onesCol`, `isCapacityFeasible_iff_volume_le`, and `isCapacityFeasible_iff_inflow_le_spare` prove its equivalence under Constraints (3)–(4) both to the matrix forms using $\bm{K}^\top \bm{J}$ and $(\bm{K}^\top \bm{J}) \odot (\bm{J} - \bm{\hat{J}})$ and to the scalar post-evacuation bound $y_j + \sum_i k_{i,j} \le x_j y_j$ of Equation (6).
+
+---
+
+### 3. Summation Conventions and Fractional-to-Linear Reduction (Section III-D, Equation 4; Section III-E, Equations 10–14)
+
+1. **Target-station index convention in Constraint (1) (`conference_101719.tex`, `arXiv:2503.05078v1`, Section III-D, Equation (4), line 285)**:
+   Equation (4) writes $\sum_j k_{ij} = y_i,\ j \in \hat{J}$ for candidate target stations whereas Section III-A defines $\hat{j}_{j,0} = 1$ for blocked origin stations and $0$ for normal stations. Under Constraint (1) (`IsFlowConserved`), Diagonal Constraint (3) (`IsZeroDiag`), and Status Constraint (4) (`IsStatusConsistent`), outgoing passenger flow from any blocked station $i$ ($\hat{j}_{i,0} = 1$) vanishes at blocked destinations and concentrates strictly on normal stations ($\hat{j}_{j,0} = 0$), formalized in `Papers.arxiv_2503_05078.sum_normal_eq_of_blocked`.
+
+2. **Implicit destination summation and denominator invariance in the objective (`conference_101719.tex`, `arXiv:2503.05078v1`, Section III-E, Equations (10)–(14), lines 363–395)**:
+   - Equation (10) (line 364) writes $\min \sum_{i \in \hat{J}} a_{ij} \cdot k_{ij}$ with summation over destination stations $j$ left implicit; Equation (11) ($\mathrm{sum}_{AK} = \bm{J}^\top (\bm{A}_{\mathrm{cost}} \odot \bm{K}) \bm{J}$, line 369) supplies the complete double sum $\sum_i \sum_j a_{i,j} k_{i,j}$, which under Constraints (3) and (4) restricts to blocked origins ($\hat{j}_{i,0} = 1$) and normal destinations ($\hat{j}_{j,0} = 0$) (`Papers.arxiv_2503_05078.sumAK_eq_blocked_sum`).
+   - Equations (13)–(14) formulate $\min_{\bm{K}} \mathrm{sum}_{AK} / (\mathrm{sum}_K + \varepsilon)$ as a nonlinear program solved via interior-point methods. Under Constraint (1) (`IsFlowConserved`), total evacuated passenger flow $\mathrm{sum}_K$ equals the constant affected demand $\sum_i \hat{j}_{i,0} y_i$ independently of $\bm{K}$ (`Papers.arxiv_2503_05078.sumK_eq_affectedVolume`), so the regularized fractional objective $\mathrm{obj}(\bm{K})$ is a strictly positive constant multiple of the linear functional $\mathrm{sum}_{AK}$ on the feasible polytope (`Papers.arxiv_2503_05078.evacuationObj_eq_const_denom`), and its global minimizers coincide with linear minimizers of $\mathrm{sum}_{AK}$ for every $\varepsilon > 0$ (`Papers.arxiv_2503_05078.isEvacuationOptimal_iff_isMinOn_sumAK`).
+
+## Source & Attribution
+
+- **Title**: *A Traffic Evacuation Model for Enhancing Resilience During Railway Disruption*
+- **Authors**: Hangli Ge, Xiaojie Yang, Jinyu Chen, Francesco Flammini, and Noboru Koshizuka
+- **Copyright**: Copyright © 2025 Hangli Ge, Xiaojie Yang, Jinyu Chen, Francesco Flammini, and Noboru Koshizuka (retained under the Creative Commons Attribution 4.0 International license)
+- **Source**: https://arxiv.org/abs/2503.05078v1 (`arXiv:2503.05078v1`, 2025-03-07)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: The original work is provided "as-is" without warranties or representations of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2503_05078.lean` and `Papers/arxiv_2503_05078/*.lean`, together with `README.md`, constitute an AI-generated formal mathematical adaptation translating and formalizing the mathematical definitions, constraints, optimization formulations, and resilience bounds from `arXiv:2503.05078v1`. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+
+## Mathematical Scope
+
+All declarations reside in namespace `Papers.arxiv_2503_05078` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or unproved assumptions:
+
+- **Formalized mathematical formulations, matrix identities, optimization reductions, and resilience guarantees (Sections III–V)**:
+  - **Dynamic geographic and topological cost matrices (Sections III-A & III-B)**: Formalization of the railway connection matrix $\bm{A}_{\mathrm{con}}$ (`connMatrix` via `SimpleGraph.adjMatrix`, Equation (1)), the Haversine distance formula $\bm{A}_{\mathrm{dis}}$ (`haversineDist`, `distMatrix`, Equation (2)) bridged isometrically to `Geometry.Sphere.spherePoint` and intrinsic spherical geodesic distance `Metric.sphericalDist` on `EuclideanSpace ℝ (Fin 3)` (establishing nonnegativity, symmetry, triangle inequality, domain bounds for `Real.sqrt` and `Real.arcsin`, and strict positivity on distinct coordinates in $(-\pi/2, \pi/2) \times (-\pi, \pi]$), the Hadamard-fused unthresholded travel-cost matrices (`fusedCostRawLiteral` and repaired `fusedCostRaw`, Equation (3)), and the `ℝ≥0∞`-valued duration-thresholded cost matrix (`thresholdedCostMatrix`, `IsWithinDuration`, `extendedTotalCost`).
+  - **Evacuation flow constraints and polyhedral feasibility (Sections III-A, III-C & III-D)**: Formalization of passenger flow conservation $\bm{\hat{J}} \odot \bm{Y} = \bm{K}\bm{J}$ (`IsFlowConserved`, Equations (4)–(5)), zero-diagonal `IsZeroDiag` (Equation (8)), status-dependent row/column consistency `IsStatusConsistent` (Equation (9)) and its bipartite normal-to-blocked flow characterization (`isZeroDiag_and_isStatusConsistent_iff`), literal and repaired capacity bounds (`IsCapacityFeasibleLiteral` and `IsCapacityFeasible`, Equations (6)–(7)), convexity and compactness of `evacuationFeasibleSet`, and the necessary and sufficient total-demand vs. total-spare-capacity feasibility theorem (`nonempty_evacuationFeasibleSet_iff`).
+  - **Optimization reduction, global attainment, greedy saturation, and evaluation metrics (Sections III-E, IV-B & V)**: Formalization of the scalar bilinear forms $\mathrm{sum}_{AK} = \bm{J}^\top (\bm{A}_{\mathrm{cost}} \odot \bm{K}) \bm{J}$ (`sumAK`), $\mathrm{sum}_K = \bm{J}^\top \bm{K} \bm{J}$ (`sumK`), and regularized fractional objective $\mathrm{obj}(\bm{K}) = \mathrm{sum}_{AK} / (\mathrm{sum}_K + \varepsilon)$ (`evacuationObj`, Equations (10)–(14)), proving:
+    1. Exact invariance $\mathrm{sum}_K = \sum_{i} \hat{j}_i y_i$ (`sumK_eq_affectedVolume`) across all flow-conserved assignments and strict denominator positivity $\mathrm{sum}_K + \varepsilon > 0$ for $\varepsilon > 0$ (`sumK_add_eps_pos`);
+    2. Exact equivalence between global minimization of the fractional objective $\mathrm{obj}(\bm{K})$ and linear minimization of $\mathrm{sum}_{AK}$ over `evacuationFeasibleSet`, with complete independence of the optimizer set from $\varepsilon > 0$ (`isEvacuationOptimal_iff_isMinOn_sumAK`, `isEvacuationOptimal_iff_of_eps_pos`);
+    3. Global minimum attainment on both `evacuationFeasibleSet` and the $T_{\mathrm{lm}}$-restricted polytope `durationFeasibleSet` (`exists_evacuationOptimal_of_nonempty`, `exists_evacuationOptimal_iff`, `exists_isMinOn_durationFeasibleSet`);
+    4. Closed-form single-origin cheapest-first and two-tier capacity-saturation optimality (`isEvacuationOptimal_single_cheapest`, `isEvacuationOptimal_twoTierGreedyMatrix`), capturing the Section V-B rail-neighbor saturation behavior (e.g., Shibuya saturating Shinjuku up to capacity before spilling over to costlier stations);
+    5. Daily-to-disruption passenger scaling (`affectedCountFromDaily`, `affectedCountFromDaily_thirty_twenty`), evaluation metrics `epf`, `ptt`, and `att`, the resilience bound $\mathrm{ATT} \le T_{\mathrm{lm}}$ (`att_le_Tlm_of_isWithinDuration`), exact $\varepsilon$-regularization error formulas (`att_sub_evacuationObj_eq`, `abs_att_sub_evacuationObj_le`, `tendsto_evacuationObj_nhds_zero`), and concrete single-hub and simultaneous multi-station Greater Tokyo evacuation witnesses (`exists_greaterTokyo_hub_evacuation_witness`, `exists_multiStation_evacuation_witness`).
+- **Empirical scope boundary (Sections IV & V-B)**: Numerical CasADi/Python interior-point simulation outputs on the full 1,113-node, 90-line, 21-operator Greater Tokyo dataset from `ekidata.jp` and 2019 Tokyo Metropolitan Government daily passenger tables (`Table I`, `Table II`, and Figures 1–5) depend on external datasets not bundled in the `arXiv:2503.05078v1` LaTeX archive; their governing equations, parameter settings ($R = 6371\text{ km}$, $s = 5\text{ km/h}$, $T_{\mathrm{lm}} = 30\text{ min}$, $X = 1.5$, $\varepsilon = 10^{-6}$, $T_{\mathrm{train}} = 2\text{ min}$, station passenger volumes $33{,}488$, $81{,}639$, $67{,}609$), structural optimality laws, and multi-station Greater Tokyo benchmark networks are formalized directly.
+
+## Module Architecture
+
+| Module | Source Coverage (`conference_101719.tex`) | Key Contents |
+|:--- |:--- |:--- |
+| `Papers/arxiv_2503_05078.lean` | Umbrella | Re-exports all three modules of the formalization. |
+| `Papers/arxiv_2503_05078/CostMatrix.lean` | Sections III-A & III-B (Equations (1)–(3), lines 197–267) | Physical constants (`earthRadiusKm`, `defaultWalkSpeedKmPerHour`, `defaultWalkSpeedKmPerMin`), `connMatrix`, `haversineRadicand`, `haversineDist`, `distMatrix`, spherical geodesic identity `haversineDist_eq_sphericalDist` and metric/positivity theorems, `fusedCostRawLiteral` vs. `fusedCostRaw` and `fusedCostRawLiteral_discrepancy_witness`, `thresholdedCostMatrix`, `IsWithinDuration`, and `extendedTotalCost`. |
+| `Papers/arxiv_2503_05078/Constraints.lean` | Sections III-A, III-C & III-D (Equations (4)–(9), lines 197–208, 279–333) | Column carriers (`onesCol`, `colOfVec`, `blockedCol`, `IsBinaryCol`, `EntrywiseLE`), `IsFlowConserved`, `IsZeroDiag`, `IsStatusConsistent` and bipartite support theorem `isZeroDiag_and_isStatusConsistent_iff`, `IsCapacityFeasibleLiteral` and degeneracy theorem `transpose_mul_onesCol_sub_eq_zero`, `IsCapacityFeasible` and scalar equivalences, `IsEvacuationFeasible`, `evacuationFeasibleSet`, `isCapacityFeasibleLiteral_overload_witness`, `nonempty_evacuationFeasibleSet_iff`, and polyhedral convexity/compactness. |
+| `Papers/arxiv_2503_05078/Optimization.lean` | Sections III-E, IV-B & V (Equations (10)–(14), lines 359–521) | `defaultEpsilon`, `sumAK`, `sumK`, `evacuationObj`, `affectedVolume`, `sumK_eq_affectedVolume`, linear reduction `isEvacuationOptimal_iff_isMinOn_sumAK` and $\varepsilon$-invariance `isEvacuationOptimal_iff_of_eps_pos`, Weierstrass attainment `exists_evacuationOptimal_of_nonempty` and `exists_evacuationOptimal_iff`, `durationFeasibleSet` and `exists_isMinOn_durationFeasibleSet`, greedy saturation optimality (`isEvacuationOptimal_single_cheapest`, `twoTierGreedyMatrix`, `isEvacuationOptimal_twoTierGreedyMatrix`), `affectedCountFromDaily`, metrics `epf`/`ptt`/`att`, `att_le_Tlm_of_isWithinDuration`, `abs_att_sub_evacuationObj_le`, `exists_greaterTokyo_hub_evacuation_witness`, and `exists_multiStation_evacuation_witness`. |
+
+## Source Correspondence Summary
+
+- **Sections III-A & III-B (Equations (1)–(3))**: `connMatrix`, `isAdjMatrix_connMatrix`, `haversineDist`, `distMatrix`, `haversineDist_eq_sphericalDist`, `haversineDist_triangle`, `haversineDist_pos_of_ne`, `fusedCostRawLiteral`, `fusedCostRaw`, `fusedCostRaw_eq_add_compl`, `fusedCostRaw_connMatrix_nonneg`, `thresholdedCostMatrix`, `IsWithinDuration`, `extendedTotalCost_ne_top_iff`, `toReal_extendedTotalCost_eq`.
+- **Sections III-C & III-D (Equations (4)–(9))**: `IsFlowConserved`, `isFlowConserved_iff_row_sum`, `sum_normal_eq_of_blocked`, `IsZeroDiag`, `IsStatusConsistent`, `isZeroDiag_and_isStatusConsistent_iff`, `IsCapacityFeasibleLiteral`, `transpose_mul_onesCol_sub_eq_zero`, `IsCapacityFeasible`, `isCapacityFeasible_iff_volume_le`, `IsEvacuationFeasible`, `evacuationFeasibleSet`, `nonempty_evacuationFeasibleSet_iff`, `isCompact_evacuationFeasibleSet`.
+- **Section III-E (Equations (10)–(14))**: `sumAK`, `sumAK_eq_sum`, `sumAK_eq_blocked_sum`, `sumK`, `sumK_eq_affectedVolume`, `evacuationObj`, `evacuationObj_eq_const_denom`, `IsEvacuationOptimal`, `isEvacuationOptimal_iff_isMinOn_sumAK`, `isEvacuationOptimal_iff_of_eps_pos`, `exists_evacuationOptimal_of_nonempty`, `exists_evacuationOptimal_iff`, `exists_isMinOn_durationFeasibleSet`.
+- **Sections IV-B & V (Simulation scaling, `EPF`/`PTT`/`ATT`, and Greater Tokyo benchmarks)**: `affectedCountFromDaily`, `affectedCountFromDaily_thirty_twenty`, `epf`, `totalEPF`, `ptt`, `att`, `att_le_Tlm_of_isWithinDuration`, `att_sub_evacuationObj_eq`, `abs_att_sub_evacuationObj_le`, `tendsto_evacuationObj_nhds_zero`, `isEvacuationOptimal_single_cheapest`, `isEvacuationOptimal_twoTierGreedyMatrix`, `exists_greaterTokyo_hub_evacuation_witness`, `exists_multiStation_evacuation_witness`.
+
+See [Formalization Notes](#formalization-notes) for formalization notes, notation clarifications, and equation amendments documented for `arXiv:2503.05078v1`.

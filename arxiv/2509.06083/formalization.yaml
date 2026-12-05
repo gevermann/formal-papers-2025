@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.06083"
+  description: "Lean 4 formalization of \"Second-order multilane traffic flow models: from the microscopic to the macroscopic scale\" (arXiv:2509.06083)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Second-order multilane traffic flow models: from the microscopic to the macroscopic scale"
+    authors:
+      - "Matteo Piu"
+      - "Giuseppe Visconti"
+      - "Gabriella Puppo"
+    id: "https://arxiv.org/abs/2509.06083"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2509.06083"
+    source_category: "arxiv"
+    arxiv: "2509.06083"
+    arxiv_version: "v2"
+    submitted_date: "2026-07-21"
+    updated_date: "2026-10-15"
+    doi: "10.1051/m2an/2026055"
+    venue: "ESAIM: M2AN, 60 5 (2026) 2113-2145"
+    note: "source_tarball_sha256=4776fe7223cac76ef1fdaf62ed56441c904f64e6890c2d9675e1e6a5aa2e725d"
+
+classification:
+  arxiv:
+    - "physics.soc-ph"
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero megatheorems."

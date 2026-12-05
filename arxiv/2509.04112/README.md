@@ -1,0 +1,84 @@
+# Synthetic Counterfactual Labels for Efficient Conformal Counterfactual Inference
+
+Lean 4 formalization of *Synthetic Counterfactual Labels for Efficient Conformal Counterfactual Inference* (`arXiv:2509.04112v1`) by Amirmohammad Farzaneh, Matteo Zecchin, and Osvaldo Simeone, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Formalization Notes
+
+The following formalization notes document four technical adjustments relative to the compiled LaTeX source `neurips_2026.tex` (`arXiv:2509.04112v1`). The first two have explicit counterexamples in `Papers/arxiv_2509_04112/WitnessesAndErrata.lean`, and the last two document the e-process scaling, indexing, and asymptotic rate and slack refinements in Appendix E.
+
+### 1. Missing Hoeffding Range Factor $C$ in Proposition 4.2, Eq. (22)
+
+- **Source location**: `neurips_2026.tex`, Proposition 4.2, Eqs. (21)–(22) (lines 345–358).
+- **Note**: In Section 4.2, Eq. (17) (lines 301–305), the Hoeffding upper confidence bound for the debiased loss estimator $\hat{L}_\eta$ scales the confidence radius by the almost-sure support range width $C = 2/\min_x e(x) + 1/(1 - \max_x e(x))$:
+  $$\hat{L}^+_\eta = \hat{L}_\eta + C\sqrt{\frac{1}{2n_1}\log\left(\frac{1}{\delta}\right)}.$$
+  In Proposition 4.2, Eq. (22) (line 355), the widening threshold under approximate weights is written as
+  $$\hat{\eta} = \min\left\{ \eta \ge 0 : \tilde{L}_\eta + \epsilon + \tilde{\epsilon} + \sqrt{\frac{1}{2n_1}\log\left(\frac{1}{\delta}\right)} \le \alpha \right\},$$
+  omitting the multiplicative factor $C$ in front of $\sqrt{\frac{1}{2n_1}\log(1/\delta)}$. Because the importance weights $w_i = P_T(1)/e(X_i)$ and $\tilde{w}_j = P_T(0)/(1 - e(\tilde{X}_j))$ can make $C > 1$ arbitrarily large, omitting $C$ causes the high-probability coverage guarantee in Proposition 4.1, Eq. (20) to fail even when the estimated weights are exact ($\epsilon = \tilde{\epsilon} = 0$).
+- **Counterexample and formalization**:
+  - Counterexample: `Papers.arxiv_2509_04112.erratum_approxSpcciWideningRaw_counterexample` in `Papers/arxiv_2509_04112/WitnessesAndErrata.lean` constructs an explicit probability space satisfying strong ignorability, synthetic conditional independence, and strict overlap $1/95 \le e(x) \le 4/5$ with $\epsilon = \tilde{\epsilon} = 0$, $n_1 = n_0 = 1$, $\alpha = 9/10$, and $\delta = 1/4$, where both marginal coverage and control-arm conditional coverage reach $1 - \alpha$ with outer probability $1/5 < 3/4 = 1 - \delta$.
+  - Repair: `Papers.arxiv_2509_04112.approxSpcciWidening` in `Papers/arxiv_2509_04112/Defs.lean` and `Papers.arxiv_2509_04112.approx_spcci_high_prob_coverage` in `Papers/arxiv_2509_04112/Coverage.lean` restore the range factor $C$ in $C\sqrt{\frac{1}{2n_1}\log(1/\delta)}$ (together with the upward-closed condition in Note 2 below).
+
+### 2. Non-Monotonicity of $\eta \mapsto \hat{L}^+_\eta$ in Section 4.2 and Proposition 4.1, Eq. (19)
+
+- **Source location**: `neurips_2026.tex`, Section 4.2, Eq. (19) (lines 314–317) and Proposition 4.1, Eq. (20) (lines 329–337).
+- **Note**: Section 4.2, Eq. (19) selects
+  $$\hat{\eta} = \min\left\{ \eta \ge 0 : \hat{L}^+_\eta \le \alpha \right\}.$$
+  Unlike standard empirical miscoverage, the debiased estimator in Eq. (16) contains the negative bias-correction term $-w_i \ell_\eta(X_i, \hat{Y}_i)$. When the synthetic prediction $\hat{Y}_i$ enters $[\hat{q}_{\mathrm{lo}}(X_i) - \eta,\, \hat{q}_{\mathrm{hi}}(X_i) + \eta]$ at a smaller widening $\eta$ than the true outcome $Y_i(1)$, $\hat{L}^+_\eta$ increases at the threshold where $\hat{Y}_i$ is covered and only decreases later when $Y_i(1)$ is covered. Thus $\eta \mapsto \hat{L}^+_\eta$ is not antitone, and $\hat{L}^+_{\hat{\eta}} \le \alpha$ can hold at a pre-jump minimum $\hat{\eta}$ while $\hat{L}^+_{\eta'} > \alpha$ at larger $\eta' > \hat{\eta}$. (Appendix E already accounts for this in SP-CCI++ via the upward-closed condition $\forall \eta' > \eta,\, E_{n_1}(\eta') \ge 1/\delta$ in Eq. (31).)
+- **Counterexample and formalization**:
+  - Counterexample: `Papers.arxiv_2509_04112.erratum_debiasedLossUCB_not_antitone` in `Papers/arxiv_2509_04112/WitnessesAndErrata.lean` exhibits an explicit sample with $\hat{Y}_1 = 1/2$ and $Y_1 = 2$ where $\hat{L}^+_0 < \hat{L}^+_1$, proving $\neg \mathrm{Antitone}(\eta \mapsto \hat{L}^+_\eta)$ and separating the raw infimum `spcciWideningRaw` ($= 0$) from the upward-closed threshold `spcciWidening` ($= 2$).
+  - Repair: `Papers.arxiv_2509_04112.spcciWidening` in `Papers/arxiv_2509_04112/Defs.lean` and `Papers.arxiv_2509_04112.spcci_high_prob_coverage` in `Papers/arxiv_2509_04112/Coverage.lean` define $\hat{\eta} = \inf\{\eta \ge 0 : \forall \eta' \ge \eta,\, \hat{L}^+_{\eta'} \le \alpha\}$ under the exact nonemptiness feasibility condition $C\sqrt{\frac{1}{2n_1}\log(1/\delta)} \le \alpha$.
+
+### 3. Missing Hoeffding Range Scale $C$ and Product Index in the SP-CCI++ Exponential E-Process (Appendix E, Eq. (30))
+
+- **Source location**: `neurips_2026.tex`, Appendix E, Eq. (30) (lines 820–824).
+- **Note**: Eq. (30) defines the canonical exponential e-process for component $\lambda \in \Lambda$ as
+  $$E^\lambda_i(\eta) = \prod_{t=1}^i \exp\left(\sqrt{\frac{8\log(1/\delta)}{n_1}}(\alpha - \hat{\ell}_{i,\eta}(\lambda)) - \frac{\log(1/\delta)}{n_1}\right).$$
+  Two adjustments are needed for $E^\lambda_i(\eta)$ to form a valid test supermartingale under $H_{0,\eta} : L_\eta \ge \alpha$ and to match the Hoeffding calibration radius:
+  1. *Hoeffding range scale $C$*: Under strict overlap $e_{\min} \le e(x) \le e_{\max}$ and $\lambda \in [0, 1]$, each weighted group loss $\hat{\ell}_{t,\eta}(\lambda)$ lies almost surely in $[-1/e_{\min},\, 1/e_{\min} + 1/(1 - e_{\max})]$, an interval of width $C = 2/e_{\min} + 1/(1 - e_{\max})$ (matching Eq. (17)) with Hoeffding sub-Gaussian parameter $C^2/4$. Omitting $C$ (implicitly taking $C = 1$) uses tilting $\sqrt{8\log(1/\delta)/n_1}$ instead of $\sqrt{8\log(1/\delta)/(n_1 C^2)}$; whenever $C > 1$, the Hoeffding sub-Gaussian bound $\exp(C^2\log(1/\delta)/n_1)$ exceeds $\exp(\log(1/\delta)/n_1)$ (and distributions supported near the endpoints violate the test-supermartingale property under $H_{0,\eta}$). Restoring $C^2$ in the denominator makes each step a valid sub-Gaussian supermartingale increment and makes the terminal criterion $E^\lambda_{n_1}(\eta) \ge 1/\delta$ equivalent to $\hat{L}_\eta(\lambda) + C\sqrt{\frac{1}{2n_1}\log(1/\delta)} \le \alpha$ (recovering Eq. (17) at $\lambda = 1$ and real-data-only Hoeffding RCPS at $\lambda = 0$).
+  2. *Sequential index $t$ vs. horizon $i$*: Inside the product over $t = 1, \dots, i$, Eq. (30) writes $\hat{\ell}_{i,\eta}(\lambda)$ rather than $\hat{\ell}_{t,\eta}(\lambda)$; indexing the $t$-th factor by $t$ accumulates the sequential group estimates $\hat{\ell}_{1,\eta}(\lambda), \dots, \hat{\ell}_{i,\eta}(\lambda)$.
+- **Formalization**:
+  - `Papers.arxiv_2509_04112.spcciExpProcess` in `Papers/arxiv_2509_04112/Defs.lean` restores the Hoeffding range factor $C$ in $\sqrt{8\log(1/\delta)/(n_1 C^2)}$ and sums over the sequential index $t$.
+  - `Papers.arxiv_2509_04112.isTestSupermartingale_spcciExpProcess`, `Papers.arxiv_2509_04112.isEProcess_spcciExpProcess`, `Papers.arxiv_2509_04112.isTestSupermartingale_spcciMixtureProcess`, `Papers.arxiv_2509_04112.isEProcess_spcciMixtureProcess`, `Papers.arxiv_2509_04112.spcciPP_high_prob_coverage`, and `Papers.arxiv_2509_04112.spcciSingleWidening_zero_eq_rcps` in `Papers/arxiv_2509_04112/Efficiency.lean` prove test-supermartingale/e-process validity, finite-sample $1 - \delta$ high-probability marginal coverage for $\hat{\eta}^{++}$, and exact $\lambda = 0$ equivalence to real-data-only Hoeffding RCPS.
+
+### 4. Rate Condition and Slack / Threshold-Jump Hypothesis in Theorem E.1 (Appendix E, Eq. (32))
+
+- **Source location**: `neurips_2026.tex`, Appendix E, Theorem E.1, Eq. (32) (lines 833–866).
+- **Note**: Eq. (32) states the asymptotic width non-inferiority limit
+  $$\lim_{\delta \to 0,\; n_1 \to \infty} \Pr\!\left(\hat{\eta}^{++} \le \hat{\eta}(0)\right) = 1$$
+  without specifying the relative rate of $\delta \to 0$ versus $n_1 \to \infty$, and asserts exact domination $\hat{\eta}^{++} \le \hat{\eta}(0)$ (with strict $\hat{\eta}^{++} < \hat{\eta}(0)$ in the proof sketch). Two refinements make the asymptotic statement hold rigorously:
+  1. *Rate condition $\log(1/\delta)/n_1 \to 0$*: The Hoeffding confidence radius $C\sqrt{\frac{1}{2n_1}\log(1/\delta)}$ (which also governs feasibility $C\sqrt{\frac{1}{2n_1}\log(1/\delta)} \le \alpha$) vanishes as $\delta \to 0$ and $n_1 \to \infty$ only when $\log(1/\delta)/n_1 \to 0$ (which together with $\delta \to 0$ also forces $n_1 \to \infty$). If $\delta$ decays as $\exp(-c n_1)$ or faster, the confidence radius remains bounded away from zero.
+  2. *Additive slack $+\varepsilon$ or threshold jump $L_{\eta_1^\star} < \alpha$*: Let $\eta_1^\star = \inf\{\eta \ge 0 : L_\eta < \alpha\}$ (`spcciOracleThreshold`). When the mixture prior satisfies $p(0) < 1$ (e.g., whenever $|\Lambda| \ge 2$ with positive weights), calibrating via the $\lambda = 0$ term of the mixture $E_{n_1}(\eta) \ge 1/\delta$ requires $E^0_{n_1}(\eta) \ge 1/(p(0)\delta)$, incurring an additional finite-sample prior penalty $C\log(1/p(0))/\sqrt{8 n_1 \log(1/\delta)}$ compared to the standalone $\lambda = 0$ threshold $\hat{\eta}(0)$. When $L_{\eta_1^\star} = \alpha$ (for instance, when $L_\eta$ is continuous at $\eta_1^\star$) and no synthetic component $\lambda > 0$ outperforms $\lambda = 0$, both $\hat{\eta}^{++}$ and $\hat{\eta}(0)$ converge to $\eta_1^\star$; adding an arbitrarily small slack $\varepsilon > 0$ ensures $L_{\eta_1^\star + \varepsilon} < \alpha$ and gives $\Pr(\hat{\eta}^{++} \le \hat{\eta}(0) + \varepsilon) \to 1$. Under the threshold-jump condition $L_{\eta_1^\star} < \alpha$, the strict gap $\alpha - L_{\eta_1^\star} > 0$ absorbs the vanishing prior penalty and yields exact $\Pr(\hat{\eta}^{++} \le \hat{\eta}(0)) \to 1$.
+- **Formalization**:
+  - `Papers.arxiv_2509_04112.tendsto_prob_spcciPPWidening_le_single_zero_add` in `Papers/arxiv_2509_04112/Efficiency.lean` proves $\Pr(\hat{\eta}^{++} \le \hat{\eta}(0) + \varepsilon) \to 1$ for every $\varepsilon > 0$ along any filter with $\delta \to 0$ and $\log(1/\delta)/n_1 \to 0$.
+  - `Papers.arxiv_2509_04112.tendsto_prob_spcciPPWidening_le_single_zero_of_jump` in `Papers/arxiv_2509_04112/Efficiency.lean` proves exact $\Pr(\hat{\eta}^{++} \le \hat{\eta}(0)) \to 1$ along the same filter under the threshold-jump assumption $L_{\eta_1^\star} < \alpha$.
+
+## Source & Attribution
+
+- **Title**: *Synthetic Counterfactual Labels for Efficient Conformal Counterfactual Inference*
+- **Author(s)**: Amirmohammad Farzaneh, Matteo Zecchin, Osvaldo Simeone
+- **Copyright**: Copyright © 2026 Amirmohammad Farzaneh, Matteo Zecchin, Osvaldo Simeone (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2509.04112 (`arXiv:2509.04112v1`); arXiv cs.LG (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Scope
+
+All theoretical definitions, propositions, theorems, and structural benchmark formulas in `neurips_2026.tex` (`arXiv:2509.04112v1`) are formalized in namespace `Papers.arxiv_2509_04112` under standard Lean axioms:
+
+- **Problem setup & CCI baseline** (Sections 2–3, Eqs. (1)–(8)): potential outcomes $(Y(0), Y(1))$, binary treatment $T \in \{0, 1\}$, SUTVA consistency, strong ignorability (`IsUnconfounded`), treatment/control calibration split, CQR nonconformity scores, and conformal counterfactual inference (CCI) intervals.
+- **SP-CCI estimator & unbiasedness** (Sections 4.1–4.2, Appendix D, Eqs. (9)–(16), (23)–(26)): disjoint group assignment of $r = \lfloor n_0 / n_1 \rfloor$ synthetic control samples per real treated unit, importance weights $w(x) = P_T(1) / e(x)$ and $\tilde{w}(x) = P_T(0) / (1 - e(x))$, debiased miscoverage estimator $\hat{L}_\eta$, and unbiasedness $\mathbb{E}[\hat{L}_\eta] = L_\eta$ (`integral_debiasedLossEst_eq`, `integral_debiasedLossEst_eq_of_isUnconfounded`).
+- **Hoeffding concentration & high-probability marginal coverage** (Sections 4.2–4.3, Appendix D, Eqs. (17)–(22), (27)–(28), Propositions 4.1 and 4.2): almost-sure support bounds $[-1/e_{\min}, 1/e_{\min} + 1/(1 - e_{\max})]$ of width $C$, Hoeffding upper confidence bound $\hat{L}^+_\eta$ (`debiasedLossUCB_hoeffding_ge`), exact-weight high-probability marginal coverage (`spcci_high_prob_coverage`), and approximate-weight coverage under weight perturbation bounds (`abs_integral_approxDebiasedLossEst_sub_le`, `approx_spcci_high_prob_coverage`).
+- **SP-CCI++ e-processes & asymptotic efficiency** (Appendix E, Eqs. (29)–(32), Theorem E.1): weighted debiased estimator $\hat{L}_\eta(\lambda)$, exponential and mixture test supermartingales / e-processes under $H_{0,\eta} : L_\eta \ge \alpha$, high-probability marginal coverage via Ville's inequality (`spcciPP_high_prob_coverage`), $\lambda = 0$ equivalence to real-data-only Hoeffding RCPS (`spcciSingleWidening_zero_eq_rcps`), and asymptotic width non-inferiority (`tendsto_prob_spcciPPWidening_le_single_zero_add`, `tendsto_prob_spcciPPWidening_le_single_zero_of_jump`).
+- **Benchmark constructions & threshold counterexamples** (Appendices K, M, N, Eq. (34)): GESPI interval aggregation (`gespi_coverage_of_component`, `expectedMiscoverageLoss_gespiWidening_le`), synthetic propensity/response bounds (`synthetic_propensity_overlap`, `syntheticResponse_mem_Ioo`), counterfactual policy regret (`counterfactualRegret_antisymm`, `counterfactualRegret_eq_realizedOutcome_sub`), causal joint satisfiability (`exists_spcci_intended_domain_witness`), and explicit counterexamples (`erratum_approxSpcciWideningRaw_counterexample`, `erratum_debiasedLossUCB_not_antitone`) corresponding to Notes 1–2 above.
+
+Empirical simulation runs, neural-network/LLM training pipelines, and numerical tables/plots (Section 5 and Appendices F–O) are non-theorem experimental evaluations and are outside the formal scope beyond the mathematical definitions and structural inequalities above.
+
+## Module Map
+
+- `Papers/arxiv_2509_04112.lean`: top-level umbrella module re-exporting all submodules.
+- `Papers/arxiv_2509_04112/Defs.lean`: core definitions, CQR/CCI baseline, SP-CCI grouping, importance weights, debiased estimators, Hoeffding UCB, SP-CCI++ processes, GESPI widening, counterfactual regret, and right-continuity/monotonicity API.
+- `Papers/arxiv_2509_04112/Unbiasedness.lean`: Doob–Dynkin propensity factorization, overlap positivity, inverse-propensity-weighted expectation identities, almost-sure range bounds, and unbiasedness of $\hat{L}_\eta$ and $\hat{L}_\eta(\lambda)$.
+- `Papers/arxiv_2509_04112/Coverage.lean`: right-continuity and Borel measurability of upward-closed infima, Hoeffding concentration (Section 4.2, Eq. (17)), Proposition 4.1 (`spcci_high_prob_coverage`), and Proposition 4.2 (`approx_spcci_high_prob_coverage`).
+- `Papers/arxiv_2509_04112/Efficiency.lean`: calibration group filtration, exponential and mixture e-process validity, SP-CCI++ coverage, and Theorem E.1 asymptotic width non-inferiority (`tendsto_prob_spcciPPWidening_le_single_zero_add`, `tendsto_prob_spcciPPWidening_le_single_zero_of_jump`).
+- `Papers/arxiv_2509_04112/WitnessesAndErrata.lean`: intended-domain joint satisfiability witness, synthetic-setup/GESPI/regret properties, and counterexamples for Notes 1–2 in `## Formalization Notes`.

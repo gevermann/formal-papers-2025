@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.10636"
+  description: "Lean 4 formalization of \"Structure and asymptotic preserving deep neural surrogates for uncertainty quantification in multiscale kinetic equations\" (arXiv:2506.10636)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Structure and asymptotic preserving deep neural surrogates for uncertainty quantification in multiscale kinetic equations"
+    authors:
+      - "Wei Chen"
+      - "Giacomo Dimarco"
+      - "Lorenzo Pareschi"
+    id: "https://arxiv.org/abs/2506.10636"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.10636"
+    source_category: "arxiv"
+    arxiv: "2506.10636"
+    arxiv_version: "v2"
+    submitted_date: "2025-11-14"
+    updated_date: "2025-11-18"
+    note: "source_tarball_sha256=23565406d5db0c93d8de7b3938966ac74bf03c86443887aa97776f9e20c5e6bb"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.LG"
+    - "cs.NA"
+    - "physics.comp-ph"
+    - "physics.plasm-ph"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

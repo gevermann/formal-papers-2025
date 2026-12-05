@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.14373"
+  description: "Complete Lean 4 formalization of Batíková, Kepka, and Němec (2025), 'Size-minimal combinatorial designs of staircase type' (arXiv:2503.14373)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Size-minimal combinatorial designs of staircase type"
+    authors:
+      - "Barbora Batíková"
+      - "Tomáš J. Kepka"
+      - "Petr C. Němec"
+    id: "https://arxiv.org/abs/2503.14373"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.14373"
+    source_category: "arxiv"
+    arxiv: "2503.14373"
+    arxiv_version: "v1"
+    updated_date: "2026-07-21"
+    venue: "Mathematica Slovaca 76 (2026), 291-301"
+    language: "en"
+    note: "source_tarball_sha256=8dfa97f4cca8297f3730c4d8b988b4fbec2310948e122af4ccf8f37b2cf35077"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05B30"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel, custom style and faithfulness linters, and axiom-hygiene checks."
+
+status:
+  scope: "Complete formalization of Sections 1-8 of arXiv:2503.14373, including all definitions, lemmas, propositions, examples, remarks, Theorem 8.1, minimal staircase combinatorial design existence, and an elementary Chebyshev proof of Nagura's prime-interval bound."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Ten minor typographical or boundary slips in main.tex (Proposition 2.2 zero summand, Proposition 3.3(i) parenthetical exponent, Example 3.6 delta(92), Proposition 4.1(i)(b) omission of 32, Lemma 4.2(xi) inequality sign, Proposition 6.7(i) inequality direction, Example 6.8 value 66, Example 7.4(iii) arithmetic sum, Example 7.10(ii) display exponent, and Example 8.3 phi(1) and phi(1111111)) are accompanied by both formal counterexample disproofs and repaired theorems; see README.md Formalization Notes."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified with zero sorrys, zero megatheorems, and full kernel axiom and statement-faithfulness checks."

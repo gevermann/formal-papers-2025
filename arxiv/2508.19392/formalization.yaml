@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2508_19392"
+  description: "Lean 4 formalization of \"Towards New Characterizations of Small Circuit Classes via Discrete Ordinary Differential Equations\" (arxiv:2508.19392)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Towards New Characterizations of Small Circuit Classes via Discrete Ordinary Differential Equations"
+    authors:
+      - "Melissa Antonelli"
+      - "Arnaud Durand"
+      - "Juha Kontinen"
+    id: "arxiv:2508.19392"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2508.19392"
+    source_category: "arxiv"
+    arxiv: "2508.19392"
+    arxiv_version: "v2"
+    submitted_date: "2026-02-01"
+    doi: "10.1016/j.tcs.2025.115655"
+
+classification:
+  arxiv:
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

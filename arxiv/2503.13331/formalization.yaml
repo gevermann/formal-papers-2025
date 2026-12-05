@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.13331"
+  description: "Lean 4 formalization of \"Bifurcations and Intermittency in Coupled Dissipative Kicked Rotors\" (arXiv:2503.13331)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bifurcations and Intermittency in Coupled Dissipative Kicked Rotors"
+    authors:
+      - "Jin Yan"
+    id: "https://arxiv.org/abs/2503.13331"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.13331"
+    source_category: "arxiv"
+    arxiv: "2503.13331"
+    arxiv_version: "v2"
+    submitted_date: "2025-10-24"
+    updated_date: "2025-10-27"
+    doi: "10.1063/5.0271877"
+    venue: "Chaos 35, 073143 (2025)"
+    note: "source_tarball_sha256=352b1c140d21769ec590ed409520b6d6ec81cf23942f9ae3ae6f29a35dc0c682"
+
+classification:
+  arxiv:
+    - "nlin.CD"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

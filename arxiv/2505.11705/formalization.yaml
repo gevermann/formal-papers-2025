@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.11705"
+  description: "Lean 4 formalization of \"Consistency of Bayes factors for linear models\" (arXiv:2505.11705)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Consistency of Bayes factors for linear models"
+    authors:
+      - "Elías Moreno"
+      - "J. J. Serrano-Pérez"
+      - "F. Torres-Ruiz"
+    id: "https://arxiv.org/abs/2505.11705"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.11705"
+    source_category: "arxiv"
+    arxiv: "2505.11705"
+    arxiv_version: "v1"
+    submitted_date: "2025-05-16"
+    updated_date: "2025-05-20"
+    doi: "10.1007/s13398-024-01685-x"
+    venue: "Rev. Real Acad. Cienc. Exactas Fis. Nat. Ser. A-Mat. 119, 20 (2025)"
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

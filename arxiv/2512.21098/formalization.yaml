@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.21098"
+  description: "Lean 4 formalization of \"Linear varieties and matroids with applications to the Cullis' determinant\" (arXiv:2512.21098)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Linear varieties and matroids with applications to the Cullis' determinant"
+    authors:
+      - "Alexander Guterman"
+      - "Andrey Yurkov"
+    id: "https://arxiv.org/abs/2512.21098"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.21098"
+    source_category: "arxiv"
+    arxiv: "2512.21098"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-18"
+    updated_date: "2026-01-21"
+    note: "source_tarball_sha256=5c9c381231d58c561cb95946d5967acb6b20a64ee6f584bf76f0d673e3111e38"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

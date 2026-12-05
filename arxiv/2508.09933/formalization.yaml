@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.09933"
+  description: "Lean 4 formalization of \"Quantum recurrences and the arithmetic of Floquet dynamics\" (arXiv:2508.09933)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quantum recurrences and the arithmetic of Floquet dynamics"
+    authors:
+      - "Amit Anand"
+      - "Dinesh Valluri"
+      - "Jack Davis"
+      - "Shohini Ghose"
+    id: "https://arxiv.org/abs/2508.09933"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.09933"
+    source_category: "arxiv"
+    arxiv: "2508.09933"
+    arxiv_version: "v3"
+    submitted_date: "2026-04-16"
+    updated_date: "2026-04-22"
+    doi: "10.22331/q-2026-04-20-2074"
+    venue: "Quantum 10, 2074 (2026)"
+    note: "source_tarball_sha256=39b01fb25843ab56951d4a1f745b7a81f17c3ab1fd62d5ac5a38e282f0e693d0"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+    - "nlin.CD"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms with zero sorrys."

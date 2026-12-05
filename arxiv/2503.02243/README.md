@@ -1,0 +1,85 @@
+# Durrmeyer-Type Operators Linked with Boas-Buck-Type Polynomials (`arXiv:2503.02243v1`)
+
+Lean 4 formalization of Naokant Deo and Sandeep Kumar, *"Durrmeyer type operators linked with Boas-Buck type polynomials"* (`arXiv:2503.02243v1`). All definitions, theorems, lemmas, corollaries, proofs, and formalization notes counterexamples are formalized in `namespace Papers.arxiv_2503_02243` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Module Map
+
+- [`Papers/arxiv_2503_02243.lean`](Papers/arxiv_2503_02243/): Umbrella module exporting all sub-modules below.
+- [`Definitions.lean`](Papers/arxiv_2503_02243/Definitions.lean): Analytic generating-function setup `BoasBuckSetup` for Boas-Buck-Goyal polynomials $\Theta_j(x)$, concrete intended-domain instance `canonicalBoasBuckSetup`, polynomial-growth space $C_\sigma[0, \infty)$ (`MemPolyGrowth`), discrete Verma-Sucu operators `vermaSucuOp`, Baskakov-Durrmeyer-Boas-Buck operators `boasBuckDurrmeyerOp` and kernel `durrmeyerKernel`, Szász-Durrmeyer variant `szaszDurrmeyerOp`, and introductory formalization notes witnesses (`erratum_eq1_2_zero_term_undefined`, `erratum_sec1_deriv_T_zero_eq_zero`).
+- [`GeneratingRigidity.lean`](Papers/arxiv_2503_02243/GeneratingRigidity.lean): Positivity of $\mathcal{S}$ and $\xi \circ p$ on $[0, 1]$, Chebyshev logarithmic-derivative tilt inequality, and unconditional nonpositivity $\mathcal{T}(s) \le 0$ on $[0, 1]$ (`BoasBuckSetup.T_nonpos_on_Icc`).
+- [`Moments.lean`](Papers/arxiv_2503_02243/Moments.lean): Beta-prime moment identities, half-line admissibility `DurrmeyerAdmissible`, Fubini kernel representation `boasBuckDurrmeyerOp_eq_point_add_integral`, linearity, positivity, monotonicity, and Cauchy-Schwarz/Hölder inequalities.
+- [`MomentIdentities.lean`](Papers/arxiv_2503_02243/MomentIdentities.lean): Zeroth, first, and second moments and central moments of $\mathcal{B}_n$ and $\tilde{\mathcal{B}}_n$ (Lemmas 2.1–2.3), concave power inequality `boasBuckDurrmeyerOp_rpow_le`, and central-moment asymptotics (Lemma 2.4).
+- [`Korovkin.lean`](Papers/arxiv_2503_02243/Korovkin.lean): Uniform convergence on compact subsets of $[0, \infty)$ for monomials, $(s - x)^2$, and continuous functions $f \in C_\sigma[0, \infty)$ with $0 < \sigma \le 2$ (Theorem 2.1), verification of all hypotheses on `canonicalBoasBuckSetup`, and Section 2 formalization notes counterexamples (`erratum_lemma2_2_V_deriv_sq`, `erratum_sec2_l2_coeff`, `erratum_lemma2_4_quad_bound`).
+- [`Smoothness.lean`](Papers/arxiv_2503_02243/Smoothness.lean): Pointwise convergence rate in the Szász Lipschitz-type class $Lip_{\mathcal{K}}^*$ (Theorem 3.1), uniform modulus-of-continuity rate (Theorem 3.2), and counterexample `erratum_theorem3_2_missing_sub_fx`.
+- [`DitzianTotik.lean`](Papers/arxiv_2503_02243/DitzianTotik.lean): Ditzian-Totik weight $\chi^\gamma(x) = (x(1+x))^{\gamma/2}$, modulus of smoothness $\varpi_{\chi^\gamma}(f, \delta)$, weighted Sobolev class `MemDitzianSobolev`, Peetre $K$-functional $K_{\chi^\gamma}(f, \delta)$, Steklov mollifier construction, and the Ditzian-Totik upper equivalence bound $K_{\chi^\gamma}(f, \delta) \le 64\,\varpi_{\chi^\gamma}(f, \delta)$.
+- [`DitzianTotikRate.lean`](Papers/arxiv_2503_02243/DitzianTotikRate.lean): Weighted inverse-$\chi^\gamma$ integral bounds and quantitative Ditzian-Totik convergence rate for $\tilde{\mathcal{B}}_n$ (Theorem 3.3).
+- [`Weighted.lean`](Papers/arxiv_2503_02243/Weighted.lean): Quadratic-growth space $C_B^{x^2}[0, \infty)$ (`MemQuadGrowth`), weighted-convergent space $C_B^*[0, \infty)$ (`MemWeightedConv`), weighted norm $\|\cdot\|_{x^2}$ (`weightedNorm`), weighted modulus of continuity $\vartheta(f, \delta)$ (`weightedModulus`) and its monotonicity/vanishing/subadditivity properties, weighted Korovkin convergence (Theorem 4.1), and $(1 + x^2)^{1+\alpha}$-weighted convergence (Corollary 4.1).
+- [`BoundedVariation.lean`](Papers/arxiv_2503_02243/BoundedVariation.lean): Class $DBV[0, \infty)$ (`MemDBV`), cumulative distribution kernel $\xi_n(x, y)$ and tail bounds (Lemma 5.1), quantitative Bojanic-Cheng rate of convergence on $DBV[0, \infty)$ (Theorem 5.1), and witness `erratum_lemma5_1_missing_n`.
+- [`SzaszDurrmeyer.lean`](Papers/arxiv_2503_02243/SzaszDurrmeyer.lean): Szász-Durrmeyer extension $\mathcal{B}_n^*(f; x)$ (Section 6), Gamma-Laguerre moment formulas, positivity/monotonicity/linearity, and uniform convergence on compact subsets of $[0, \infty)$ (`tendstoUniformlyOn_szaszDurrmeyerOp`).
+- `## Formalization Notes`: Detailed list of mathematical discrepancies and display typo repairs in `arXiv:2503.02243v1` and their formal witnesses and amended statements.
+
+## Scope
+
+- Every theorem, lemma, corollary, and formalization note counterexample in `arXiv:2503.02243v1` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), including an unconditional proof of the Ditzian-Totik $K$-functional upper bound used in Theorem 3.3.
+- See `## Formalization Notes` for places where printed statements in `arXiv:2503.02243v1` contain mathematical inaccuracies or minor display typos, together with their formal counterexample witnesses on `canonicalBoasBuckSetup` and amended formulations.
+
+## Formalization Notes
+
+The notes below record mathematical discrepancies and minor display typo repairs identified in the compiled LaTeX source (`main.tex`) of Naokant Deo and Sandeep Kumar, *"Durrmeyer type operators linked with Boas-Buck type polynomials"* (`arXiv:2503.02243v1`), together with their formal counterexample witnesses and amended statements in `Papers/arxiv_2503_02243/`.
+
+1. **Section 1, Equation (1.2) (lines 76–77): Singular $j = 0$ Beta-prime summand.**
+   - **Printed statement**: The series defining $\tilde{\mathcal{B}}_n(f; x)$ starts at $j = 0$ with summand $\frac{\Theta_0(nx)}{B(0, n+1)} \int_0^\infty \frac{s^{-1}}{(1+s)^{n+1}} f(s)\,ds$, where $B(0, n+1) = \frac{\Gamma(0)\Gamma(n+1)}{\Gamma(n+1)}$.
+   - **Mathematical issue**: For every $n \in \mathbb{N}$, $B(0, n+1)$ vanishes (as $1/\Gamma(0) = 0$) and the improper integral $\int_0^\infty s^{-1} (1+s)^{-(n+1)} f(s)\,ds$ diverges whenever $f(0) \neq 0$ (in particular for $f \equiv 1$).
+   - **Formal witness & repair**: Proved in `Papers.arxiv_2503_02243.erratum_eq1_2_zero_term_undefined` (`Definitions.lean`). Following standard Baskakov–Durrmeyer conventions (Sahai–Prasad, 1985), `boasBuckDurrmeyerOp` separates the $j = 0$ term as the point mass $\Theta_0(nx) f(0)$, preserving $\tilde{\mathcal{B}}_n(1; x) = 1$, $\tilde{\mathcal{B}}_n(s; x) = \mathcal{B}_n(s; x)$, and $\tilde{\mathcal{B}}_n(s^2; x) = \frac{1}{n-1}[n\mathcal{B}_n(s^2; x) + \mathcal{B}_n(s; x)]$.
+
+2. **Section 1 (lines 60–61, 69) & Section 2 (line 139): Nonzero coefficient assumption $r_j \neq 0$ vs. $\mathcal{T}'(1) = 0$ and $\lim_{t \to \infty} \xi'(t)/\xi(t) = 1$.**
+   - **Printed statement**: Section 1 assumes $r_j \neq 0$ for all $j \ge 0$ in $\mathcal{T}(s) = \sum_{j=0}^\infty r_j s^{j+1}$, alongside $\mathcal{T}'(1) = \mathcal{T}''(1) = 0$ and the Section 2 limit $\lim_{t \to \infty} \xi'(t)/\xi(t) = 1$.
+   - **Mathematical issue**: In every Verma–Sucu setup (`BoasBuckSetup.ofCanonicalQuad`, e.g., `canonicalBoasBuckSetup` with $\xi(z) = \mathcal{S}(z) = e^z$, $\mathcal{T}(z) = 0$, $\mathcal{U}(z) = z^2/2$, $\mathcal{V}(z) = z^3$), all standing analyticity, positivity, derivative, and asymptotic conditions hold while $r_0 = \mathcal{T}'(0) = 0$. Moreover, whenever $r_j \ge 0$ for all $j$ (or whenever $\xi, \mathcal{S}, \mathcal{T}, \mathcal{U}, \mathcal{V}$ are entire and satisfy the Section 2 asymptotics), $\mathcal{T}'(1) = 0$ forces $r_j = 0$ for all $j \in \mathbb{N}$.
+   - **Formal witnesses & repair**: Proved in `Papers.arxiv_2503_02243.erratum_sec1_deriv_T_zero_eq_zero` (`Definitions.lean`) and `Papers.arxiv_2503_02243.BoasBuckSetup.T_nonpos_on_Icc` (`GeneratingRigidity.lean`). `BoasBuckSetup` retains $p_j \neq 0$, $q_j \neq 0$, and $\mathcal{T}'(1) = \mathcal{T}''(1) = 0$ without requiring $r_j \neq 0$.
+
+3. **Section 2, Lemma 2.2 (line 111): $(\mathcal{V}''(1))^2$ instead of $(\mathcal{V}'(1))^2$ in $\tilde{\mathcal{B}}_n(s^2; x)$.**
+   - **Printed statement**: The $\frac{1}{n(n-1)}$ term of $\tilde{\mathcal{B}}_n(s^2; x)$ is printed with $(\mathcal{V}''(1))^2 \frac{\xi''(p(x))}{\xi(p(x))}$.
+   - **Mathematical issue**: Substituting Lemma 2.1 (line 100) into $\tilde{\mathcal{B}}_n(s^2; x) = \frac{1}{n-1}[n\mathcal{B}_n(s^2; x) + \mathcal{B}_n(s; x)]$ yields $(\mathcal{V}'(1))^2 \frac{\xi''(p(x))}{\xi(p(x))}$ (matching line 131 of Lemma 2.3). On `canonicalBoasBuckSetup`, $\mathcal{V}'(1) = 3 \neq 6 = \mathcal{V}''(1)$, so the printed expression differs from $\tilde{\mathcal{B}}_n(s^2; x)$ by $\frac{27}{n(n-1)} > 0$ for all $n \ge 2$ and $x \ge 0$.
+   - **Formal witness & repair**: Proved in `Papers.arxiv_2503_02243.erratum_lemma2_2_V_deriv_sq` (`Korovkin.lean`) and `Papers.arxiv_2503_02243.boasBuckDurrmeyerOp_sq` (`MomentIdentities.lean`).
+
+4. **Section 2 (line 144): Factor $-n$ instead of $-2$ in the limit defining $\ell_2(x)$.**
+   - **Printed statement**: Line 144 defines $\ell_2(x) = \lim_{n \to \infty} n\left[\frac{n}{n-1}\frac{\xi''(p(x))}{\xi(p(x))} - n\frac{\xi'(p(x))}{\xi(p(x))} + 1\right]$.
+   - **Mathematical issue**: From Lemma 2.3 (lines 126–127), the $x^2$ coefficient of $\tilde{\mathcal{B}}_n((s - x)^2; x)$ is $\frac{n}{n-1}\frac{\xi''(p(x))}{\xi(p(x))} - 2\frac{\xi'(p(x))}{\xi(p(x))} + 1$. With $-n$ in place of $-2$, the sequence diverges to $-\infty$ whenever $\xi'(p(x))/\xi(p(x)) \to 1$ and $\xi''(p(x))/\xi(p(x)) \to 1$.
+   - **Formal witness & repair**: Proved in `Papers.arxiv_2503_02243.erratum_sec2_l2_coeff` (`Korovkin.lean`: on `canonicalBoasBuckSetup` at $x = 1$, the printed expression tends to $-\infty$, whereas replacing $-n$ by $-2$ yields limit $1$) and formalized in `HasCentralMomentLimits` (`MomentIdentities.lean`).
+
+5. **Section 2, Lemma 2.4 (lines 158–163): Upper bound $\tilde{\mathcal{B}}_n((s - x)^2; x) \le \frac{\mathcal{M} x(x+1)}{n}$ fails at $x = 0$.**
+   - **Printed statement**: Lines 158–163 state $\tilde{\mathcal{B}}_n((s - x)^2; x) \le \frac{\mathcal{M} x(x+1)}{n}$ for all $x \in [0, \infty)$.
+   - **Mathematical issue**: At $x = 0$, the right-hand side $\frac{\mathcal{M} x(x+1)}{n}$ equals $0$, whereas Lemma 2.3 (lines 131–132) has an $O(n^{-2})$ constant term at $x = 0$ that is strictly positive whenever $\mathcal{V}'(1)$, $\mathcal{V}''(1)$, $\mathcal{S}'(1)$, or $\mathcal{S}''(1)$ are positive.
+   - **Formal witness & repair**: Proved in `Papers.arxiv_2503_02243.erratum_lemma2_4_quad_bound` (`Korovkin.lean`: on `canonicalBoasBuckSetup` at $x = 0$, $\tilde{\mathcal{B}}_n((s - 0)^2; 0) = \frac{30}{n(n-1)} > 0$ for all $n \ge 2$). `eventually_boasBuckDurrmeyerOp_central_two_le` (`MomentIdentities.lean`) establishes $\tilde{\mathcal{B}}_n((s - x)^2; x) \le \frac{C(x^2 + x + 1)}{n}$ on $[0, \infty)$ (and $\le \frac{\mathcal{M} x(x+1)}{n}$ on $[\delta, \infty)$ for $\delta > 0$).
+
+6. **Section 3, Theorem 3.2 (line 201): Omitted $- f(x)$ on the left-hand side.**
+   - **Printed statement**: Line 201 prints $|\tilde{\mathcal{B}}_n(f; x)| \le 2\varpi(f; \sqrt{\tilde{\mathcal{B}}_n((s - x)^2; x)})$ without $- f(x)$.
+   - **Mathematical issue**: For $f \equiv 1$, $\tilde{\mathcal{B}}_n(1; x) = 1$ while $2\varpi(1; \delta) = 0$. The proof (lines 210–229) bounds $|\tilde{\mathcal{B}}_n(f; x) - f(x)|$.
+   - **Formal witness & repair**: Proved in `Papers.arxiv_2503_02243.erratum_theorem3_2_missing_sub_fx` (`Smoothness.lean`) and `Papers.arxiv_2503_02243.abs_boasBuckDurrmeyerOp_sub_le_modulusOfContinuity` (`Smoothness.lean`).
+
+7. **Section 3, Peetre's $K$-functional (Eq. (3.3)) and Theorem 3.3: Sign and notation typos in the display.**
+   - **Printed statement**: Prior to Eq. (3.3), Peetre's $K$-functional is printed as $K_{\chi^\gamma}(f, \delta) = \inf_{\varphi \in W_\gamma}\{\|f - \varphi\| - \delta\|\chi^\gamma \varphi'\|\}$ with a minus sign (and $\|f^\gamma \varphi'\|$ in the description of $W_\gamma$), and Theorem 3.3 prints $\mathcal{B}_n$ and $\varpi_{\chi^s}$ in place of $\tilde{\mathcal{B}}_n$ and $\varpi_{\chi^\gamma}$.
+   - **Repair**: The proof of Theorem 3.3 uses $+$ in Eq. (3.12), $\tilde{\mathcal{B}}_n$, and $\chi^\gamma$. `DitzianTotik.lean` (`ditzianPeetreK`, `ditzianPeetreK_le_mul_ditzianTotikModulus`) uses the standard $+$ definition of Peetre's $K$-functional, and `DitzianTotikRate.lean` (`abs_boasBuckDurrmeyerOp_sub_le_ditzianTotikModulus`) formalizes Theorem 3.3 for $\tilde{\mathcal{B}}_n$ and $\varpi_{\chi^\gamma}$.
+
+8. **Section 4, Weighted norm and Equation (4.1): Omitted outer absolute values.**
+   - **Printed statement**: The weighted norm $\|f\|_{x^2} = \sup_{x \in [0, \infty)} \frac{f(x)}{1 + x^2}$ and the weighted modulus of continuity $\vartheta(f, \delta) = \sup_{x \in [0, \infty),\, 0 < h \le \delta} \frac{f(x+h) - f(x)}{1 + (x+h)^2}$ in Eq. (4.1) omit absolute value bars in their numerators (whereas the proof of Theorem 4.1 uses $|{\cdot}|$).
+   - **Repair**: `Weighted.lean` (`weightedNorm`, `weightedModulus`) restores the standard absolute values $|f(x)|$ and $|f(x+h) - f(x)|$.
+
+9. **Section 5, Lemma 5.1 (lines 382 and 386): Omitted factor $\frac{1}{n}$ in the tail bounds.**
+   - **Printed statement**: Lines 382 and 386 state $\xi_n(x, y) \le \frac{C_1 |\eta_1(x)|}{(x - y)^2}$ for $0 \le y < x$ and $1 - \xi_n(x, z) \le \frac{C_1 |\eta_1(x)|}{(z - x)^2}$ for $x < z < \infty$, omitting the factor $\frac{1}{n}$ present in line 396 of the proof and used throughout Theorem 5.1.
+   - **Mathematical issue**: Without $\frac{1}{n}$, the right-hand side is independent of $n$ and strictly positive whenever $C_1 > 0$ and $\eta_1(x) \neq 0$, whereas $\xi_n(x, y) \to 0$ as $n \to \infty$ for $0 \le y < x$.
+   - **Formal witness & repair**: Proved in `Papers.arxiv_2503_02243.erratum_lemma5_1_missing_n` (`BoundedVariation.lean`: on `canonicalBoasBuckSetup` at $x = 1, y = 0$, $\xi_n(1, 0) = e^{-(n/2 + 2)} \to 0$, while $C_1 |\eta_1(1)| / (1 - 0)^2 = 3 C_1 > 0$) and repaired in `durrmeyerCdf_le_of_lt` and `one_sub_durrmeyerCdf_le_of_lt` (`BoundedVariation.lean`).
+
+10. **Section 5, Theorem 5.1: Display sign and operator typos.**
+    - **Printed statement**: In the display of Theorem 5.1, the jump term prints $\left|\frac{f'(x^+) + f'(x^-)}{2}\right|$ (with $+$ instead of $-$), the left local variation term $\frac{x}{\sqrt{n}}\bigvee_{x - x/\sqrt{n}}^x f'_x$ is joined to the tail term by $\times$ instead of $+$, and the $C_1|\eta_1(x)|$ and $\sqrt{C_1|\eta_1(x)|}$ factors omit the corresponding $1/n$ and $1/\sqrt{n}$ scalings from Lemma 5.1.
+    - **Repair**: The proof derives the jump term with $-$ in Eq. (5.6) and sums Eqs. (5.9) and (5.17) with $+$. `BoundedVariation.lean` (`boasBuckDurrmeyerOp_sub_le_of_memDBV`, `eventually_boasBuckDurrmeyerOp_sub_le_of_memDBV`) formalizes Theorem 5.1 with these sign, operator, and $1/n$ / $1/\sqrt{n}$ scaling repairs.
+
+## Source & Attribution
+
+- **Title**: *Durrmeyer type operators linked with Boas-Buck type polynomials*
+- **Author(s)**: Naokant Deo, Sandeep Kumar
+- **Copyright**: Copyright © 2025 Naokant Deo, Sandeep Kumar (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2503.02243 (`arXiv:2503.02243v1`); arXiv math.CA (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

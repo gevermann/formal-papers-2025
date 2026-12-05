@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.07378"
+  description: "Lean 4 formalization of \"Undecidability of Polynomial Inequalities in Subset Densities and Additive Energies\" (arXiv:2505.07378)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Undecidability of Polynomial Inequalities in Subset Densities and Additive Energies"
+    authors:
+      - "Yaqiao Li"
+    id: "https://arxiv.org/abs/2505.07378"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.07378"
+    source_category: "arxiv"
+    arxiv: "2505.07378"
+    arxiv_version: "v1"
+    submitted_date: "2025-05-12"
+    updated_date: "2025-05-13"
+    doi: "10.1016/j.tcs.2026.115911"
+    venue: "Theoretical Computer Science"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.CC"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2505_07378.not_computablePred_forall_quantumLinearForm_sum_nonneg"
+      file: "Papers/arxiv_2505_07378/FirstTheorem.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2505_07378.not_computablePred_forall_subsetDensity_normAddEnergy_nonneg"
+      file: "Papers/arxiv_2505_07378/RegionUndecidability.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2505_07378.not_computablePred_forall_subsetDensity_addEnergy_nonneg"
+      file: "Papers/arxiv_2505_07378/RegionUndecidability.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2505_07378.not_computablePred_forall_bollobasRegion_nonneg"
+      file: "Papers/arxiv_2505_07378/RegionUndecidability.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2505_07378.SignedLinearFormSystem.pinpoint_M_eq"
+      file: "Papers/arxiv_2505_07378/LinearForms.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2505_07378.normAddEnergy_le_subsetDensity_cube_sub_fract"
+      file: "Papers/arxiv_2505_07378/EnergyRegionCalculus.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2505_07378.not_computablePred_forall_unitReciprocalSet_nonneg"
+      file: "Papers/arxiv_2505_07378/RegionUndecidability.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2505_07378.goodman_homDensityFin_nonneg"
+      file: "Papers/arxiv_2505_07378/GraphGadget.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

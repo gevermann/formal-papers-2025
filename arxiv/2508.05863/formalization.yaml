@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.05863"
+  description: "Lean 4 formalization of \"Bus Fleet Electrification Planning Through Logic-Based Benders Decomposition and Restriction Heuristics\" (arXiv:2508.05863)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bus Fleet Electrification Planning Through Logic-Based Benders Decomposition and Restriction Heuristics"
+    authors:
+      - "Robin Legault"
+      - "Filipe Cabral"
+      - "Xu Andy Sun"
+    id: "https://arxiv.org/abs/2508.05863"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.05863"
+    source_category: "arxiv"
+    arxiv: "2508.05863"
+    arxiv_version: "v3"
+    updated_date: "2026-07-28"
+    venue: "arXiv math.OC"
+    note: "source_tarball_sha256=93359f92102e7ff9923b691ed4c44ead9a5829d371d60521bc4fae1e487f2844"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

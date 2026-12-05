@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.22561"
+  description: "Lean 4 formalization of \"Robust generalized S-Procedure\" (arXiv:2512.22561)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Robust generalized S-Procedure"
+    authors:
+      - "N. Dinh"
+      - "M. A. Goberna"
+      - "D. H. Long"
+      - "M. Volle"
+    id: "https://arxiv.org/abs/2512.22561"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.22561"
+    source_category: "arxiv"
+    arxiv: "2512.22561"
+    arxiv_version: "v1"
+    submitted_date: "2025-12-27"
+    updated_date: "2025-12-30"
+    venue: "arXiv math.OC (2025)"
+
+classification:
+  arxiv:
+    - "math.OC"
+  msc2020:
+    - "90C17"
+    - "90C46"
+    - "49N15"
+    - "46N10"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Sections 1-4 of arXiv:2512.22561v1 (including public disproof and sharp repair of Theorem 2.3)"
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.«arxiv-2512.22561».tfae_stmtDetA_epigraphProj"
+      file: "Papers/arxiv-2512.22561/Primal.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.22561».stmtDetB_iff_notMem_closure_convexHull_nonnegCone"
+      file: "Papers/arxiv-2512.22561/Primal.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.22561».not_iff_iInter_epigraphProj_affineSplitFamily"
+      file: "Papers/arxiv-2512.22561/Primal.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.22561».isValidRobustSProcedure_iff_notMem_sdiff_epigraphProj_iSup"
+      file: "Papers/arxiv-2512.22561/Primal.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.22561».isValidSProcedure_iff_isClosedConvexRegarding"
+      file: "Papers/arxiv-2512.22561/Primal.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.22561».isValidSProcedure_iff_isClosedRegarding_of_convex_closure"
+      file: "Papers/arxiv-2512.22561/Primal.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.22561».tfae_isValidRobustSProcedure_dual"
+      file: "Papers/arxiv-2512.22561/Dual.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.22561».tfae_isValidSProcedure_dual"
+      file: "Papers/arxiv-2512.22561/Dual.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.22561».StmtRobBh.stmtRobAh"
+      file: "Papers/arxiv-2512.22561/RightHandSide.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.22561».isValidRobustSProcedureRHS_of_inf_sub_eq_and_isClosedConvexRegarding"
+      file: "Papers/arxiv-2512.22561/RightHandSide.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2512.22561».isValidSProcedureRHS_of_inf_sub_eq_and_isClosedRegarding"
+      file: "Papers/arxiv-2512.22561/RightHandSide.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Theorem 2.3 (label thm:2-1, lines 394-403) is refuted as stated via Papers.«arxiv-2512.22561».not_iff_iInter_epigraphProj_affineSplitFamily and repaired via Papers.«arxiv-2512.22561».isValidRobustSProcedure_iff_notMem_sdiff_epigraphProj_iSup (see README.md, Formalization Notes). Hausdorff assumptions on X and Y are omitted where unused."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (zero megatheorems)."

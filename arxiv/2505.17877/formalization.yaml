@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.17877"
+  description: "Lean 4 formalization of \"Toward Optimal ANC: Establishing Mutual Information Lower Bound\" (arXiv:2505.17877v1): Wiener-Khinchin spectral theory, unconditional Shannon and Gaussian-exponential cancellation/unified bounds, spectral support bounds, and Case-2 counterexamples under standard Lean axioms."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Toward Optimal ANC: Establishing Mutual Information Lower Bound"
+    authors:
+      - "François Derrida"
+      - "Shahar Lutati"
+      - "Eliya Nachmani"
+    id: "https://arxiv.org/abs/2505.17877"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.17877"
+    source_category: "arxiv"
+    arxiv: "2505.17877"
+    arxiv_version: "v1"
+    submitted_date: "2025-05-23"
+    updated_date: "2025-05-26"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "cs.AI"
+    - "cs.LG"
+    - "cs.SD"
+    - "eess.AS"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Formalizes Sections 3-6 and Appendix A.2-A.3 of arXiv:2505.17877v1 under standard Lean axioms (propext, Classical.choice, Quot.sound) across 17 modular leaves: real and complex Wiener-Khinchin PSD theory and Eq. (1), Shannon rate-distortion and entropy-power bounds Eqs. (3)-(5), general zero-mean alpha=0 bound, finite-block and asymptotic entropy-rate/mutual-information-rate Shannon bounds, unconditional Gaussian-exponential error-power, NMSE, and unit-white-noise error-power dB bounds, Section 5 support bounds Lemma 2 and Eqs. (9)-(12) (both zero-mean and non-zero-mean jointly WSS y), Section 6 trajectory mutual information DPI and unconditional Shannon/rate/Gaussian-exponential unified bounds, Appendix A.2-A.3 discrete FFT/unified metrics, non-vacuous band-limited witnesses, and seven 0-sorry Case-2 counterexamples refuting literal Lemma 1 / Eq. (2), Eq. (8), and Theorem 2 / Eq. (13)."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Refuted Key Results and ## Formalization Notes): literally compiled Lemma 1 / Eq. (2) (\\label{eq:info_bound_raw}), Eq. (8) (\\label{eq:info-nmse_elaborated}), and Theorem 2 / Eq. (13) (\\label{eq:unified_bound}, with 1 - I/H and single-sample marginal I(y(0); d(0))) are Case-2 refuted under all standing assumptions by standard-Lean-axioms counterexamples (exists_stationary_ergodic_gaussian_*, exists_unified_nmseDB_counterexample_of_entropy_gt_half, exists_bandLimited_*_counterexample_pos_uncancelable), with zero smuggled regime-restricted (0 < H <= 1/2 or ||P(z)||_2^2 <= 1) wrappers. Downstream results depending on the literal 1 - I/H approximation or literal Eq. (8) are omitted in their literal 1 - I/H form, while the true unconditional Shannon (\\label{eq:inequality_exp}), finite-block/asymptotic-rate Shannon, and Gaussian-exponential (exp(-2I)) bounds, Lemma 2 / Eqs. (9)-(12) (including non-zero-mean jointly WSS y), Appendix A.2-A.3, and non-vacuous witnesses (exists_bandLimited_unified_nmseDB_witness, exists_unit_white_noise_error_power_dB_witness, exists_bandLimited_primaryDisturbance_unified_nmseDB_witness, exists_bandLimited_jointlyWSS_nonzero_mean_unified_witness, exists_bandLimited_rate_trajectory_shannon_witness) are proved globally."
+
+review:
+  status: "agent-reviewed"

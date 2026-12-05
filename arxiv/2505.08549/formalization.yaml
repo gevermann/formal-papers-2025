@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.08549"
+  description: "Lean 4 formalization of \"A generalization of Dumas irreducibility criterion\" (arXiv:2505.08549)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A generalization of Dumas irreducibility criterion"
+    authors:
+      - "Jitender Singh"
+    id: "https://arxiv.org/abs/2505.08549"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.08549"
+    source_category: "arxiv"
+    arxiv: "2505.08549"
+    arxiv_version: "v6"
+    submitted_date: "2025-12-26"
+    updated_date: "2026-05-19"
+    doi: "10.1007/s00013-026-02249-8"
+    venue: "Archiv der Mathematik (2026)"
+    note: "source_tarball_sha256=92a4c65d436378191043f53df964054364ffbd899f23faf32c90eab6d1432ee6"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.AC"
+    - "math.AG"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

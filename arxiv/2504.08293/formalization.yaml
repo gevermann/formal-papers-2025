@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.08293"
+  description: "Lean 4 formalization of \"Skew Plücker Relations\" (arXiv:2504.08293)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Skew Plücker Relations"
+    authors:
+      - "Kazuya Aokage"
+      - "Eriko Shinkawa"
+      - "Hiro-Fumi Yamada"
+    id: "https://arxiv.org/abs/2504.08293"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.08293"
+    source_category: "arxiv"
+    arxiv: "2504.08293"
+    arxiv_version: "v1"
+    submitted_date: "2025-09-30"
+    updated_date: "2025-10-01"
+    doi: "10.3842/SIGMA.2025.080"
+    venue: "SIGMA 21 (2025), 080, 19 pages"
+
+classification:
+  arxiv:
+    - "nlin.SI"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

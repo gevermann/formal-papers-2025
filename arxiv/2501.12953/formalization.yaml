@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.12953"
+  description: "Lean 4 formalization of \"Bipartite Turán problems via graph gluing\" (arXiv:2501.12953)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bipartite Turán problems via graph gluing"
+    authors:
+      - "Zichao Dong"
+      - "Jun Gao"
+      - "Hong Liu"
+    id: "https://arxiv.org/abs/2501.12953"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.12953"
+    source_category: "arxiv"
+    arxiv: "2501.12953"
+    arxiv_version: "v3"
+    submitted_date: "2025-11-06"
+    updated_date: "2025-11-06"
+    doi: "10.1112/blms.70243"
+    venue: "Bulletin of the London Mathematical Society, vol. 57(12), pp. 3783--3796, 2025"
+    note: "source_tarball_sha256=bf4b926cecd2fd0b7cd3e914320e776ef9492fb71380f4121d6b6290496b2d21"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

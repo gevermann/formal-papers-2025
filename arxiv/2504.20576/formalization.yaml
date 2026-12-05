@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.20576"
+  description: "Lean 4 formalization of \"From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach\" (arXiv:2504.20576)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach"
+    authors:
+      - "Gaia Marangon"
+      - "Antonio Ponno"
+      - "Lorenzo Zanelli"
+    id: "https://arxiv.org/abs/2504.20576"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2504.20576"
+    source_category: "arxiv"
+    arxiv: "2504.20576"
+    arxiv_version: "v1"
+    submitted_date: "2026-01-07"
+    updated_date: "2026-01-08"
+    doi: "10.1088/1751-8121/ae31c4"
+    venue: "J. Phys. A: Math. Theor. 59 015202 (2026)"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

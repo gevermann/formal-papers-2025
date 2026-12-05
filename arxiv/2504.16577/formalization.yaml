@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.16577"
+  description: "Lean 4 formalization of \"Uplink Sum Rate Maximization for Pinching Antenna-Assisted Multiuser MISO\" (arXiv:2504.16577)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Uplink Sum Rate Maximization for Pinching Antenna-Assisted Multiuser MISO"
+    authors:
+      - "Jiarui Zhang"
+      - "Hao Xu"
+      - "Chongjun Ouyang"
+      - "Qiuyun Zou"
+      - "Hongwen Yang"
+    id: "https://arxiv.org/abs/2504.16577"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.16577"
+    source_category: "arxiv"
+    arxiv: "2504.16577"
+    arxiv_version: "v1"
+    submitted_date: "2025-04-23"
+    updated_date: "2025-04-24"
+    venue: "arXiv eess.SP (2025)"
+
+classification:
+  arxiv:
+    - "eess.SP"
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Full formalization of Sections II-IV of arXiv:2504.16577v1 (uplink multiuser MISO pinching-antenna system model, SIC residual signal decomposition and MMSE receive combiner optimality, decoding-order invariance, compact feasibility and global maximizer existence, full-power saturation, MMSE-SIC and MMSE-nSIC Lagrangian dual and quadratic fractional programming transforms, repaired PA coordinate expansion and partial derivative, backtracking coordinate ascent termination and projected KKT stationarity, convex power optimization, BCD monotone convergence, and Section IV analytical comparisons and simulationPass non-vacuity) under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero megatheorems."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2504_16577.combinerSinr_le_quadInvTerm"
+      file: "Papers/arxiv-2504.16577/SystemModel.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.combinerSinr_mmseCombiner_eq"
+      file: "Papers/arxiv-2504.16577/SystemModel.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.sumRateSicPerm_eq_sumRateSic"
+      file: "Papers/arxiv-2504.16577/SystemModel.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.exists_isMaxOn_sumRateSic"
+      file: "Papers/arxiv-2504.16577/SystemModel.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.exists_isMaxOn_sumRateNsic"
+      file: "Papers/arxiv-2504.16577/SystemModel.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.isMaxOn_sumRateSic_power_eq_Pmax"
+      file: "Papers/arxiv-2504.16577/SystemModel.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.sumRateSic_conventionalX_eq_spatial"
+      file: "Papers/arxiv-2504.16577/SystemModel.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.sumRateNsic_le_sumRateSic"
+      file: "Papers/arxiv-2504.16577/FractionalProgramming.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.lemma1_problem_equivalence_pos"
+      file: "Papers/arxiv-2504.16577/FractionalProgramming.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.psic_p2_problem_equivalence_pos"
+      file: "Papers/arxiv-2504.16577/FractionalProgramming.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.p3_subproblem_equivalence"
+      file: "Papers/arxiv-2504.16577/PositionOptimization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.f1PositionObjective_eq_f2PositionExpanded"
+      file: "Papers/arxiv-2504.16577/PositionOptimization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.f2PositionPrinted_ne_f1PositionObjective_simulationPass"
+      file: "Papers/arxiv-2504.16577/PositionOptimization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.hasDerivAt_f1PositionObjective_coord"
+      file: "Papers/arxiv-2504.16577/PositionOptimization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.printedGradF2_ne_f1PositionCoordDeriv_simulationPass"
+      file: "Papers/arxiv-2504.16577/PositionOptimization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.div_three_pow_gdBacktrackTrials_lt"
+      file: "Papers/arxiv-2504.16577/PositionOptimization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.isProjectedStationary_of_isMaxOn_f1PositionObjective"
+      file: "Papers/arxiv-2504.16577/PositionOptimization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.le_f2Objective_optimalPower"
+      file: "Papers/arxiv-2504.16577/BlockCoordinateDescent.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.bcd_convergence_chain"
+      file: "Papers/arxiv-2504.16577/BlockCoordinateDescent.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.bcdTrajectorySic_sumRateSic_converges"
+      file: "Papers/arxiv-2504.16577/BlockCoordinateDescent.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.conventionalSumRateSic_le_sSup_passSumRateSic"
+      file: "Papers/arxiv-2504.16577/BlockCoordinateDescent.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.sSup_passSumRateNsicSet_le_sSup_passSumRateSicSet"
+      file: "Papers/arxiv-2504.16577/BlockCoordinateDescent.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.sSup_passSumRateSicSet_mono_Pmax"
+      file: "Papers/arxiv-2504.16577/BlockCoordinateDescent.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.simulationPass_bcd_nonvacuity"
+      file: "Papers/arxiv-2504.16577/BlockCoordinateDescent.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.lemma1Nsic_problem_equivalence"
+      file: "Papers/arxiv-2504.16577/NsicOptimization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.pnsic_p2_problem_equivalence"
+      file: "Papers/arxiv-2504.16577/NsicOptimization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.bcdTrajectoryNsic_sumRateNsic_converges"
+      file: "Papers/arxiv-2504.16577/NsicOptimization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2504_16577.simulationPass_bcdNsic_nonvacuity"
+      file: "Papers/arxiv-2504.16577/NsicOptimization.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Two Section III-A.2 statement discrepancies in arXiv:2504.16577v1 are documented in README.md (Formalization Notes), refuted on simulationPass under strict feasibility (0 < p_m <= P_max, alpha_m > 0), and sharply repaired in PositionOptimization.lean: (1) Eq. (11) (\\label{P_xn_p}) prints path-loss factor eta instead of sqrt(eta) in the linear term and user index m instead of interference index i in C_{i,n} conj(C_{i,n'}) (refuted by f2PositionPrinted_ne_f1PositionObjective_simulationPass; repaired by f1PositionObjective_eq_f2PositionExpanded); (2) Eqs. (12)-(13) (\\label{gradient_xnp}, \\label{DEF}) omit the factor 2, sqrt(eta), Re(.), and phase derivative in D_m, E_m and use index m, an uncancelled phase factor, and reversed sign in F_m (refuted by printedGradF2_ne_f1PositionCoordDeriv_simulationPass; repaired by hasDerivAt_unitChannel_coord and hasDerivAt_f1PositionObjective_coord). Minor notation normalizations: Eqs. (3)-(4) write I_L for N waveguides (formalized as I_N), Eq. (5c) writes [-D, D] for [-D_x, D_x], Eq. (6a) writes log(1 + alpha_k) for log(1 + alpha_m), and Lemma 1/Lemma 2 equivalences are proved both for literal alpha_m > 0 (under AdmissiblePass) and extended alpha_m >= 0."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel across all modules of arXiv:2504.16577v1 with zero sorrys, using only standard Lean axioms (propext, Classical.choice, Quot.sound) and zero megatheorems, including compiling counterexamples and sharp repairs for both Section III-A.2 statement discrepancies."

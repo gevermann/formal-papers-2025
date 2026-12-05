@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2502.19871"
+  description: "Lean 4 formalization of \"Postponing the choice: advantage of deferred measurements in quantum information processing\" (arXiv:2502.19871)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Postponing the choice: advantage of deferred measurements in quantum information processing"
+    authors:
+      - "C. Carmeli"
+      - "T. Heinosaari"
+      - "A. Toigo"
+    id: "https://arxiv.org/abs/2502.19871"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2502.19871"
+    source_category: "arxiv"
+    arxiv: "2502.19871"
+    arxiv_version: "v1"
+    submitted_date: "2025-02-27"
+    updated_date: "2026-02-13"
+    doi: "10.1088/1367-2630/adf87c"
+    venue: "New J. Phys. (2025) 27, 094501"
+    note: "source_tarball_sha256=b24032aa005d773250156bd3f84e43d6a25e20faa53cdddccf15fbea59e5293c"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

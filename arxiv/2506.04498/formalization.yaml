@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2506_04498"
+  description: "Lean 4 formalization of \"Blow-up and blow-up-time estimates for a singular pseudo-parabolic equation with a space-time variable exponent\" (arXiv:2506.04498)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Blow-up and blow-up-time estimates for a singular pseudo-parabolic equation with a space-time variable exponent"
+    authors:
+      - "Nguyen Thanh Tung"
+      - "Le Xuan Truong"
+      - "Tan Duc Do"
+      - "Nguyen Ngoc Trong"
+    id: "https://arxiv.org/abs/2506.04498"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.04498"
+    source_category: "arxiv"
+    arxiv: "2506.04498"
+    arxiv_version: "v3"
+    submitted_date: "2026-09-12"
+    updated_date: "2026-09-15"
+    language: "en"
+    note: "source_tarball_sha256=325c63deac3a1e1eedbb31ff57f416a8ca07e4e82add2f84e1cf429b9e939a04"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

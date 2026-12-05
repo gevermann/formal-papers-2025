@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.14040"
+  description: "Lean 4 formalization of \"Markov matrix perturbations to optimize dynamical and entropy functionals\" (arXiv:2507.14040)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Markov matrix perturbations to optimize dynamical and entropy functionals"
+    authors:
+      - "Manuel Santos Gutierrez"
+      - "Niccolo Zagli"
+      - "Giulia Carigi"
+    id: "https://arxiv.org/abs/2507.14040"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.14040"
+    source_category: "arxiv"
+    arxiv: "2507.14040"
+    arxiv_version: "v2"
+    note: "source_tarball_sha256=8454619e7a69cd070634f887066c674b63934a0e36fff7367db4982bfc2e0570"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "nlin.CD"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

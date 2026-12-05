@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.22860"
+  description: "Lean 4 formalization of \"Ringleader ASGD: The First Asynchronous SGD with Optimal Time Complexity under Data Heterogeneity\" (arXiv:2509.22860)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Ringleader ASGD: The First Asynchronous SGD with Optimal Time Complexity under Data Heterogeneity"
+    authors:
+      - "Artavazd Maranjyan"
+      - "Peter Richtárik"
+    id: "https://arxiv.org/abs/2509.22860"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.22860"
+    source_category: "arxiv"
+    arxiv: "2509.22860"
+    arxiv_version: "v3"
+    submitted_date: "2026-02-19"
+    updated_date: "2026-02-20"
+    venue: "The Fourteenth International Conference on Learning Representations (ICLR 2026)"
+    note: "source_tarball_sha256=e24cbc3211f75e8dd4c6bd06033031bf6ea1c6030d04729b7abdbcb5e4cbb3c7"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.DC"
+    - "cs.LG"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2510.23580"
+  description: "Lean 4 formalization of \"Sheaf Subcategories of Quiver Representations\" (arXiv:2510.23580)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sheaf Subcategories of Quiver Representations"
+    authors:
+      - "Eric M. Schmid Jr."
+      - "Fernando Tohmé"
+      - "William Chin"
+    id: "https://arxiv.org/abs/2510.23580"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.23580"
+    source_category: "arxiv"
+    arxiv: "2510.23580"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CT"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified with Lake, module-system, runLinter, and axiom audit."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "TeX-to-Lean faithfulness, completeness, and soundness audit passed with zero sorries."

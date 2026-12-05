@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.08139"
+  description: "Lean 4 formalization of \"SCA-LLM: Spectral-Attentive LLM-Based Wireless World Modeling for Agentic Communications\" (arXiv:2509.08139)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "SCA-LLM: Spectral-Attentive LLM-Based Wireless World Modeling for Agentic Communications"
+    authors:
+      - "Ke He"
+      - "Le He"
+      - "Lisheng Fan"
+      - "Xianfu Lei"
+      - "Thang X. Vu"
+      - "George K. Karagiannidis"
+      - "Symeon Chatzinotas"
+    id: "https://arxiv.org/abs/2509.08139"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.08139"
+    source_category: "arxiv"
+    arxiv: "2509.08139"
+    arxiv_version: "v2"
+    submitted_date: "2025-12-21"
+    updated_date: "2025-12-23"
+    note: "source_tarball_sha256=413cdd635f1a5d2fa5515cb6c11da3f893169b2ac27cd4fb1d143ac6a5920e93"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "cs.LG"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.09170"
+  description: "Lean 4 formalization of \"Enumeration formulas for (3, 6)-fullerenes\" (arXiv:2501.09170)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Enumeration formulas for (3, 6)-fullerenes"
+    authors:
+      - "Linda Green"
+      - "Yadunand Sreelesh"
+      - "Saanvi Arora"
+    id: "https://arxiv.org/abs/2501.09170"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.09170"
+    source_category: "arxiv"
+    arxiv: "2501.09170"
+    arxiv_version: "v3"
+    updated_date: "2026-05-26"
+    doi: "10.61091/ars167-01"
+    venue: "Ars Combinatoria. 167. 3-27 (2026)"
+    note: "source_tarball_sha256=5fc4cc29d91b48f8f2cdca43f4823d35cb7892a90d3262d2351de836dc4df9dc"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

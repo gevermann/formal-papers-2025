@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.22635"
+  description: "Lean 4 formalization of \"A Sieve on Rational Imbalances and the First Appearance of Denominators\" (arXiv:2510.22635)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Sieve on Rational Imbalances and the First Appearance of Denominators"
+    authors:
+      - "Paul Alexander Bilokon"
+    id: "https://arxiv.org/abs/2510.22635"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.22635"
+    source_category: "arxiv"
+    arxiv: "2510.22635"
+    arxiv_version: "v1"
+    submitted_date: "2025-11-17"
+    updated_date: "2025-11-18"
+    venue: "arXiv math.GM (2025)"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Refutes and sharpens four statement discrepancies in arXiv:2510.22635v1: (1) adds required coprimality gcd(p,q)=1 to Lemma 3.1 and Corollary 3.2 (refuted at (6,3)); (2) restricts Section 6 injectivity to coprime pairs, corrects the image of p > q > 0 to (0,1) ∩ ℚ (with (-1,1) ∩ ℚ via positive coprime pairs), and distinguishes coordinate swap (q,p) (negation) from second-coordinate negation (p,-q) (inversion); (3) excludes d=1 from Theorem 5.1(3) and x_n=0 from Theorem 7.2; (4) refutes the Section 8.4 claim that x ↦ -x, x ↦ 1/x, and x ↦ (1+x)/(1-x) generate PSL(2,ℤ) (proving the generated group in PGL(2,ℚ) and Equiv.Perm(P^1(ℚ)) is isomorphic to DihedralGroup 4 of order 8, and omitting the dependent PSL(2,ℤ) orbit decomposition of ℚ)."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero megatheorem axioms."

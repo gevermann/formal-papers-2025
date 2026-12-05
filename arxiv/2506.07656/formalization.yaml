@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.07656"
+  description: "Lean 4 formalization of \"Data-Informed Mathematical Characterization of Absorption Properties in Artificial and Natural Porous Materials\" (arXiv:2506.07656)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Data-Informed Mathematical Characterization of Absorption Properties in Artificial and Natural Porous Materials"
+    authors:
+      - "Elishan C. Braun"
+      - "Gabriella Bretti"
+      - "Melania Di Fazio"
+      - "Laura Medeghini"
+      - "Mario Pezzella"
+    id: "https://arxiv.org/abs/2506.07656"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.07656"
+    source_category: "arxiv"
+    arxiv: "2506.07656"
+    arxiv_version: "v1"
+    submitted_date: "2025-06-09"
+    updated_date: "2026-05-08"
+    doi: "10.1016/j.amc.2026.130132"
+    venue: "Applied Mathematics and Computation, Volume 528, 1 November 2026, 130132"
+    note: "source_tarball_sha256=899e5f85af7f9b8487250c900bccf5d03b99a05eb41a6c6677304ccc209d0a91"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

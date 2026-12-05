@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.12342"
+  description: "Lean 4 formalization of \"Spectra of T-vertex and T-edge neighbourhood corona of Two Graphs\" (arXiv:2509.12342)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Spectra of T-vertex and T-edge neighbourhood corona of Two Graphs"
+    authors:
+      - "Indranil Mukherjee"
+      - "Suvra Kanti Chakraborty"
+      - "Arpita Das"
+    id: "https://arxiv.org/abs/2509.12342"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.12342"
+    source_category: "arxiv"
+    arxiv: "2509.12342"
+    arxiv_version: "v1"
+    submitted_date: "2025-09-15"
+    updated_date: "2025-09-17"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Six statement discrepancies in arXiv:2509.12342v1 (Def. 1.1(ii), Thms. 2.1, 2.2, 2.4, Cors. 2.1, 2.2, 2.4) are documented with machine-checked counterexamples and sharp repairs in README.md (Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

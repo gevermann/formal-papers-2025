@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Formalization of arXiv:2507.09661: On the Method of Partial Fractions with Matrix Coefficients and Applications"
+  description: "Complete Lean 4 formalization under standard Lean axioms of Ruben Airapetyan's paper on resolvent partial fraction decompositions with matrix coefficients, chains of generalized eigenvectors (Theorem 2.1 and Remark 2.2), matrix exponential evaluation via inverse Laplace transforms, and worked Examples 2.3 and 3.1-3.4."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Method of Partial Fractions with Matrix Coefficients and Applications"
+    authors:
+      - "Ruben Airapetyan"
+    id: "arXiv:2507.09661"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.09661"
+    source_category: "arxiv"
+    arxiv: "2507.09661"
+    location: "Sections 1-3 (Theorem 2.1, Remark 2.2, Examples 2.3 and 3.1-3.4)"
+    note: "Source preprint arXiv:2507.09661 (math.CA, 2025-07-13); CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+classification:
+  arxiv:
+    - "math.CA"
+  msc2020:
+    - "34-01"
+    - "15-01"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all compiled definitions, Theorem 2.1 (i)-(v), Remark 2.2, Section 3 inverse-Laplace matrix exponential evaluation, and worked Examples 2.3 and 3.1-3.4 in MatrixPFD3.tex."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2507_09661.theorem_2_1"
+      file: "Papers/arxiv-2507.09661/ResolventPFD.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2507_09661.remark_2_2"
+      file: "Papers/arxiv-2507.09661/ResolventPFD.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2507_09661.realPFDDecomp_evalExp_eq_exp"
+      file: "Papers/arxiv-2507.09661/MatrixExponential.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2507_09661.ex34_general_sol"
+      file: "Papers/arxiv-2507.09661/Examples.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "In Section 3, Example 3.4 (MatrixPFD3.tex:454), the C_3 cos(3t) column vector is printed as [0, 0, -1]^T rather than the third column [0, 0, 1]^T of B_2 from lines 437 and 441. Papers.arxiv_2507_09661.ex34_line454_sign_counterexample records that the printed vector disagrees with exp(0 * A) [0, 0, 1]^T at t = 0, and Papers.arxiv_2507_09661.ex34Sol / ex34_general_sol verify the corrected general solution."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

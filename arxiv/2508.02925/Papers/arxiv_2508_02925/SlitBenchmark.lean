@@ -1,0 +1,424 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Joakim Beck, Yang Liu, Erik von Schwerin,
+   Raúl Tempone, "Goal-Oriented Adaptive Finite Element Multilevel Quasi-Monte Carlo",
+   arXiv:2508.02925, https://arxiv.org/abs/2508.02925. Original paper copyright (c) 2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
+public import PaperLib.NumericalAnalysis.QuasiMonteCarlo.Multilevel
+public import Papers.arxiv_2508_02925.MLMCAndMLQMC
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.MeasureTheory.Integral.Prod
+
+/-!
+# 2-D Slit Benchmark Domain, Mollified QoI Functional, and Adaptive Rate Advantage
+
+This module formalizes the benchmark problem geometry, goal-oriented quantity of interest (QoI),
+and asymptotic work-rate comparison of Section 5 of Beck, Liu, von Schwerin, and Tempone,
+*Goal-Oriented Adaptive Finite Element Multilevel Quasi-Monte Carlo* (`arXiv:2508.02925`):
+
+1. **2-D slit domain and target subregion** (`slitDomain`, `slitDomainClosed`,
+   `slitNeumannBoundary`, `slitDirichletBoundary`, `slitTargetSubregion`):
+   formalizes $\mathcal{D} = (-1, 1) \times (-1, 0)$ (with $\mathrm{vol}(\mathcal{D}) = 2$),
+   the homogeneous Neumann slit $[-1, 0] \times \{0\}$, the Dirichlet boundary
+   $\partial\mathcal{D}_1 = \partial\mathcal{D} \setminus ([-1, 0] \times \{0\})$, and the target
+   subregion $[0.25, 0.5] \times [-0.5, -0.25]$ (with area $1/16$).
+2. **Normalized 2-D Gaussian mollifier and bounded linear QoI** (`slitGaussianKernel`,
+   `integral_slitGaussianKernel_eq_one`, `slitQoIWeight`, `slitQoIWeight_nonneg`,
+   `slitQoIWeight_le_one`, `slitQoIFunctional`):
+   proves that $\varphi(\mathbf{x}) = \frac{8}{\pi} \exp(-8\|\mathbf{x}\|^2)$ integrates to $1$
+   on $\mathbb{R}^2$, shows
+   $0 \le (\mathbbm{1}_{[0.25, 0.5] \times [-0.5, -0.25]} * \varphi)(\mathbf{x}) \le 1$,
+   and constructs the bounded linear QoI functional
+   $Q : L^2(\mathcal{D}) \toL[\mathbb{R}] \mathbb{R}$ of Eq. (18) with operator norm
+   $\|Q\| \le \sqrt{2}$.
+3. **Uniform vs. adaptive $Q_1$-FEM asymptotic complexity comparison**
+   (`slitUniformRates`, `slitAdaptiveRates`, `slitAdaptive_beats_slitUniform_mlmc`,
+   `slitAdaptive_beats_slitUniform_mlqmc`):
+   formalizes the benchmark exponents ($\alpha_U = 1, \beta_U = 2, \chi_U = 2$ for uniform
+   meshes vs.\ $\alpha_A = 1, \beta_A = 2, \chi_A = 1$ for adaptive meshes with $p = 1$, $d = 2$,
+   and pre-asymptotic RQMC exponent $\lambda = 1.6$) and proves that goal-oriented adaptivity
+   improves asymptotic work scaling from $\mathcal{O}(\mathrm{TOL}^{-2}(\log \mathrm{TOL}^{-1})^2)$
+   to $\mathcal{O}(\mathrm{TOL}^{-2})$ in MLMC and from $\mathcal{O}(\mathrm{TOL}^{-2})$ to
+   $\mathcal{O}(\mathrm{TOL}^{-1.25})$ in MLQMC.
+
+## Main declarations
+
+- `Papers.arxiv_2508_02925.slitDomain`,
+  `Papers.arxiv_2508_02925.slitDomainClosed`,
+  `Papers.arxiv_2508_02925.slitNeumannBoundary`,
+  `Papers.arxiv_2508_02925.slitDirichletBoundary`,
+  `Papers.arxiv_2508_02925.slitTargetSubregion`,
+  `Papers.arxiv_2508_02925.volume_real_slitDomain`,
+  `Papers.arxiv_2508_02925.volume_real_slitTargetSubregion`
+- `Papers.arxiv_2508_02925.slitGaussianKernel`,
+  `Papers.arxiv_2508_02925.integral_slitGaussianKernel_eq_one`,
+  `Papers.arxiv_2508_02925.slitQoIWeight`,
+  `Papers.arxiv_2508_02925.slitQoIWeight_le_one`,
+  `Papers.arxiv_2508_02925.slitQoIFunctional`,
+  `Papers.arxiv_2508_02925.norm_slitQoIFunctional_le`
+- `Papers.arxiv_2508_02925.slitUniformRates`,
+  `Papers.arxiv_2508_02925.slitAdaptiveRates`,
+  `Papers.arxiv_2508_02925.slitAdaptive_beats_slitUniform_mlmc`,
+  `Papers.arxiv_2508_02925.slitAdaptive_beats_slitUniform_mlqmc`
+
+## Source correspondence
+
+- `numex_MLQMC.tex`: Section 5.1 (`\label{sec:numex_workflow}`),
+  Section 5.2 (`\label{eq:QoI_general}`, Tables 1--2).
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open scoped BigOperators ENNReal NNReal Topology
+open Finset MeasureTheory ProbabilityTheory Set
+
+namespace Papers.arxiv_2508_02925
+
+/-! ### 2-D Slit Domain, Boundary Partition, and Target QoI Subregion -/
+
+section SlitDomainSetup
+
+/-- Open 2-D slit domain $\mathcal{D} = (-1, 1) \times (-1, 0) \subset \mathbb{R}^2$. -/
+def slitDomain : Set (Fin 2 → ℝ) :=
+  Set.univ.pi fun i : Fin 2 ↦ if i = 0 then Set.Ioo (-1 : ℝ) 1 else Set.Ioo (-1 : ℝ) 0
+
+/-- Closed 2-D slit domain
+$\overline{\mathcal{D}} = [-1, 1] \times [-1, 0] \subset \mathbb{R}^2$. -/
+def slitDomainClosed : Set (Fin 2 → ℝ) :=
+  Set.univ.pi fun i : Fin 2 ↦ if i = 0 then Set.Icc (-1 : ℝ) 1 else Set.Icc (-1 : ℝ) 0
+
+/-- Homogeneous Neumann slit segment $[-1, 0] \times \{0\} \subset \partial\mathcal{D}$. -/
+def slitNeumannBoundary : Set (Fin 2 → ℝ) :=
+  {x : Fin 2 → ℝ | x 0 ∈ Set.Icc (-1 : ℝ) 0 ∧ x 1 = 0}
+
+/-- Dirichlet boundary
+$\partial\mathcal{D}_1 = \partial\mathcal{D} \setminus ([-1, 0] \times \{0\})$. -/
+def slitDirichletBoundary : Set (Fin 2 → ℝ) :=
+  frontier slitDomain \ slitNeumannBoundary
+
+/-- Target subregion $[0.25, 0.5] \times [-0.5, -0.25] \subset \mathcal{D}$ for the convolved
+quantity of interest in Eq. (18). -/
+def slitTargetSubregion : Set (Fin 2 → ℝ) :=
+  Set.univ.pi fun i : Fin 2 ↦
+    if i = 0 then Set.Icc (1 / 4 : ℝ) (1 / 2) else Set.Icc (-1 / 2 : ℝ) (-1 / 4)
+
+/-- Measurability of `slitDomain`. -/
+lemma measurableSet_slitDomain : MeasurableSet slitDomain :=
+  MeasurableSet.univ_pi fun i ↦ by fin_cases i <;> exact measurableSet_Ioo
+
+/-- Measurability of `slitTargetSubregion`. -/
+lemma measurableSet_slitTargetSubregion : MeasurableSet slitTargetSubregion :=
+  MeasurableSet.univ_pi fun i ↦ by fin_cases i <;> exact measurableSet_Icc
+
+/-- The target subregion $[0.25, 0.5] \times [-0.5, -0.25]$ lies strictly inside `slitDomain`. -/
+theorem slitTargetSubregion_subset_slitDomain : slitTargetSubregion ⊆ slitDomain := by
+  intro x hx
+  simp only [slitTargetSubregion, slitDomain, Set.mem_univ_pi] at hx ⊢
+  intro i
+  fin_cases i
+  · have h0 : x 0 ∈ Set.Icc (1 / 4 : ℝ) (1 / 2) := by simpa using hx 0
+    simp only [Fin.zero_eta, ↓reduceIte, Set.mem_Ioo]
+    exact ⟨by linarith [h0.1], by linarith [h0.2]⟩
+  · have h1 : x 1 ∈ Set.Icc (-1 / 2 : ℝ) (-1 / 4) := by simpa using hx 1
+    simp only [Fin.mk_one, Fin.isValue, one_ne_zero, ↓reduceIte, Set.mem_Ioo]
+    exact ⟨by linarith [h1.1], by linarith [h1.2]⟩
+
+/-- Lebesgue measure of the 2-D slit domain: $\mathrm{vol}(\mathcal{D}) = 2$. -/
+theorem volume_real_slitDomain : volume.real slitDomain = 2 := by
+  rw [Measure.real, slitDomain, MeasureTheory.volume_pi_pi]
+  simp only [Fin.prod_univ_two, ↓reduceIte, Fin.isValue, one_ne_zero, Real.volume_Ioo]
+  norm_num
+
+/-- Lebesgue measure of the QoI target subregion:
+$\mathrm{vol}([0.25, 0.5] \times [-0.5, -0.25]) = 1 / 16$. -/
+theorem volume_real_slitTargetSubregion : volume.real slitTargetSubregion = 1 / 16 := by
+  rw [Measure.real, slitTargetSubregion, MeasureTheory.volume_pi_pi]
+  simp only [Fin.prod_univ_two, ↓reduceIte, Fin.isValue, one_ne_zero, Real.volume_Icc]
+  norm_num
+
+end SlitDomainSetup
+
+/-! ### Normalized 2-D Gaussian Mollifier and Bounded Linear QoI Functional -/
+
+section SlitQoIFunctional
+
+/-- Normalized 2-D Gaussian mollification kernel
+$\varphi(\mathbf{x}) = \frac{8}{\pi} \exp(-8 \mathbf{x}^T \mathbf{x})$ of Section 5.2. -/
+def slitGaussianKernel (x : Fin 2 → ℝ) : ℝ :=
+  (8 / Real.pi) * Real.exp (-8 * (x 0 ^ 2 + x 1 ^ 2))
+
+/-- Defining formula for `slitGaussianKernel`. -/
+lemma slitGaussianKernel_def (x : Fin 2 → ℝ) :
+    slitGaussianKernel x = (8 / Real.pi) * Real.exp (-8 * (x 0 ^ 2 + x 1 ^ 2)) := rfl
+
+/-- Positivity of `slitGaussianKernel` everywhere on $\mathbb{R}^2$. -/
+lemma slitGaussianKernel_pos (x : Fin 2 → ℝ) : 0 < slitGaussianKernel x :=
+  mul_pos (div_pos (by norm_num) Real.pi_pos) (Real.exp_pos _)
+
+/-- Continuity of `slitGaussianKernel`. -/
+lemma continuous_slitGaussianKernel : Continuous slitGaussianKernel := by
+  unfold slitGaussianKernel
+  fun_prop
+
+/-- Unit-mass normalization of the 2-D Gaussian kernel on $\mathbb{R}^2$:
+$\int_{\mathbb{R}^2} \varphi(\mathbf{x})\,\mathrm{d}\mathbf{x} = 1$. -/
+theorem integral_slitGaussianKernel_eq_one :
+    ∫ x : Fin 2 → ℝ, slitGaussianKernel x = 1 := by
+  let f : Fin 2 → ℝ → ℝ := fun i t ↦
+    if i = 0 then (8 / Real.pi) * Real.exp (-8 * t ^ 2) else Real.exp (-8 * t ^ 2)
+  have hprod_fn :
+      (fun x : Fin 2 → ℝ ↦ slitGaussianKernel x) =
+      fun x : Fin 2 → ℝ ↦ ∏ i, f i (x i) := by
+    ext x
+    rw [slitGaussianKernel_def, Fin.prod_univ_two]
+    simp only [f, ↓reduceIte, Fin.isValue, one_ne_zero]
+    rw [mul_assoc, ← Real.exp_add]
+    congr 2; ring
+  have hpi : (volume : Measure (Fin 2 → ℝ)) = Measure.pi fun _ : Fin 2 ↦ volume := rfl
+  rw [hprod_fn, hpi, MeasureTheory.integral_fintype_prod_eq_prod f, Fin.prod_univ_two]
+  simp only [f, ↓reduceIte, Fin.isValue, one_ne_zero, integral_const_mul]
+  have h1d : (∫ t : ℝ, Real.exp (-8 * t ^ 2)) = Real.sqrt (Real.pi / 8) := by
+    simpa [neg_mul] using integral_gaussian (8 : ℝ)
+  rw [h1d, mul_assoc, Real.mul_self_sqrt (div_nonneg Real.pi_pos.le (by norm_num)),
+    div_mul_div_cancel₀ Real.pi_pos.ne', div_self (by norm_num)]
+
+/-- Convolved QoI spatial weight function
+$w(\mathbf{x}) = (\mathbbm{1}_{[0.25, 0.5] \times [-0.5, -0.25]} * \varphi)(\mathbf{x}) =
+\int_{[0.25, 0.5] \times [-0.5, -0.25]} \varphi(\mathbf{x} - \mathbf{z})\,\mathrm{d}\mathbf{z}$
+from Eq. (18). -/
+def slitQoIWeight (x : Fin 2 → ℝ) : ℝ :=
+  ∫ z in slitTargetSubregion, slitGaussianKernel (x - z)
+
+/-- Defining formula for `slitQoIWeight`. -/
+lemma slitQoIWeight_def (x : Fin 2 → ℝ) :
+    slitQoIWeight x = ∫ z in slitTargetSubregion, slitGaussianKernel (x - z) := rfl
+
+/-- Nonnegativity of `slitQoIWeight`. -/
+lemma slitQoIWeight_nonneg (x : Fin 2 → ℝ) : 0 ≤ slitQoIWeight x :=
+  setIntegral_nonneg measurableSet_slitTargetSubregion fun _ _ ↦ (slitGaussianKernel_pos _).le
+
+private lemma integrable_slitGaussianKernel : Integrable slitGaussianKernel volume := by
+  let f : Fin 2 → ℝ → ℝ := fun i t ↦
+    if i = 0 then (8 / Real.pi) * Real.exp (-8 * t ^ 2) else Real.exp (-8 * t ^ 2)
+  have hprod_fn : slitGaussianKernel = fun x : Fin 2 → ℝ ↦ ∏ i, f i (x i) := by
+    ext x
+    rw [slitGaussianKernel_def, Fin.prod_univ_two]
+    simp only [f, ↓reduceIte, Fin.isValue, one_ne_zero]
+    rw [mul_assoc, ← Real.exp_add]
+    congr 2; ring
+  rw [hprod_fn]
+  have h0 : Integrable (f 0) volume :=
+    (integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 8)).const_mul _
+  have h1 : Integrable (f 1) volume :=
+    integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 8)
+  have hpi : (volume : Measure (Fin 2 → ℝ)) = Measure.pi fun _ : Fin 2 ↦ volume := rfl
+  rw [hpi]
+  exact Integrable.fintype_prod (f := f) fun i : Fin 2 ↦ by fin_cases i <;> assumption
+
+/-- Upper bound `slitQoIWeight x ≤ 1` for every $\mathbf{x} \in \mathbb{R}^2$. -/
+theorem slitQoIWeight_le_one (x : Fin 2 → ℝ) : slitQoIWeight x ≤ 1 := by
+  have hint_shift : Integrable (fun z : Fin 2 → ℝ ↦ slitGaussianKernel (x - z)) volume :=
+    integrable_slitGaussianKernel.comp_sub_left x
+  calc slitQoIWeight x
+      = ∫ z in slitTargetSubregion, slitGaussianKernel (x - z) := rfl
+    _ ≤ ∫ z : Fin 2 → ℝ, slitGaussianKernel (x - z) :=
+        setIntegral_le_integral hint_shift (ae_of_all _ fun _ ↦ (slitGaussianKernel_pos _).le)
+    _ = ∫ y : Fin 2 → ℝ, slitGaussianKernel y := integral_sub_left_eq_self _ _ x
+    _ = 1 := integral_slitGaussianKernel_eq_one
+
+/-- Boundedness of `slitQoIWeight` on `slitDomain`: $|w(\mathbf{x})| \le 1$. -/
+lemma abs_slitQoIWeight_le_one (x : Fin 2 → ℝ) : |slitQoIWeight x| ≤ 1 := by
+  rw [abs_of_nonneg (slitQoIWeight_nonneg x)]
+  exact slitQoIWeight_le_one x
+
+private lemma isFiniteMeasure_restrict_slitTargetSubregion :
+    IsFiniteMeasure (volume.restrict slitTargetSubregion) := by
+  refine ⟨?_⟩
+  rw [Measure.restrict_apply_univ]
+  have hvol := volume_real_slitTargetSubregion
+  by_contra htop
+  rw [not_lt_top_iff] at htop
+  simp [Measure.real, htop] at hvol
+
+/-- Measurability of `slitQoIWeight`. -/
+lemma measurable_slitQoIWeight : Measurable slitQoIWeight := by
+  have : IsFiniteMeasure (volume.restrict slitTargetSubregion) :=
+    isFiniteMeasure_restrict_slitTargetSubregion
+  have h_comp :
+      StronglyMeasurable (fun p : (Fin 2 → ℝ) × (Fin 2 → ℝ) ↦ slitGaussianKernel (p.1 - p.2)) :=
+    (continuous_slitGaussianKernel.comp (continuous_fst.sub continuous_snd)).stronglyMeasurable
+  exact (MeasureTheory.StronglyMeasurable.integral_prod_right' h_comp).measurable
+
+private lemma isFiniteMeasure_restrict_slitDomain :
+    IsFiniteMeasure (volume.restrict slitDomain) := by
+  refine ⟨?_⟩
+  rw [Measure.restrict_apply_univ]
+  have hvol := volume_real_slitDomain
+  by_contra htop
+  rw [not_lt_top_iff] at htop
+  simp [Measure.real, htop] at hvol
+
+/-- The goal-oriented linear quantity of interest functional of Eq. (18):
+$Q(u) = \int_{\mathcal{D}} u(\mathbf{x})\,
+(\mathbbm{1}_{[0.25, 0.5] \times [-0.5, -0.25]} * \varphi)(\mathbf{x})\,\mathrm{d}\mathbf{x}$
+as a bounded linear functional on $L^2(\mathcal{D})$. -/
+def slitQoIFunctional : Lp ℝ 2 (volume.restrict slitDomain) →L[ℝ] ℝ :=
+  LinearMap.mkContinuous
+    { toFun := fun u ↦ ∫ x in slitDomain, (u : (Fin 2 → ℝ) → ℝ) x * slitQoIWeight x
+      map_add' := fun u v ↦ by
+        have : IsFiniteMeasure (volume.restrict slitDomain) :=
+          isFiniteMeasure_restrict_slitDomain
+        have hw_mem : MemLp slitQoIWeight 2 (volume.restrict slitDomain) :=
+          MemLp.of_bound measurable_slitQoIWeight.aestronglyMeasurable 1
+            (ae_of_all _ abs_slitQoIWeight_le_one)
+        have hu : Integrable (fun x ↦ (u : (Fin 2 → ℝ) → ℝ) x * slitQoIWeight x)
+            (volume.restrict slitDomain) :=
+          ((Lp.memLp u).norm.integrable_mul hw_mem.norm).mono'
+            ((Lp.aestronglyMeasurable u).mul hw_mem.aestronglyMeasurable)
+            (ae_of_all _ fun x ↦ by
+              rw [Real.norm_eq_abs, abs_mul]; exact le_rfl)
+        have hv : Integrable (fun x ↦ (v : (Fin 2 → ℝ) → ℝ) x * slitQoIWeight x)
+            (volume.restrict slitDomain) :=
+          ((Lp.memLp v).norm.integrable_mul hw_mem.norm).mono'
+            ((Lp.aestronglyMeasurable v).mul hw_mem.aestronglyMeasurable)
+            (ae_of_all _ fun x ↦ by
+              rw [Real.norm_eq_abs, abs_mul]; exact le_rfl)
+        rw [← integral_add hu hv]
+        refine integral_congr_ae ?_
+        filter_upwards [Lp.coeFn_add u v] with x hx
+        rw [hx, Pi.add_apply, add_mul]
+      map_smul' := fun c u ↦ by
+        simp only [RingHom.id_apply, smul_eq_mul, ← integral_const_mul]
+        refine integral_congr_ae ?_
+        filter_upwards [Lp.coeFn_smul c u] with x hx
+        rw [hx, Pi.smul_apply, smul_eq_mul]
+        ring }
+    (Real.sqrt 2)
+    fun u ↦ by
+      simp only [LinearMap.coe_mk, AddHom.coe_mk]
+      have : IsFiniteMeasure (volume.restrict slitDomain) :=
+        isFiniteMeasure_restrict_slitDomain
+      have hw_mem : MemLp slitQoIWeight (ENNReal.ofReal 2) (volume.restrict slitDomain) :=
+        MemLp.of_bound measurable_slitQoIWeight.aestronglyMeasurable 1
+          (ae_of_all _ abs_slitQoIWeight_le_one)
+      have hu_mem :
+          MemLp (u : (Fin 2 → ℝ) → ℝ) (ENNReal.ofReal 2) (volume.restrict slitDomain) := by
+        rw [ENNReal.ofReal_ofNat]
+        exact Lp.memLp u
+      have h1 := integral_mul_norm_le_Lp_mul_Lq Real.HolderConjugate.two_two hu_mem hw_mem
+      have hnorm_u :
+          (∫ x in slitDomain, ‖(u : (Fin 2 → ℝ) → ℝ) x‖ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) = ‖u‖ := by
+        rw [Lp.norm_def]
+        have he := (Lp.memLp u).eLpNorm_eq_integral_rpow_norm (by norm_num) (by norm_num)
+        simp only [ENNReal.toReal_ofNat] at he
+        rw [he, ENNReal.toReal_ofReal (by positivity), one_div]
+      have hnorm_w :
+          (∫ x in slitDomain, ‖slitQoIWeight x‖ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) ≤ Real.sqrt 2 := by
+        have hle : (∫ x in slitDomain, ‖slitQoIWeight x‖ ^ (2 : ℝ)) ≤ 2 := by
+          calc (∫ x in slitDomain, ‖slitQoIWeight x‖ ^ (2 : ℝ))
+              ≤ ∫ _x in slitDomain, (1 : ℝ) := by
+                refine integral_mono_ae
+                  (by simpa using hw_mem.integrable_norm_rpow (by norm_num) (by norm_num))
+                  (integrable_const _) (ae_of_all _ fun x ↦ ?_)
+                dsimp only
+                rw [Real.norm_eq_abs, Real.rpow_two]
+                nlinarith [abs_nonneg (slitQoIWeight x), abs_slitQoIWeight_le_one x]
+            _ = 2 := by
+                simp only [setIntegral_const, smul_eq_mul, mul_one, volume_real_slitDomain]
+        rw [Real.sqrt_eq_rpow]
+        exact Real.rpow_le_rpow (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _)
+          hle (by norm_num)
+      calc ‖∫ x in slitDomain, (u : (Fin 2 → ℝ) → ℝ) x * slitQoIWeight x‖
+          ≤ ∫ x in slitDomain, ‖(u : (Fin 2 → ℝ) → ℝ) x * slitQoIWeight x‖ :=
+            norm_integral_le_integral_norm _
+        _ = ∫ x in slitDomain, ‖(u : (Fin 2 → ℝ) → ℝ) x‖ * ‖slitQoIWeight x‖ := by
+            refine integral_congr_ae (ae_of_all _ fun x ↦ norm_mul _ _)
+        _ ≤ (∫ x in slitDomain, ‖(u : (Fin 2 → ℝ) → ℝ) x‖ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) *
+              (∫ x in slitDomain, ‖slitQoIWeight x‖ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := h1
+        _ ≤ ‖u‖ * Real.sqrt 2 := by
+            rw [hnorm_u]
+            exact mul_le_mul_of_nonneg_left hnorm_w (norm_nonneg _)
+        _ = Real.sqrt 2 * ‖u‖ := by ring
+
+/-- Operator norm bound `‖slitQoIFunctional‖ ≤ √2` on $L^2(\mathcal{D})$. -/
+theorem norm_slitQoIFunctional_le : ‖slitQoIFunctional‖ ≤ Real.sqrt 2 :=
+  LinearMap.mkContinuous_norm_le _ (Real.sqrt_nonneg _) _
+
+end SlitQoIFunctional
+
+/-! ### Uniform vs. Adaptive Asymptotic Complexity Rates on the 2-D Slit Domain -/
+
+section SlitComplexityRates
+
+/-- Asymptotic $Q_1$-FEM convergence exponents $(\alpha_U, \beta_U, \chi_U) = (1, 2, 2)$ on
+uniform meshes for the 2-D re-entrant slit domain ($\gamma_U = 1$, $d = 2$,
+$\chi_U = \gamma_U d = 2$). -/
+def slitUniformRates : ℝ × ℝ × ℝ := (1, 2, 2)
+
+/-- Asymptotic $Q_1$-FEM convergence exponents $(\alpha_A, \beta_A, \chi_A) = (1, 2, 1)$ on
+goal-oriented $h$-adaptive meshes for the 2-D slit domain ($\gamma_A = 1/2$, $d = 2$,
+$\chi_A = \gamma_A d = 1$). -/
+def slitAdaptiveRates : ℝ × ℝ × ℝ := (1, 2, 1)
+
+/-- **MLMC Asymptotic Rate Advantage of Adaptive Meshes on the 2-D Slit Benchmark**
+(Section 3.1, Eq. (177)): uniform meshes lie in the borderline regime $\beta_U = \chi_U = 2$ with
+complexity $\mathcal{O}(\mathrm{TOL}^{-2}(\log \mathrm{TOL}^{-1})^2)$, whereas goal-oriented
+adaptive meshes lie in the optimal regime $\beta_A = 2 > 1 = \chi_A$ with complexity
+$\mathcal{O}(\mathrm{TOL}^{-2})$, removing the squared logarithmic factor. -/
+theorem slitAdaptive_beats_slitUniform_mlmc :
+    let (αU, βU, χU) := slitUniformRates
+    let (αA, βA, χA) := slitAdaptiveRates
+    ((1 / 2 : ℝ) * min βU χU ≤ αU ∧ βU = χU ∧ -2 * (1 + (χU - βU) / (2 * αU)) = -2) ∧
+    ((1 / 2 : ℝ) * min βA χA ≤ αA ∧ χA < βA) := by
+  dsimp [slitUniformRates, slitAdaptiveRates]
+  norm_num
+
+/-- **MLQMC Rate Advantage of Adaptive Meshes at Pre-Asymptotic Slope $\lambda = 1.6$**
+(Section 5.2, $\lambda = 8/5$): uniform meshes satisfy $\beta_U < \lambda \chi_U$ with MLQMC
+complexity exponent $-2/\lambda - (\lambda\chi_U - \beta_U)/(\alpha_U \lambda) = -2$
+($\mathcal{O}(\mathrm{TOL}^{-2})$), whereas adaptive meshes lie in the optimal regime
+$\lambda \chi_A < \beta_A$ with MLQMC complexity exponent $-2/\lambda = -5/4$
+($\mathcal{O}(\mathrm{TOL}^{-1.25})$). -/
+theorem slitAdaptive_beats_slitUniform_mlqmc :
+    let (αU, βU, χU) := slitUniformRates
+    let (_αA, βA, χA) := slitAdaptiveRates
+    (βU < (8 / 5 : ℝ) * χU ∧
+      -2 / (8 / 5 : ℝ) - ((8 / 5 : ℝ) * χU - βU) / (αU * (8 / 5 : ℝ)) = -2) ∧
+    ((8 / 5 : ℝ) * χA < βA ∧ -2 / (8 / 5 : ℝ) = -5 / 4 ∧ (-2 : ℝ) < -5 / 4) := by
+  dsimp [slitUniformRates, slitAdaptiveRates]
+  norm_num
+
+/-- **Asymptotic MLQMC Rate Advantage on the 2-D Slit Benchmark**
+(Section 3.3, Eqs. (323), (331), and Table 1): for every $\epsilon \in (0, 1)$ with RQMC rate
+$\lambda = 2 - \epsilon$, uniform meshes lie in the work-dominated regime $\beta_U < \lambda \chi_U$
+with complexity exponent $-2/\lambda - (\lambda\chi_U - \beta_U)/(\alpha_U \lambda) = -2$
+($\mathcal{O}(\mathrm{TOL}^{-2})$), whereas goal-oriented adaptive meshes lie in the optimal
+regime $\lambda \chi_A < \beta_A$ with complexity exponent $-2/(2 - \epsilon) > -2$
+($\mathcal{O}(\mathrm{TOL}^{-2/(2-\epsilon)})$). -/
+theorem slitAdaptive_beats_slitUniform_mlqmc_asymptotic {ε : ℝ}
+    (hε0 : 0 < ε) (hε1 : ε < 1) :
+    let (αU, βU, χU) := slitUniformRates
+    let (_αA, βA, χA) := slitAdaptiveRates
+    let lam : ℝ := 2 - ε
+    (βU < lam * χU ∧ -2 / lam - (lam * χU - βU) / (αU * lam) = -2) ∧
+    (lam * χA < βA ∧ (-2 : ℝ) < -2 / lam) := by
+  dsimp [slitUniformRates, slitAdaptiveRates]
+  have hlam_pos : 0 < 2 - ε := by linarith
+  refine ⟨⟨by linarith, ?_⟩, ⟨by linarith, ?_⟩⟩
+  · field_simp [hlam_pos.ne']
+    ring
+  · rw [lt_div_iff₀ hlam_pos]
+    linarith
+
+end SlitComplexityRates
+
+end Papers.arxiv_2508_02925

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2502.07040"
+  description: "Lean 4 formalization of \"High-order BUG dynamical low-rank integrators based on explicit Runge--Kutta methods\" (arXiv:2502.07040v7)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "High-order BUG dynamical low-rank integrators based on explicit Runge--Kutta methods"
+    authors:
+      - "Fabio Nobile"
+      - "Sébastien Riffaud"
+    id: "https://arxiv.org/abs/2502.07040"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2502.07040"
+    source_category: "arxiv"
+    arxiv: "2502.07040"
+    arxiv_version: "v7"
+    updated_date: "2026-07-21"
+    venue: "arXiv math.NA (2026)"
+    note: "source_tarball_sha256=af717090ca7ded64193d109afa1338157e1b81e9e865fc0aa131f429239ceea2"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)."

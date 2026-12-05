@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.15912"
+  description: "Lean 4 formalization of \"Borel 1 type mappings and the respective equi-families\" (arXiv:2512.15912)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Borel 1 type mappings and the respective equi-families"
+    authors:
+      - "Marek Balcerzak"
+      - "Ľubica Holá"
+      - "Olena Karlova"
+      - "Piotr Szuca"
+    id: "https://arxiv.org/abs/2512.15912"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.15912"
+    source_category: "arxiv"
+    arxiv: "2512.15912"
+    arxiv_version: "v3"
+    updated_date: "2026-03-25"
+    venue: "arXiv math.GN (2026)"
+    note: "source_tarball_sha256=f5fcf3e8b5058894dda0af12249d4d4c0cf0efe5784d215d7ce8245b87b74392"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

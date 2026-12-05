@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.23573"
+  description: "Lean 4 formalization of \"An Erdős--Szekeres type result for words with repeats\" (arXiv:2510.23573)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An Erdős--Szekeres type result for words with repeats"
+    authors:
+      - "Kyle Celano"
+      - "Abigail Ollson"
+      - "Niraj Velankar"
+      - "Jun Yan"
+    id: "https://arxiv.org/abs/2510.23573"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.23573"
+    source_category: "arxiv"
+    arxiv: "2510.23573"
+    submitted_date: "2026-05-19"
+    updated_date: "2026-05-27"
+    doi: "10.46298/dmtcs.16801"
+    venue: "Discrete Mathematics & Theoretical Computer Science, vol. 28:1, Permutation Patterns 2025, Special issues (May 20, 2026) dmtcs:16801"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,94 @@
+# Ricci Solitons on a Family of Three-Dimensional Lorentzian Walker Manifolds
+
+Lean 4 formalization of A. Diatta, M. Ciss, and A. S. Diallo, *"Ricci Solitons on a family of three dimensional Lorentzian Walker manifolds"* (`arXiv:2508.10217`, submitted 2025-08-13), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Source & Attribution
+
+- **Title**: *Ricci Solitons on a family of three dimensional Lorentzian Walker manifolds*
+- **Author(s)**: A. Diatta, M. Ciss, A. S. Diallo
+- **Copyright**: Copyright © 2025 A. Diatta, M. Ciss, A. S. Diallo (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2508.10217 (`arXiv:2508.10217`); arXiv math.DG (2025-08-13)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Summary
+
+This formalization covers the entire compiled content of `arXiv:2508.10217` (Sections 1–3) on open coordinate subsets $U \subseteq \mathbb{R}^3$ (`EuclideanSpace ℝ (Fin 3)`), verified unconditionally under standard Lean axioms:
+
+1. **Walker Metrics (`eq2.1`)**: Constructs the smooth nondegenerate metric $g_f$ with matrix $\begin{pmatrix} 0 & 0 & 1 \\ 0 & \varepsilon & 0 \\ 1 & 0 & f(t,x,y) \end{pmatrix}$ ($\varepsilon^2 = 1$), proves Lorentzian signature $(2, 1)$ when $\varepsilon = 1$ (and signature $(1, 2)$ when $\varepsilon = -1$), and shows $\partial_t$ is everywhere lightlike.
+2. **Levi-Civita Connection (`eq2.2`), Curvature (`eq2.3`), Ricci Tensor (`eq2.4`), and Einstein Characterization**: Computes the Christoffel symbols and all coordinate covariant derivatives of the Levi-Civita connection (including parallel nullity of $\partial_t$ in the strict Walker case $\partial_t f = 0$), establishes the repaired $(1,3)$ and $(0,4)$ Riemann curvature components, proves flatness holds if and only if $f_{tt} = f_{tx} = f_{xx} = 0$, verifies all Ricci tensor components $\rho_{ij}$ and scalar curvature $R = f_{tt}$, and proves that $(U, g_f)$ is Einstein if and only if it is Ricci-flat.
+3. **Ricci Soliton PDE System (`eq3.1`, `eq3.2`, `(C1)`–`(C6)`)**: Formalizes pseudo-Riemannian Ricci solitons $\mathcal{L}_X g + \rho = \lambda g$, shrinking/steady/expanding regimes, non-trivial (non-Einstein) solitons, and gradient solitons (bridged to `PaperLib.Geometry.PseudoRiemannian.Soliton` and `TauCeti.Manifold.lorentzGrad`); derives all coordinate Lie-derivative components of $g_f$ and proves exact equivalence between the Ricci soliton equation and the repaired coordinate PDE system `(C1)`–`(C6)`.
+4. **Reduced Potential System & Repaired Theorem 3.1 (`eq3.3`)**: Establishes sufficiency of the reduced system for $(H, K, N)$ on arbitrary open subsets $U \subseteq \mathbb{R}^3$, full equivalence on open coordinate boxes $(t_0, t_1) \times (x_0, x_1) \times (y_0, y_1)$, and the explicit polynomial-in-$y$ specialization for $f(t,x,y) = a(t,x) y^2 + b(t,x) y + d(t,x)$.
+5. **Corollaries 3.2–3.4 (`eq3.7`, `eq3.8`, `eq3.12`) & Non-Trivial Lorentzian Solitons**: Proves sharp equivalences on open coordinate boxes for $x$-independent defining functions $f(t,y)$, flat Walker manifolds $f(y) = \alpha y^2 + \beta y + \gamma$, and strict Walker manifolds $f(x,y) = a(x) y^2 + b(x) y + d(x)$, and constructs explicit non-Einstein shrinking ($\lambda > 0$), steady ($\lambda = 0$), and expanding ($\lambda < 0$) Ricci solitons on 3D Lorentzian Walker manifolds (including both strict and non-strict examples).
+
+Several formulas in Sections 2 and 3 of `arXiv:2508.10217` contain sign or coefficient discrepancies relative to the underlying differential-geometric definitions; these are documented with machine-checked counterexamples and repaired statements in [Formalization Notes](#formalization-notes).
+
+## Section-to-Module Mapping
+
+| Source Section / Result | Lean Module | Key Declarations (`Papers.arxiv_2508_10217.*`) |
+| :--- | :--- | :--- |
+| Preliminaries: coordinates `(t, x, y)`, partial derivatives, open boxes | [`Coords.lean`](Papers/arxiv_2508_10217/Coords.lean) | `E3`, `I3`, `mkWalkerPt`, `partialT`, `partialX`, `partialY`, `partialCoord_comm`, `walkerBox3`, `eq_sliceT_of_partialT_eq_zero`, `eq_sliceX_of_partialX_eq_zero`, `eq_affineX_of_partialX_eq_const` |
+| Section 2, `eq2.1` | [`Metric.lean`](Papers/arxiv_2508_10217/Metric.lean) | `walkerBilinCLM`, `walkerMatrix`, `walkerInvMatrix`, `walkerMetric`, `walkerMetric_isLorentzian`, `walkerMetric_signature_neg`, `walkerMetric_isLightlike_dt` |
+| Section 2, `eq2.2` & strict Walker | [`Connection.lean`](Papers/arxiv_2508_10217/Connection.lean) | `walkerCoordVec`, `walkerField`, `walkerFrameVec`, `walkerChristoffelCLM`, `leviCivitaConnection_walkerField`, `leviCivitaConnection_dt_dy`, `leviCivitaConnection_dx_dy`, `leviCivitaConnection_dy_dy`, `leviCivitaConnection_dt_eq_zero_of_partialT_eq_zero`, `leviCivitaConnection_dt_eq_zero_iff` |
+| Section 2, `eq2.3`, `eq2.4` | [`Curvature.lean`](Papers/arxiv_2508_10217/Curvature.lean) | `curvatureTensor_dt_dy_dt`..`dx_dy_dy`, `curvature04_dt_dy_dy_dt`..`dx_dy_dy_dy`, `curvatureTensor_eq_zero_iff`, `ricciTensor_dt_dy`, `ricciTensor_dx_dy`, `ricciTensor_dy_dy`, `isEinstein_walkerMetric_iff`, `isEinstein_const_walkerMetric_iff`, `scalarCurvature_walkerMetric` |
+| Section 3, `eq3.1`, `eq3.2`, `(C1)`–`(C6)` | [`RicciSoliton.lean`](Papers/arxiv_2508_10217/RicciSoliton.lean) | `IsEinsteinMetric`, `IsPseudoRicciSoliton`, `IsNontrivialPseudoRicciSoliton`, `IsGradientPseudoRicciSoliton`, `isShrinkingSoliton_iff_horizon`, `isPseudoRicciSoliton_iff_isEtaRicciSoliton`, `isGradientPseudoRicciSoliton_iff_isGradientEtaRicciSoliton`, `lorentzGrad_walkerMetric`, `isEinsteinMetric_walkerMetric_iff`, `lieDerivMetric_walkerField_dt_dt`..`dy_dy`, `IsWalkerSolitonPDE`, `isPseudoRicciSoliton_walkerField_iff` |
+| Section 3, Theorem 3.1 (`eq3.3`) | [`SolitonReduction.lean`](Papers/arxiv_2508_10217/SolitonReduction.lean) | `walkerSolitonA`, `walkerSolitonB`, `walkerSolitonC`, `IsWalkerReducedSolitonSystem`, `isPseudoRicciSoliton_of_isWalkerReducedSolitonSystem`, `isPseudoRicciSoliton_walkerBox3_iff`, `isWalkerReducedSolitonSystem_quadY_iff`, `isPseudoRicciSoliton_quadY_walkerBox3_iff` |
+| Section 3, Corollaries 3.2–3.4 (`eq3.7`, `eq3.8`, `eq3.12`) & Abstract | [`SolitonCorollaries.lean`](Papers/arxiv_2508_10217/SolitonCorollaries.lean) | `IsWalkerReducedSolitonSystemIndepX`, `isPseudoRicciSoliton_indepX_quadY_walkerBox3_iff`, `IsFlatWalkerReducedSolitonSystem`, `isPseudoRicciSoliton_flat_quadY_walkerBox3_iff`, `IsStrictWalkerReducedSolitonSystem`, `isPseudoRicciSoliton_strict_quadY_walkerBox3_iff`, `exists_nontrivial_lorentzian_walker_ricciSoliton`, `exists_nontrivial_lorentzian_walker_shrinking_soliton`, `exists_nontrivial_lorentzian_walker_steady_soliton`, `exists_nontrivial_lorentzian_walker_expanding_soliton`, `exists_nontrivial_nonstrict_lorentzian_walker_shrinking_soliton` |
+| Statement-discrepancy counterexamples | [`ErrataWitnesses.lean`](Papers/arxiv_2508_10217/ErrataWitnesses.lean) | `erratum_eq2_3_dt_dy_dt_counterexample`, `erratum_eq2_3_dt_dy_dy_skew_counterexample`, `erratum_c6_counterexample`, `erratum_thm3_1_counterexample`, `erratum_thm3_1_sufficiency_counterexample`, `erratum_cor3_3_counterexample`, `erratum_cor3_3_sufficiency_counterexample`, `erratum_cor3_4_counterexample` |
+| Root umbrella export | [`../arxiv-2508.10217.lean`](Papers/arxiv_2508_10217/) | Re-exports all modules above |
+
+## Formalization Notes
+
+All items below refer to the compiled LaTeX source `DiattaCissDiallo.tex` of A. Diatta, M. Ciss, and A. S. Diallo, *"Ricci Solitons on a family of three dimensional Lorentzian Walker manifolds"* (`arXiv:2508.10217`, submitted 2025-08-13). Each discrepancy is accompanied by a machine-checked counterexample on the 3-dimensional Lorentzian Walker manifold $U = (-1, 1)^3$ with $\varepsilon = 1$ in [`ErrataWitnesses.lean`](Papers/arxiv_2508_10217/ErrataWitnesses.lean) and a repaired statement in the main formalization modules.
+
+### 1. Curvature Tensor Components in Equation `(2.3)`
+
+- **Source location**: Section 2, equation `\label{eq2.3}` (`DiattaCissDiallo.tex`, lines 144–158).
+- **Discrepancy**: Equation `(2.3)` defines the Riemann curvature tensor by
+  $$\mathcal{R}(\partial_i, \partial_j)\partial_k = ([\nabla_{\partial_i}, \nabla_{\partial_j}] - \nabla_{[\partial_i, \partial_j]})\partial_k$$
+  and derives its components from the Levi-Civita connection `(2.2)`. Under this convention and `(2.2)`, all six listed components carry the opposite overall sign, and the $\partial_y$-coefficients of $R(\partial_t, \partial_y)\partial_y$ and $R(\partial_x, \partial_y)\partial_y$ contain an extraneous factor of $f$:
+  $$\begin{aligned}
+  R(\partial_t, \partial_y)\partial_t &= \tfrac{1}{2} f_{tt} \partial_t, &
+  R(\partial_t, \partial_y)\partial_x &= \tfrac{1}{2} f_{tx} \partial_t, \\
+  R(\partial_x, \partial_y)\partial_t &= \tfrac{1}{2} f_{tx} \partial_t, &
+  R(\partial_x, \partial_y)\partial_x &= \tfrac{1}{2} f_{xx} \partial_t, \\
+  R(\partial_t, \partial_y)\partial_y &= \tfrac{1}{2} f f_{tt} \partial_t - \tfrac{1}{2\varepsilon} f_{tx} \partial_x - \tfrac{1}{2} f_{tt} \partial_y, &
+  R(\partial_x, \partial_y)\partial_y &= \tfrac{1}{2} f f_{tx} \partial_t - \tfrac{1}{2\varepsilon} f_{xx} \partial_x - \tfrac{1}{2} f_{tx} \partial_y.
+  \end{aligned}$$
+  With the printed $+\tfrac{1}{2} f f_{tt} \partial_y$ term, $g_f(R(\partial_t, \partial_y)\partial_y, \partial_y) = \tfrac{1}{2} f(f - 1) f_{tt} \neq 0$ whenever $f \notin \{0, 1\}$ and $f_{tt} \neq 0$, violating skew-symmetry of the $(0,4)$-curvature tensor in its last two arguments. Contracting the repaired formulas produces the Ricci tensor `(2.4)` identically.
+- **Counterexamples**: `erratum_eq2_3_dt_dy_dt_counterexample` and `erratum_eq2_3_dt_dy_dy_skew_counterexample` in [`ErrataWitnesses.lean`](Papers/arxiv_2508_10217/ErrataWitnesses.lean) (using $f(t,x,y) = t^2 + x^2$ at $p = (\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2})$).
+- **Repaired declarations**: `curvatureTensor_dt_dy_dt`, `curvatureTensor_dt_dy_dx`, `curvatureTensor_dt_dy_dy`, `curvatureTensor_dx_dy_dt`, `curvatureTensor_dx_dy_dx`, `curvatureTensor_dx_dy_dy`, and `curvature04_dt_dy_dy_dt` through `curvature04_dx_dy_dy_dy` in [`Curvature.lean`](Papers/arxiv_2508_10217/Curvature.lean).
+
+### 2. Coefficient of $A_y$ in Condition `(C6)` (and `(C'6)`, `(C''6)`)
+
+- **Source location**: Section 3, condition `(C6)` in the proof of Theorem 3.1 (`DiattaCissDiallo.tex`, line 255), condition `(C'6)` in the proof of Corollary 3.2 (line 343), and condition `(C''6)` in the proof of Corollary 3.3 (line 403).
+- **Discrepancy**: Equation `(3.2)` gives $(\mathcal{L}_X g_f)(\partial_y, \partial_y) = X(f) + 2 f C_y + 2 A_y = X(f) + 2(f C_y + A_y)$. In `(C6)` (and `(C'6)`, `(C''6)`), the factor $2$ is applied twice to $A_y$, writing $X(f) + 2(f C_y + 2 A_y) + \rho_{yy} = \lambda f$ instead of $X(f) + 2(f C_y + A_y) + \rho_{yy} = \lambda f$.
+- **Counterexample**: `erratum_c6_counterexample` in [`ErrataWitnesses.lean`](Papers/arxiv_2508_10217/ErrataWitnesses.lean) (for $f = 1$, $\varepsilon = 1$, $\lambda = 2$, and $X = (2t + y)\partial_t + x\partial_x$, which is a genuine Ricci soliton, the printed left-hand side of `(C6)` evaluates to $4 \neq 2 = \lambda f$).
+- **Repaired declarations**: `IsWalkerSolitonPDE` and `isPseudoRicciSoliton_walkerField_iff` in [`RicciSoliton.lean`](Papers/arxiv_2508_10217/RicciSoliton.lean).
+
+### 3. Integrated Potential $A$ and Reduced Equations in Theorem 3.1 (`eq3.3`)
+
+- **Source location**: Section 3, Theorem 3.1 and equation `\label{eq3.3}` (`DiattaCissDiallo.tex`, lines 214–241 and 269–298).
+- **Discrepancy**:
+  1. Integrating `(C3)` $A_t + C_y + \tfrac{1}{2} f_{tt} = \lambda$ with $C(t,x,y) = -\varepsilon H_t(t,y) x + K(y)$ (where `(C1)` forces $H_{tt}(t,y) = 0$ and $K_t = 0$) gives
+     $$A(t,x,y) = (\lambda - K_y(y)) t + \varepsilon H_y(t,y) x - \tfrac{1}{2} f_t(t,x,y) + N(x,y).$$
+     Equation `(3.3)` omits the factor $x$ on $\varepsilon H_y$, replaces $-\tfrac{1}{2} f_t(t,x,y)$ by $-\tfrac{1}{2} a_t(t) y^2$ (dropping $-\tfrac{1}{2} b_t y - \tfrac{1}{2} d_t$ and the $x$-dependence of $a, b, d$), and suppresses the $t$-argument in $H_t$ and $H_y$ (and writes $E$ instead of $N$ on line 226).
+  2. Substituting $A, B, C$ into `(C5)` $\varepsilon B_y + f C_x + A_x + \tfrac{1}{2} f_{tx} = 0$ cancels $\pm \tfrac{1}{2} f_{tx}$ and combines the two $\varepsilon H_y$ terms into $2\varepsilon H_y(t,y) - \varepsilon f H_t(t,y) + N_x(x,y) = 0$, whereas the printed equation retains $+\tfrac{1}{2}(a_{tx} y^2 + b_{tx} y + d_{tx})$ and writes $\varepsilon H_y$ instead of $2\varepsilon H_y$.
+  3. Substituting into the corrected `(C6)` gives $-\lambda f$ (rather than $+\lambda f$), includes $B f_x$, and has $2 A_y$ (rather than $4 A_y$).
+- **Counterexamples**: `erratum_thm3_1_counterexample` (for $f = 0$, $\varepsilon = 1$, $\lambda = 0$, $H(t,y) = y$, $K = 0$, $N(x,y) = -2x$, the repaired $A(t,x,y) = -x$ gives a genuine Ricci soliton whereas $A_{\mathrm{paper}}(t,x,y) = 1 - 2x$ does not) and `erratum_thm3_1_sufficiency_counterexample` (for $f = 1$, $\varepsilon = 1$, $\lambda = 2$, $H = 0$, $K = 0$, $N(x,y) = -\tfrac{1}{2} y$, the printed reduced equations of Theorem 3.1, Corollary 3.2, and Corollary 3.4 all hold identically, yet $X = (2t - \tfrac{1}{2} y)\partial_t + x\partial_x$ is not a Ricci soliton) in [`ErrataWitnesses.lean`](Papers/arxiv_2508_10217/ErrataWitnesses.lean).
+- **Repaired declarations**: `walkerSolitonA`, `IsWalkerReducedSolitonSystem`, `isPseudoRicciSoliton_of_isWalkerReducedSolitonSystem`, `isPseudoRicciSoliton_walkerBox3_iff`, `isWalkerReducedSolitonSystem_quadY_iff`, and `isPseudoRicciSoliton_quadY_walkerBox3_iff` in [`SolitonReduction.lean`](Papers/arxiv_2508_10217/SolitonReduction.lean).
+
+### 4. Component $A$, Omitted $\varepsilon$, and Sign of $\lambda$ in Corollary 3.3 (`eq3.8`)
+
+- **Source location**: Section 3, Corollary 3.3 and equation `\label{eq3.8}` (`DiattaCissDiallo.tex`, lines 370–391 and 444).
+- **Discrepancy**: For a flat 3D Walker metric with $f(y) = \alpha y^2 + \beta y + \gamma$, the proof derives $H_{yt} = 0$ and $A(t,x,y) = \varepsilon H_y(y) x + (\lambda - K_y(y)) t + F(x,y)$ (equation `(3.11)`, lines 421 and 438). However, the statement in `(3.8)` (line 377) omits $\varepsilon H_y(y) x$ and fixes the $t$-coefficient to $\tfrac{\lambda}{2} t$ (replacing $(\lambda - K_y(y)) t$ and adding $-\tfrac{\beta}{2}(\tfrac{\lambda}{4} y + \delta) y$), the first condition (lines 384 and 444) writes $2 H_y(y)$ instead of $2 \varepsilon H_y(y)$, and line 389 writes $+ \lambda$ instead of $- \lambda$ in $f(2 K_y(y) - \lambda)$.
+- **Counterexamples**: `erratum_cor3_3_counterexample` (necessity: on the flat Walker manifold $f(y) = 0$ with $\varepsilon = 1$ and $\lambda = 4$, $X = 3t\partial_t + 2x\partial_x + y\partial_y$ is a genuine Ricci soliton whose $A$-component has $t$-slope $3 \neq \lambda / 2 = 2$ and thus cannot be written in the form `(3.8)` for any $\delta \in \mathbb{R}$ and smooth $F(x,y)$) and `erratum_cor3_3_sufficiency_counterexample` (sufficiency: on $f(y) = 1$ with $\varepsilon = 1$, $\lambda = 2$, $H = 0$, $K = 0$, $F(x,y) = -y$, both printed conditions of Corollary 3.3 hold identically, yet $X = (t - y)\partial_t + x\partial_x$ from `(3.8)` is not a Ricci soliton) in [`ErrataWitnesses.lean`](Papers/arxiv_2508_10217/ErrataWitnesses.lean).
+- **Repaired declarations**: `walkerFlatSolitonA`, `IsFlatWalkerReducedSolitonSystem`, `isWalkerReducedSolitonSystem_flat_iff`, and `isPseudoRicciSoliton_flat_quadY_walkerBox3_iff` in [`SolitonCorollaries.lean`](Papers/arxiv_2508_10217/SolitonCorollaries.lean).
+
+### 5. Missing $B f_x$ Term and Coefficients in Corollaries 3.2 and 3.4 (`eq3.7`, `eq3.12`)
+
+- **Source location**: Section 3, Corollary 3.2 (`\label{eq3.7}`, lines 305–330) and Corollary 3.4 (`\label{eq3.12}`, lines 465–487) in `DiattaCissDiallo.tex`.
+- **Discrepancy**: Corollary 3.2 inherits from Theorem 3.1 the missing $x$ on $\varepsilon H_y$ and truncated $-\tfrac{1}{2} a_t y^2$ term in $A$, the factor $\varepsilon H_y$ instead of $2 \varepsilon H_y$ in `(C'5)`, and the sign $+\lambda$ and factor $4$ in `(C'6)`. For a strict 3D Walker metric $f(x,y) = a(x) y^2 + b(x) y + d(x)$, Corollary 3.4 inherits the missing $x$ on $\varepsilon H_y$ in $A$, the missing factor $2$ on $\varepsilon H_y$ in `(C5)`, the sign $+ \lambda$ instead of $- \lambda$, and the factor $4$ instead of $2$ in `(C6)`, and additionally omits the $B f_x = (\tfrac{\lambda}{2} x + H(t,y)) f_x$ directional-derivative term from $X(f)$ in `(C6)` (lines 482–485).
+- **Counterexamples**: `erratum_cor3_4_counterexample` (on the strict Walker manifold $f(x,y) = x^2$ with $\varepsilon = 1$ and $\lambda = 2$, the genuine non-Einstein Ricci soliton given by $H = 0, K = 0, N(x,y) = \tfrac{1}{2} y$ evaluates the printed second condition of Corollary 3.4 to $2 x^2 + 1 \neq 0$) and `erratum_thm3_1_sufficiency_counterexample` (covering both Corollary 3.2 and Corollary 3.4) in [`ErrataWitnesses.lean`](Papers/arxiv_2508_10217/ErrataWitnesses.lean).
+- **Repaired declarations**: `IsStrictWalkerReducedSolitonSystem`, `isWalkerReducedSolitonSystem_strict_iff`, `isPseudoRicciSoliton_strict_quadY_walkerBox3_iff` (and `IsWalkerReducedSolitonSystemIndepX`, `isPseudoRicciSoliton_indepX_quadY_walkerBox3_iff` for Corollary 3.2) in [`SolitonCorollaries.lean`](Papers/arxiv_2508_10217/SolitonCorollaries.lean).

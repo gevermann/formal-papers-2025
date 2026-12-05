@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.07268"
+  description: "Lean 4 formalization of \"CNFs and DNFs with Exactly $k$ Solutions\" (arXiv:2506.07268)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "CNFs and DNFs with Exactly $k$ Solutions"
+    authors:
+      - "L. Sunil Chandran"
+      - "Rishikesh Gajjala"
+      - "Kuldeep S. Meel"
+    id: "https://arxiv.org/abs/2506.07268"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.07268"
+    source_category: "arxiv"
+    arxiv: "2506.07268"
+    arxiv_version: "v1"
+    submitted_date: "2025-06-08"
+    updated_date: "2026-05-08"
+    doi: "10.4230/LIPIcs.SAT.2025.9"
+    note: "source_tarball_sha256=a0f5dc45134fb27d64794ac0e52355ffdb7a1e236356bc7cac8b159dd9710f37"
+
+classification:
+  arxiv:
+    - "cs.DM"
+    - "cs.DS"
+    - "cs.LO"
+    - "math.CO"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Remark 4.10 converse restricted to i >= 1 (see README.md ## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

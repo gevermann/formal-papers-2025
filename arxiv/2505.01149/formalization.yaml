@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.01149"
+  description: "Lean 4 formalization of \"Spatial modeling of forest-savanna bistability: Impacts of fire dynamics and timescale separation\" (arXiv:2505.01149)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Spatial modeling of forest-savanna bistability: Impacts of fire dynamics and timescale separation"
+    authors:
+      - "Kimberly Shen"
+      - "Simon Levin"
+      - "Denis D. Patterson"
+    id: "https://arxiv.org/abs/2505.01149"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.01149"
+    source_category: "arxiv"
+    arxiv: "2505.01149"
+    arxiv_version: "v1"
+    submitted_date: "2025-05-02"
+    updated_date: "2026-10-06"
+    doi: "10.1007/s00285-026-02363-9"
+    venue: "Journal of Mathematical Biology, Vol. 92, No. 44 (2026)"
+    note: "source_tarball_sha256=0531897eff9854fde20ff24af1c614ff4be1ff75c871b2129f6497b5f5280a3c"
+
+classification:
+  arxiv:
+    - "q-bio.PE"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.19290"
+  description: "Lean 4 formalization of \"Query Efficient Structured Matrix Learning\" (arXiv:2507.19290)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Query Efficient Structured Matrix Learning"
+    authors:
+      - "Noah Amsel"
+      - "Pratyush Avi"
+      - "Tyler Chen"
+      - "Feyza Duman Keles"
+      - "Chinmay Hegde"
+      - "Cameron Musco"
+      - "Christopher Musco"
+      - "David Persson"
+    id: "https://arxiv.org/abs/2507.19290"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2507.19290"
+    source_category: "arxiv"
+    arxiv: "2507.19290"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-21"
+    updated_date: "2026-08-24"
+    venue: "Proceedings of the 39th Annual Conference on Learning Theory (COLT) 2026, PMLR 336:158-194"
+    note: "source_tarball_sha256=87f008f929dd9f9da47c8e4e35403a8eccc691216161ea9a6423ce7b181fcd79"
+
+classification:
+  arxiv:
+    - "cs.DS"
+    - "cs.LG"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.24080"
+  description: "Lean 4 formalization of \"Integrable nonlinear oscillators with polynomial invariants: construction, Poincare geometry, and an analytic stability boundary\" (arXiv:2510.24080)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Integrable nonlinear oscillators with polynomial invariants: construction, Poincare geometry, and an analytic stability boundary"
+    authors:
+      - "Johannes Hagel"
+    id: "https://arxiv.org/abs/2510.24080"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.24080"
+    source_category: "arxiv"
+    arxiv: "2510.24080"
+    arxiv_version: "v1"
+    submitted_date: "2025-10-24"
+    updated_date: "2025-10-29"
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

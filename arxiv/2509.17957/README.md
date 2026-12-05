@@ -1,0 +1,33 @@
+# On the Variational Costs of Changing Our Minds
+
+Lean 4 formalization of the motivated variational belief-updating framework and analytical results of David Hyland and Mahault Albarracin (`arXiv:2509.17957v1`).
+
+## Source & Attribution
+
+- **Title**: *On the Variational Costs of Changing Our Minds*
+- **Author(s)**: David Hyland, Mahault Albarracin
+- **Copyright**: Copyright © 2025 David Hyland, Mahault Albarracin (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2509.17957 (`arXiv:2509.17957v1`); arXiv cs.AI (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All definitions, lemmas, and theorems in `Papers/arxiv_2509_17957/` are formalized in `namespace Papers.arxiv_2509_17957` on canonical discrete probability and information-theoretic carriers (`ProbabilityTheory.IsProbDist`, `ProbabilityTheory.binaryPrior`, `InformationTheory.discreteKLDiv`, `InformationTheory.pmfShannonEntropyReal`, and `Finset.softmax`/`Finset.logSumExp`) and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
+
+The formalization covers all analytical definitions, equations, and mathematical derivations in Section 3, Section 4, and Appendix A of `arXiv:2509.17957v1`:
+- Equivalence of the accuracy-complexity and energy-entropy decompositions of variational free energy (`Eqs. 1–2`), expected free energy (`Eq. 3`), the motivated variational belief-updating objective (`Eq. 4`), linear-combination belief utility (`Eq. 5`), linear affective utility (`Eq. 7`), and recovery of standard variational free energy when affective utility is constant and $\alpha = \lambda = 1$.
+- General monotone comparative statics showing that Kullback–Leibler revision cost $D_{\mathrm{KL}}[q \,\|\, p]$ is antitone in conservatism $\lambda$ and expected log-likelihood $\mathbb{E}_q[\log p(o \mid s)]$ is monotone in likelihood weight $\alpha$.
+- Appendix A's closed-form optimal variational posterior $q^\star(s)$ (`Eqs. 8–12`) for linear affective utility when $\lambda > 0$, including augmented Lagrangian stationarity, the exact variational identity $\mathcal{F}[q, o] = \lambda \log Z(o) - \lambda D_{\mathrm{KL}}[q \,\|\, q^\star]$, strict global optimality and uniqueness on the probability simplex, exact recovery of Bayes' rule under constant valence and $\alpha = \lambda > 0$, and asymptotic convergence $q^\star_\lambda \to p$ as $\lambda \to +\infty$.
+- Analytical characterizations of the three two-state (Bernoulli) regimes in Section 4: closed-form logistic sigmoid posterior and comparative statics in evidence strength, valence, and conservatism (`Section 4.1`); strict dominance versus unique threshold switching $\lambda^\star = (\mathcal{U}_A - \mathcal{U}_B)/(D_A - D_B)$ and optimal-value crossover in motivated evidence selection (`Section 4.2`); and persistent attitude polarization with convergence as $\lambda \to +\infty$ or $\alpha \to +\infty$ (`Section 4.3`).
+
+Empirical simulation plots in Section 4 (`Figures 3–7`) are not reproduced as numerical tables; instead, the exact symbolic formulas and qualitative comparative statics governing those landscapes are proved analytically.
+
+## Module Map
+
+- [`Papers/arxiv_2509_17957.lean`](Papers/arxiv_2509_17957/) — Root module re-exporting all formalization submodules.
+- [`Papers/arxiv_2509_17957/Model.lean`](Papers/arxiv_2509_17957/Model.lean) — Variational free energy decompositions, expected free energy, motivated variational objective, linear belief utility, VFE recovery, and general comparative statics.
+- [`Papers/arxiv_2509_17957/OptimalUpdate.lean`](Papers/arxiv_2509_17957/OptimalUpdate.lean) — Closed-form optimal posterior $q^\star(s)$ for linear affective utility, augmented Lagrangian stationarity, exact variational identity, global simplex optimality and uniqueness, Bayes' rule recovery, and infinite-conservatism limit.
+- [`Papers/arxiv_2509_17957/TwoStateDynamics.lean`](Papers/arxiv_2509_17957/TwoStateDynamics.lean) — Two-state Bernoulli logistic characterization, comparative statics, evidence-selection dominance vs. threshold switching, optimal-value crossover, and attitude polarization and convergence.
+- `## Formalization Notes` — Statement discrepancies and formalization notes for `arXiv:2509.17957v1`.

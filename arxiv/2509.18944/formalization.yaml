@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.18944"
+  description: "Lean 4 formalization of \"Easy estimates of Lyapunov exponents for random products of matrices\" (arXiv:2509.18944)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Easy estimates of Lyapunov exponents for random products of matrices"
+    authors:
+      - "Nadya Nabahi"
+      - "Vladimir Shpilrain"
+    id: "https://arxiv.org/abs/2509.18944"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.18944"
+    source_category: "arxiv"
+    arxiv: "2509.18944"
+    arxiv_version: "v5"
+    submitted_date: "2026-07-28"
+    updated_date: "2026-07-29"
+    note: "source_tarball_sha256=383e99acad34bd79b0e0be41a6ad2236711b74110d8d557719e3b450d7ea58a3"
+
+classification:
+  arxiv:
+    - "math.GR"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor arithmetic slips in §1 (L116) and §2.2 (L200), plus un-updated M-without-absolute-values prose remark in Example (6) (L369); see README.md ## Formalization Notes."
+
+review:
+  status: "agent-reviewed"

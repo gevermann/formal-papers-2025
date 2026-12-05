@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.05863"
+  description: "Lean 4 formalization of \"Analog and Symbolic Computation through the Koopman Framework\" (arXiv:2510.05863)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Analog and Symbolic Computation through the Koopman Framework"
+    authors:
+      - "Francesco Caravelli"
+      - "Jean-Charles Delvenne"
+    id: "https://arxiv.org/abs/2510.05863"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.05863"
+    source_category: "arxiv"
+    arxiv: "2510.05863"
+    arxiv_version: "v1"
+    submitted_date: "2025-10-07"
+    updated_date: "2026-10-15"
+    venue: "J. Phys. Complex. 7 025012 (2026)"
+    note: "source_tarball_sha256=bf46eea33ccb49a55950003a6fb78195fc784d26c4915f05601e51470941ff45"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "cs.LO"
+    - "cs.SC"
+    - "math.MP"
+    - "nlin.CG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.02579"
+  description: "Lean 4 formalization of \"Reduced-order Smith predictor for state feedback control with guaranteed stability\" (arXiv:2512.02579)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reduced-order Smith predictor for state feedback control with guaranteed stability"
+    authors:
+      - "Jesus-Pablo Toledo-Zucco"
+      - "Frédéric Gouaisbaut"
+      - "Gaetan Chapput"
+    id: "https://arxiv.org/abs/2512.02579"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.02579"
+    source_category: "arxiv"
+    arxiv: "2512.02579"
+    arxiv_version: "v1"
+    submitted_date: "2025-12-02"
+    updated_date: "2025-12-03"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.SY"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

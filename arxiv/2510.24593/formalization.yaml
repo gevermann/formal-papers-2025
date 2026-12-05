@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.24593"
+  description: "Lean 4 formalization of \"Brownian motion on spaces of discrete regular curves\" (arXiv:2510.24593)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Brownian motion on spaces of discrete regular curves"
+    authors:
+      - "Karen Habermann"
+      - "Emmanuel Hartman"
+    id: "https://arxiv.org/abs/2510.24593"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.24593"
+    source_category: "arxiv"
+    arxiv: "2510.24593"
+    arxiv_version: "v1"
+    submitted_date: "2025-10-28"
+    updated_date: "2026-04-07"
+    doi: "10.1214/26-ECP768"
+    venue: "Electronic Communications in Probability, Volume 31 (2026), Article Number 20, 1-11"
+    note: "source_tarball_sha256=31f6254f07fda7ee6b7985ba3a7de1d5a15d1b7f3c34832e687946b9cdc58810"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math.DG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

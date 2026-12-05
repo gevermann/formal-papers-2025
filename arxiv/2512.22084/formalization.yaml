@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.22084"
+  description: "Lean 4 formalization of \"A Frobenius-Optimal Projection for Enforcing Linear Conservation in Learned Dynamical Models\" (arXiv:2512.22084)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Frobenius-Optimal Projection for Enforcing Linear Conservation in Learned Dynamical Models"
+    authors:
+      - "John M. Mango"
+      - "Ronald Katende"
+    id: "https://arxiv.org/abs/2512.22084"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.22084"
+    source_category: "arxiv"
+    arxiv: "2512.22084"
+    arxiv_version: "v1"
+    submitted_date: "2025-12-26"
+    updated_date: "2025-12-29"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "cs.LG"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): Remark 2 (cond_preprint.tex, lines 282-284) states that replacing A_hat with P_C A_hat in discrete-time state-transition models x_{k+1} = A_hat x_k preserves C^T x_k, whereas C^T (P_C A_hat) = 0; formalized with counterexamples and both affine and forward-Euler discrete-time repairs."
+
+review:
+  status: "agent-reviewed"

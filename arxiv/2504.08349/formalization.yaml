@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2504.08349"
+  description: "Lean 4 formalization of \"A Proof-Theoretic Approach to the Semantics of Classical Linear Logic\" (arXiv:2504.08349)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Proof-Theoretic Approach to the Semantics of Classical Linear Logic"
+    authors:
+      - "Victor Barroso-Nascimento"
+      - "Ekaterina Piotrovskaya"
+      - "Elaine Pimentel"
+    id: "https://arxiv.org/abs/2504.08349"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.08349"
+    source_category: "arxiv"
+    arxiv: "2504.08349"
+    arxiv_version: "v7"
+    submitted_date: "2026-02-27"
+    updated_date: "2026-03-03"
+    doi: "10.46298/entics.16888"
+    venue: "Electronic Notes in Theoretical Informatics and Computer Science, Volume 5 - Proceedings of MFPS XLI (December 20, 2025) entics:16888"
+    note: "source_tarball_sha256=50bbc8cf89e78ad4b0be1fad9dae454279d52661a75a55936f75907ec5b0e876"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

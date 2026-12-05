@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.14570"
+  description: "Lean 4 formalization of \"A Note on the Constants in Inverse Trace Inequalities for Polynomials Orthogonal to Lower-Order Subspaces\" (arXiv:2512.14570)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Note on the Constants in Inverse Trace Inequalities for Polynomials Orthogonal to Lower-Order Subspaces"
+    authors:
+      - "Zhaonan Dong"
+      - "Tanvi Wadhawan"
+    id: "https://arxiv.org/abs/2512.14570"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.14570"
+    source_category: "arxiv"
+    arxiv: "2512.14570"
+    arxiv_version: "v2"
+    updated_date: "2026-07-27"
+    doi: "10.1007/s10915-026-03422-5"
+    note: "source_tarball_sha256=b6aad46222bd9526e5b6be0c031ceff3108c67b300932e29015c76f7793bc83c"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

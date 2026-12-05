@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.06419"
+  description: "Lean 4 formalization of \"Multidimensional analogues of the improved Bohr's inequality\" (arXiv:2512.06419v1)."
+  authors:
+    - "The Formal Papers contributors"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Multidimensional analogues of the improved Bohr's inequality"
+    authors:
+      - "Molla Basir Ahamed"
+      - "Sujoy Majumder"
+      - "Nabadwip Sarkar"
+      - "Ming-Sheng Liu"
+    id: "https://arxiv.org/abs/2512.06419v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.06419v1"
+    source_category: "arxiv"
+    arxiv: "2512.06419"
+    arxiv_version: "v1"
+    venue: "arXiv math.CV (2025)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

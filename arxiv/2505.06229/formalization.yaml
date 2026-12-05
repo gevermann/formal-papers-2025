@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.06229"
+  description: "Lean 4 formalization of \"Neural Network Operator-Based Fractal Approximation: Smoothness Preservation and Convergence Analysis\" (arXiv:2505.06229)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Neural Network Operator-Based Fractal Approximation: Smoothness Preservation and Convergence Analysis"
+    authors:
+      - "Aaqib Ayoub Bhat"
+      - "Asif Khan"
+      - "M. Mursaleen"
+    id: "https://arxiv.org/abs/2505.06229"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2505.06229"
+    source_category: "arxiv"
+    arxiv: "2505.06229"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-13"
+    updated_date: "2026-09-15"
+    venue: "arXiv cs.LG (2026)"
+    note: "source_tarball_sha256=a516e664dc2ed46ee09fa76c761b6b898ba93338c0c46a8bd9b6e633098f9cf9"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

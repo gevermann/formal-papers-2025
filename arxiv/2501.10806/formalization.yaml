@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.10806"
+  description: "Lean 4 formalization of \"Non-Expansive Mappings in Two-Time-Scale Stochastic Approximation: Finite-Time Analysis\" (arXiv:2501.10806v4)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Non-Expansive Mappings in Two-Time-Scale Stochastic Approximation: Finite-Time Analysis"
+    authors:
+      - "Siddharth Chandak"
+    id: "https://arxiv.org/abs/2501.10806"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.10806"
+    source_category: "arxiv"
+    arxiv: "2501.10806"
+    arxiv_version: "v4"
+    note: "source_tarball_sha256=f0dcd3c63794d0b90ce0ea6319ffffbeb7af46819267c8b402e37bac9aa513c4"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.LG"
+    - "cs.SY"
+    - "eess.SY"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

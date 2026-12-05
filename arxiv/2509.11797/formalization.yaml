@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.11797"
+  description: "Lean 4 formalization of \"Modified rational six vertex model on a rectangular lattice : new formula, homogeneous and thermodynamic limits\" (arXiv:2509.11797)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Modified rational six vertex model on a rectangular lattice : new formula, homogeneous and thermodynamic limits"
+    authors:
+      - "Matthieu Cornillault"
+      - "Samuel Belliard"
+    id: "https://arxiv.org/abs/2509.11797"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.11797"
+    source_category: "arxiv"
+    arxiv: "2509.11797"
+    arxiv_version: "v1"
+    doi: "10.21468/SciPostPhys.20.3.076"
+    venue: "SciPost Phys. 20, 076 (2026)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2507.16938"
+  description: "Lean 4 formalization of \"A parameterized block-splitting preconditioner for indefinite least squares problem\" (arXiv:2507.16938)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A parameterized block-splitting preconditioner for indefinite least squares problem"
+    authors:
+      - "Davod Khojasteh Salkuyeh"
+    id: "https://arxiv.org/abs/2507.16938"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.16938"
+    source_category: "arxiv"
+    arxiv: "2507.16938"
+    arxiv_version: "v3"
+    submitted_date: "2025-12-12"
+    updated_date: "2025-12-15"
+    note: "source_tarball_sha256=afce36b3b91d5548f9ef7554a4db23bf56e784fa5496dbd439a01b600cc6dd15"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

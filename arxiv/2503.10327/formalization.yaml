@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2503.10327"
+  description: "Lean 4 formalization of \"Structure groupoids of quiver-theoretic Yang–Baxter maps\" (arxiv:2503.10327)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Structure groupoids of quiver-theoretic Yang–Baxter maps"
+    authors:
+      - "Davide Ferri"
+      - "Youichi Shibukawa"
+    id: "arxiv:2503.10327"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2503.10327"
+    source_category: "arxiv"
+    arxiv: "2503.10327"
+    submitted_date: "2026-03-01"
+    doi: "10.1016/j.jalgebra.2025.10.045"
+    venue: "Journal of Algebra (Rank #77)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

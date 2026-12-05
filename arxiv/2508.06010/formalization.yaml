@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.06010"
+  description: "Lean 4 formalization of \"Valuation Measure of the Stock Market using Stochastic Volatility and Stock Earnings\" (arXiv:2508.06010)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Valuation Measure of the Stock Market using Stochastic Volatility and Stock Earnings"
+    authors:
+      - "Andrey Sarantsev"
+      - "Angel Piotrowski"
+      - "Ian Anderson"
+    id: "https://arxiv.org/abs/2508.06010"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.06010"
+    source_category: "arxiv"
+    arxiv: "2508.06010"
+    arxiv_version: "v2"
+    submitted_date: "2025-12-25"
+    updated_date: "2025-12-29"
+    note: "source_tarball_sha256=8ae52b9a81d11b0f13844782da03eb29d4b92ad77cfb6b44d04708fa96986d22"
+
+classification:
+  arxiv:
+    - "q-fin.RM"
+    - "math.PR"
+    - "stat.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

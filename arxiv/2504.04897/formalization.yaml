@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2504.04897"
+  description: "Lean 4 formalization of \"The Minimum Eternal Vertex Cover Problem on a Subclass of Series-Parallel Graphs\" (arxiv:2504.04897)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Minimum Eternal Vertex Cover Problem on a Subclass of Series-Parallel Graphs"
+    authors:
+      - "Tiziana Calamoneri"
+      - "Federico Corò"
+      - "Giacomo Paesani"
+    id: "arxiv:2504.04897"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2504.04897"
+    source_category: "arxiv"
+    arxiv: "2504.04897"
+    submitted_date: "2025-04-07"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.CC"
+    - "cs.DM"
+    - "cs.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

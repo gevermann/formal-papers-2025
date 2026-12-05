@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2511.10970"
+  description: "Lean 4 formalization of \"Second cohomology groups and left-symmetric algebraic structures of the generalized loop Heisenberg-Virasoro algebra\" (arXiv:2511.10970)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Second cohomology groups and left-symmetric algebraic structures of the generalized loop Heisenberg-Virasoro algebra"
+    authors:
+      - "Qingyan Ren"
+      - "Liming Tang"
+    id: "https://arxiv.org/abs/2511.10970"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2511.10970"
+    source_category: "arxiv"
+    arxiv: "2511.10970"
+    arxiv_version: "v1"
+    submitted_date: "2025-11-14"
+    updated_date: "2025-11-17"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

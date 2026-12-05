@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.27645"
+  description: "Lean 4 formalization of \"Convergence Analysis of Distributed Optimization: A Dissipativity Framework\" (arXiv:2510.27645)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Convergence Analysis of Distributed Optimization: A Dissipativity Framework"
+    authors:
+      - "Aron Karakai"
+      - "Jaap Eising"
+      - "Andrea Martinelli"
+      - "Florian Dörfler"
+    id: "https://arxiv.org/abs/2510.27645"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.27645v2"
+    source_category: "arxiv"
+    arxiv: "2510.27645"
+    arxiv_version: "v2"
+    venue: "A. Karakai, J. Eising, A. Martinelli and F. Dörfler, \"Convergence Analysis of Distributed Optimization: A Dissipativity Framework,\" 2026 European Control Conference (ECC), Reykjavík, Iceland, 2026, pp. 1552-1557"
+    note: "source_tarball_sha256=ce2a8d6074ed0193000eb6859000d34f4c9ce4819780e8b477ae61da0c289f38"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

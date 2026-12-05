@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.19491"
+  description: "Lean 4 formalization of \"Martingale Projections and Quantum Decoherence\" (arXiv:2509.19491)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Martingale Projections and Quantum Decoherence"
+    authors:
+      - "Lane P. Hughston"
+      - "Levent A. Mengütürk"
+    id: "https://arxiv.org/abs/2509.19491"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.19491"
+    source_category: "arxiv"
+    arxiv: "2509.19491"
+    arxiv_version: "v1"
+    submitted_date: "2026-02-03"
+    updated_date: "2026-02-04"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.IT"
+    - "math.IT"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Section 4 strict inequalities (Propositions 4.2, 4.3, 4.5, Corollary 4.6) hold unconditionally in non-strict form, at k=1 under unconditional R-linear independence (plus Q >= 2 for Shannon-Wiener information), and for general k >= 1 under conditional non-degeneracy / non-measurability given past history; Remark 4.7 continuous-time Ito-formula expansion for dS_t is left out of scope by the source."
+
+review:
+  status: "agent-reviewed"

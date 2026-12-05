@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.13661"
+  description: "Lean 4 formalization of \"Local Information-Theoretic Security via Euclidean Geometry\" (arXiv:2510.13661)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Local Information-Theoretic Security via Euclidean Geometry"
+    authors:
+      - "Emmanouil M. Athanasakos"
+      - "Nicholas Kalouptsidis"
+      - "Hariprasad Manjunath"
+    id: "https://arxiv.org/abs/2510.13661"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2510.13661"
+    source_category: "arxiv"
+    arxiv: "2510.13661"
+    arxiv_version: "v1"
+    submitted_date: "2026-05-13"
+    updated_date: "2026-05-14"
+    venue: "arXiv cs.IT (2026)"
+    note: "source_tarball_sha256=b277b9e0a80b87a28b26bce2f1c066484b295531062adc5ea2c62a0f6f5013e7"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "cs.CR"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

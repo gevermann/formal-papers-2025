@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.19321"
+  description: "Lean 4 formalization of \"Maximal operators of $T$ means with respect to the Vilenkin system\" (arXiv:2509.19321)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Maximal operators of $T$ means with respect to the Vilenkin system"
+    authors:
+      - "G. Tutberidze"
+    id: "https://arxiv.org/abs/2509.19321"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.19321"
+    source_category: "arxiv"
+    arxiv: "2509.19321"
+    arxiv_version: "v1"
+    submitted_date: "2025-09-12"
+    updated_date: "2025-09-25"
+    venue: "arXiv math.GM (2025)"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms only (propext, Classical.choice, Quot.sound), with zero sorrys and zero external axioms."

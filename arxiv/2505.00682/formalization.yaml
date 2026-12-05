@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2505.00682"
+  description: "Lean 4 formalization of \"Comma 2-comonad I: Eilenberg-Moore 2-category of colax coalgebras\" (arXiv:2505.00682)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Comma 2-comonad I: Eilenberg-Moore 2-category of colax coalgebras"
+    authors:
+      - "Igor Baković"
+    id: "https://arxiv.org/abs/2505.00682"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.00682"
+    source_category: "arxiv"
+    arxiv: "2505.00682"
+    arxiv_version: "v1"
+    submitted_date: "2025-05-01"
+    updated_date: "2025-05-02"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CT"
+    - "math.AT"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

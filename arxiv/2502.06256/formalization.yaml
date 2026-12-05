@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2502.06256"
+  description: "Lean 4 formalization of \"Dynamical Spreading and Memory Retention of Particle Suspensions under Power Law Potential\" (arXiv:2502.06256)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Dynamical Spreading and Memory Retention of Particle Suspensions under Power Law Potential"
+    authors:
+      - "Ido Fanto"
+      - "Yuval Rosenblum"
+      - "Ori Harel"
+      - "Matan Yah Ben Zion"
+      - "Naomi Oppenheimer"
+    id: "https://arxiv.org/abs/2502.06256"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2502.06256"
+    source_category: "arxiv"
+    arxiv: "2502.06256"
+    arxiv_version: "v3"
+    submitted_date: "2026-08-03"
+    updated_date: "2026-08-04"
+    doi: "10.1103/v1nk-pfzj"
+    venue: "I. Fanto, Y. Rosenblum, O. Harel, M. Y. Ben Zion, and N. Oppenheimer, \"Dynamical Spreading and Memory Retention of Particle Suspensions under Power Law Potential,\" Physical Review Letters, vol. 136, 248202 (2026)"
+    note: "source_tarball_sha256=9cdbc244f80b5b484586a0550e7e86500bcb66415d2124320ba305554bec2050"
+
+classification:
+  arxiv:
+    - "cond-mat.soft"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

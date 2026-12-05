@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2508.17421"
+  description: "Lean 4 formalization of \"Moving boundary problems with Ermakov symmetry reduction: nonlinear superposition principle and reciprocal transformation applications\" (arXiv:2508.17421)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Moving boundary problems with Ermakov symmetry reduction: nonlinear superposition principle and reciprocal transformation applications"
+    authors:
+      - "Colin Rogers"
+      - "Adriana C. Briozzo"
+    id: "https://arxiv.org/abs/2508.17421"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2508.17421"
+    source_category: "arxiv"
+    arxiv: "2508.17421"
+    arxiv_version: "v2"
+    submitted_date: "2025-10-10"
+    updated_date: "2025-10-22"
+    doi: "10.46298/ocnmp.16483"
+    venue: "Open Communications in Nonlinear Mathematical Physics, Volume 5 (October 13, 2025) ocnmp:16483"
+    note: "source_tarball_sha256=3c0306a646c33c9b59357edc10df3467a829bac961826968ce9705ca8be905c5"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

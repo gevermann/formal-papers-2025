@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2511.01500"
+  description: "Lean 4 formalization of \"Mean Field Control of Thermostatically Controlled Loads as Piecewise Deterministic Markov Processes\" (arXiv:2511.01500)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Mean Field Control of Thermostatically Controlled Loads as Piecewise Deterministic Markov Processes"
+    authors:
+      - "Thomas Le Corre"
+      - "Adrien Séguret"
+      - "Ana Bušić"
+    id: "https://arxiv.org/abs/2511.01500"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2511.01500"
+    source_category: "arxiv"
+    arxiv: "2511.01500"
+    arxiv_version: "v1"
+    submitted_date: "2025-11-03"
+    updated_date: "2025-11-04"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.12238"
+  description: "Lean 4 formalization of \"Transition Uncertainties in Constrained Markov Decision Models: A Robust Optimization Approach\" (arXiv:2503.12238)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Transition Uncertainties in Constrained Markov Decision Models: A Robust Optimization Approach"
+    authors:
+      - "V Varagapriya"
+    id: "https://arxiv.org/abs/2503.12238"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.12238"
+    source_category: "arxiv"
+    arxiv: "2503.12238"
+    arxiv_version: "v2"
+    submitted_date: "2025-04-14"
+    updated_date: "2025-04-15"
+    note: "source_tarball_sha256=a540651ef7c8344e29177d2a6c44f9a7ea3e2ed0ce64f13469ea7a865abb57dc"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,562 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Mohimenul Kabir, Kuldeep S Meel, "A Simple
+   and Effective ASP-Based Tool for Enumerating Minimal Hitting Sets", arXiv:2507.09194,
+   https://arxiv.org/abs/2507.09194v1, DOI: https://doi.org/10.4204/EPTCS.439.17. Original paper
+   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2507_09194.Preliminaries
+public import Mathlib.Data.Set.Card
+public import Mathlib.Logic.Equiv.Defs
+
+import Mathlib.Data.Set.Image
+
+/-!
+# Reduction of Minimal Hitting Set Enumeration to Disjunctive Answer Set Programming
+
+This module formalizes the reduction `HS2ASP` from minimal hitting set enumeration to answer-set
+enumeration of a positive, head-cycle-free disjunctive ASP program, following Kabir and Meel
+(arXiv:2507.09194). Counting, constrained/optimal hitting sets, brave/cautious reasoning, and the
+normal-program shifting translation are developed in `Papers.arxiv_2507_09194.Extensions`.
+
+## Main declarations
+
+* `hs2aspRule`, `hs2asp`, `atoms_hs2asp`: the ASP rule `g(a₁) ∨ … ∨ g(aₗ) ← ⊤` and the
+  constructed program `HS2ASP(S)` under an atom map `g : α → β`.
+* `isPositive_hs2asp`, `reduct_hs2asp`, `isHeadCycleFree_hs2asp`, `isDisjunctive_hs2asp_iff`:
+  syntactic properties of `HS2ASP(S)` (negation-free, head-cycle-free, and properly disjunctive
+  iff some set has at least two elements under injectivity on the universe).
+* `isModel_hs2asp_iff`, `isModel_hs2asp_iff_inter_setUniverse`,
+  `isModel_hs2asp_image_iff_of_subset`, `isModel_hs2asp_image_iff_of_injective`,
+  `hittingSetsEquivModels`: classical model correspondence and explicit bijection between models
+  of `HS2ASP(S)` and hitting sets of `S`.
+* `mhstoasp_part_one`, `mhstoasp_part_two`, `lemma_mhstoaspproof`, `answerSets_hs2asp_eq_image`,
+  `minimalHittingSetsEquivAnswerSets`: one-to-one correspondence between `MHS(S)` and
+  `AS(HS2ASP(S))`.
+
+## Source correspondence
+
+* Section 1 (`section/introduction.tex`): `isHeadCycleFree_hs2asp`.
+* Section 3 (`section/methods.tex`, Encoding 1 and `\label{lemma:mhstoaspproof}`):
+  `hs2aspRule`, `hs2asp`, `isPositive_hs2asp`, `isModel_hs2asp_iff`, `hittingSetsEquivModels`,
+  `mhstoasp_part_one`, `mhstoasp_part_two`, `lemma_mhstoaspproof`, `answerSets_hs2asp_eq_image`,
+  `minimalHittingSetsEquivAnswerSets`.
+
+## Formalization Notes
+
+None.
+-/
+
+public section
+
+namespace Papers.arxiv_2507_09194
+
+section ProgramConstruction
+
+variable {α β : Type*}
+
+/-- The positive disjunctive rule `g(a₁) ∨ … ∨ g(aₗ) ← ⊤` associated to a finite set `s` under
+atom map `g : α → β`. -/
+noncomputable def hs2aspRule (g : α → β) (s : Finset α) : AnswerSet.Rule β :=
+  let _ := Classical.decEq β
+  factRule (s.image g)
+
+/-- Definitional unfolding of `hs2aspRule`. -/
+theorem hs2aspRule_def (g : α → β) (s : Finset α) :
+    hs2aspRule g s = @factRule β (@Finset.image α β (Classical.decEq β) g s) := by
+  rfl
+
+/-- Membership characterization for the head of `hs2aspRule g s`. -/
+@[simp, grind =]
+theorem mem_head_hs2aspRule_iff {g : α → β} {s : Finset α} {b : β} :
+    b ∈ (hs2aspRule g s).head ↔ ∃ a ∈ s, g a = b := by
+  let _ := Classical.decEq β
+  rw [hs2aspRule_def, head_factRule, Finset.mem_image]
+
+/-- When `β` carries `[DecidableEq β]`, the head of `hs2aspRule g s` equals `s.image g`. -/
+theorem head_hs2aspRule_eq [DecidableEq β] (g : α → β) (s : Finset α) :
+    (hs2aspRule g s).head = s.image g := by
+  ext b
+  rw [mem_head_hs2aspRule_iff, Finset.mem_image]
+
+/-- Coercion of the head of `hs2aspRule g s` to `Set β` equals `g '' (s : Set α)`. -/
+theorem coe_head_hs2aspRule (g : α → β) (s : Finset α) :
+    ((hs2aspRule g s).head : Set β) = g '' (s : Set α) := by
+  ext b
+  rw [Finset.mem_coe, mem_head_hs2aspRule_iff]
+  simp only [Set.mem_image, Finset.mem_coe]
+
+/-- The positive body of `hs2aspRule g s` is empty. -/
+@[simp, grind =]
+theorem posBody_hs2aspRule (g : α → β) (s : Finset α) :
+    (hs2aspRule g s).posBody = ∅ := by
+  let _ := Classical.decEq β
+  rw [hs2aspRule_def, posBody_factRule]
+
+/-- The negative body of `hs2aspRule g s` is empty. -/
+@[simp, grind =]
+theorem negBody_hs2aspRule (g : α → β) (s : Finset α) :
+    (hs2aspRule g s).negBody = ∅ := by
+  let _ := Classical.decEq β
+  rw [hs2aspRule_def, negBody_factRule]
+
+/-- Under the identity atom map, `hs2aspRule id s` coincides with `factRule s`. -/
+theorem hs2aspRule_id (s : Finset α) :
+    hs2aspRule id s = factRule s := by
+  classical
+  apply AnswerSet.Rule.ext
+  · rw [head_hs2aspRule_eq, Finset.image_id, head_factRule]
+  · rw [posBody_hs2aspRule, posBody_factRule]
+  · rw [negBody_hs2aspRule, negBody_factRule]
+
+/-- Every rule generated by `hs2aspRule` is an ASP fact. -/
+theorem isFact_hs2aspRule (g : α → β) (s : Finset α) : (hs2aspRule g s).IsFact := by
+  let _ := Classical.decEq β
+  rw [hs2aspRule_def]
+  exact isFact_factRule _
+
+/-- Every rule generated by `hs2aspRule` is positive. -/
+theorem isPositive_hs2aspRule (g : α → β) (s : Finset α) : (hs2aspRule g s).IsPositive :=
+  (isFact_hs2aspRule g s).isPositive
+
+/-- The atom set of `hs2aspRule g s` is `g '' (s : Set α)`. -/
+@[simp, grind =]
+theorem atoms_hs2aspRule (g : α → β) (s : Finset α) :
+    (hs2aspRule g s).atoms = g '' (s : Set α) := by
+  let _ := Classical.decEq β
+  rw [hs2aspRule_def, atoms_factRule]
+  ext b
+  rw [Finset.mem_coe, Finset.mem_image]
+  simp only [Set.mem_image, Finset.mem_coe]
+
+/-- Satisfaction characterization for `hs2aspRule g s`. -/
+theorem satisfies_hs2aspRule_iff {g : α → β} {s : Finset α} {M : Set β} :
+    (hs2aspRule g s).Satisfies M ↔ ∃ a ∈ s, g a ∈ M := by
+  let _ := Classical.decEq β
+  rw [hs2aspRule_def, satisfies_factRule_iff]
+  constructor
+  · rintro ⟨b, hb, hbM⟩
+    rw [Finset.mem_image] at hb
+    obtain ⟨a, ha, rfl⟩ := hb
+    exact ⟨a, ha, hbM⟩
+  · rintro ⟨a, ha, haM⟩
+    exact ⟨g a, Finset.mem_image_of_mem g ha, haM⟩
+
+/-- The cardinality of the head of `hs2aspRule g s` equals `(g '' (s : Set α)).ncard`. -/
+theorem card_head_hs2aspRule_eq_ncard (g : α → β) (s : Finset α) :
+    (hs2aspRule g s).head.card = (g '' (s : Set α)).ncard := by
+  rw [← coe_head_hs2aspRule, Set.ncard_coe_finset]
+
+/-- If `g` is injective on `s`, then the head of `hs2aspRule g s` has cardinality `s.card`. -/
+theorem card_head_hs2aspRule_of_injOn {g : α → β} {s : Finset α}
+    (hg : Set.InjOn g (s : Set α)) :
+    (hs2aspRule g s).head.card = s.card := by
+  let _ := Classical.decEq β
+  rw [hs2aspRule_def, head_factRule, Finset.card_image_of_injOn hg]
+
+/-- The ASP encoding `HS2ASP(S)` mapping a family `S : Set (Finset α)` via `g : α → β` to the
+program `{g(a₁) ∨ … ∨ g(aₗ) ← ⊤ | {a₁, …, aₗ} ∈ S}`. -/
+noncomputable def hs2asp (g : α → β) (S : Set (Finset α)) : AnswerSet.Program β :=
+  ⟨(hs2aspRule g) '' S⟩
+
+/-- Definitional unfolding of `hs2asp`. -/
+theorem hs2asp_def (g : α → β) (S : Set (Finset α)) :
+    hs2asp g S = ⟨(hs2aspRule g) '' S⟩ := by
+  rfl
+
+/-- Rule-set membership characterization for `hs2asp g S`. -/
+@[simp, grind =]
+theorem mem_rules_hs2asp_iff {g : α → β} {S : Set (Finset α)} {r : AnswerSet.Rule β} :
+    r ∈ (hs2asp g S).rules ↔ ∃ s ∈ S, hs2aspRule g s = r := by
+  rw [hs2asp_def]
+  rfl
+
+/-- Program membership characterization for `hs2asp g S`. -/
+theorem mem_hs2asp_iff {g : α → β} {S : Set (Finset α)} {r : AnswerSet.Rule β} :
+    r ∈ hs2asp g S ↔ ∃ s ∈ S, hs2aspRule g s = r := by
+  rw [AnswerSet.Program.mem_iff, mem_rules_hs2asp_iff]
+
+/-- Under the identity atom map, `hs2asp id S` has rule set `factRule '' S`. -/
+theorem hs2asp_id (S : Set (Finset α)) :
+    hs2asp id S = ⟨factRule '' S⟩ := by
+  apply AnswerSet.Program.ext
+  ext r
+  rw [mem_rules_hs2asp_iff, Set.mem_image]
+  constructor
+  · rintro ⟨s, hs, rfl⟩
+    exact ⟨s, hs, (hs2aspRule_id s).symm⟩
+  · rintro ⟨s, hs, rfl⟩
+    exact ⟨s, hs, hs2aspRule_id s⟩
+
+/-- The atom set of `hs2asp g S` equals the `g`-image of `setUniverse (coeFamily S)`. -/
+@[simp, grind =]
+theorem atoms_hs2asp (g : α → β) (S : Set (Finset α)) :
+    (hs2asp g S).atoms = g '' setUniverse (coeFamily S) := by
+  ext b
+  rw [AnswerSet.Program.mem_atoms_iff]
+  simp only [mem_rules_hs2asp_iff, Set.mem_image, mem_setUniverse_coeFamily_iff]
+  constructor
+  · rintro ⟨r, ⟨s, hs, rfl⟩, hb⟩
+    rw [atoms_hs2aspRule] at hb
+    obtain ⟨a, ha, rfl⟩ := hb
+    exact ⟨a, ⟨s, hs, ha⟩, rfl⟩
+  · rintro ⟨a, ⟨s, hs, ha⟩, rfl⟩
+    refine ⟨hs2aspRule g s, ⟨s, hs, rfl⟩, ?_⟩
+    rw [atoms_hs2aspRule]
+    exact ⟨a, ha, rfl⟩
+
+/-- `hs2asp g S` is a positive (negation-free) ASP program. -/
+theorem isPositive_hs2asp (g : α → β) (S : Set (Finset α)) : (hs2asp g S).IsPositive := by
+  rw [AnswerSet.Program.isPositive_iff]
+  rintro r hr
+  rw [mem_rules_hs2asp_iff] at hr
+  obtain ⟨s, _, rfl⟩ := hr
+  exact isPositive_hs2aspRule g s
+
+/-- Because `hs2asp g S` has no default negation, its Gelfond–Lifschitz reduct relative to any
+interpretation `M` equals `hs2asp g S` itself. -/
+@[simp, grind =]
+theorem reduct_hs2asp (g : α → β) (S : Set (Finset α)) (M : Set β) :
+    (hs2asp g S).reduct M = hs2asp g S :=
+  AnswerSet.Program.reduct_eq_self_of_isPositive (isPositive_hs2asp g S) M
+
+/-- `hs2asp g S` is head-cycle-free because every rule has an empty positive body. -/
+theorem isHeadCycleFree_hs2asp (g : α → β) (S : Set (Finset α)) :
+    (hs2asp g S).IsHeadCycleFree := by
+  refine AnswerSet.Program.isHeadCycleFree_of_forall_isFact ?_
+  intro r hr
+  rw [mem_rules_hs2asp_iff] at hr
+  obtain ⟨s, _, rfl⟩ := hr
+  exact isFact_hs2aspRule g s
+
+/-- Unconditional characterization of when `hs2asp g S` is properly disjunctive. -/
+theorem isDisjunctive_hs2asp_iff_ncard (g : α → β) (S : Set (Finset α)) :
+    (hs2asp g S).IsDisjunctive ↔ ∃ s ∈ S, 2 ≤ (g '' (s : Set α)).ncard := by
+  rw [AnswerSet.Program.isDisjunctive_iff]
+  constructor
+  · rintro ⟨r, hr, hdis⟩
+    rw [mem_rules_hs2asp_iff] at hr
+    obtain ⟨s, hs, rfl⟩ := hr
+    rw [AnswerSet.Rule.isDisjunctive_iff, card_head_hs2aspRule_eq_ncard] at hdis
+    exact ⟨s, hs, hdis⟩
+  · rintro ⟨s, hs, hcard⟩
+    refine ⟨hs2aspRule g s, mem_rules_hs2asp_iff.mpr ⟨s, hs, rfl⟩, ?_⟩
+    rwa [AnswerSet.Rule.isDisjunctive_iff, card_head_hs2aspRule_eq_ncard]
+
+/-- When `g` is injective on `setUniverse (coeFamily S)`, `hs2asp g S` is properly disjunctive if
+and only if some member `s ∈ S` has at least two elements. -/
+theorem isDisjunctive_hs2asp_iff {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S))) :
+    (hs2asp g S).IsDisjunctive ↔ ∃ s ∈ S, 2 ≤ s.card := by
+  rw [isDisjunctive_hs2asp_iff_ncard]
+  constructor <;> rintro ⟨s, hs, hcard⟩ <;> refine ⟨s, hs, ?_⟩
+  · have hsub : (s : Set α) ⊆ setUniverse (coeFamily S) := fun a ha ↦
+      mem_setUniverse_coeFamily_iff.mpr ⟨s, hs, ha⟩
+    rwa [(hg.mono hsub).ncard_image, Set.ncard_coe_finset] at hcard
+  · have hsub : (s : Set α) ⊆ setUniverse (coeFamily S) := fun a ha ↦
+      mem_setUniverse_coeFamily_iff.mpr ⟨s, hs, ha⟩
+    rwa [(hg.mono hsub).ncard_image, Set.ncard_coe_finset]
+
+end ProgramConstruction
+
+section Correspondence
+
+variable {α β : Type*}
+
+/-- Classical model correspondence: `M` is a model of `hs2asp g S` if and only if `g ⁻¹' M` is
+a hitting set of `coeFamily S`. -/
+theorem isModel_hs2asp_iff {g : α → β} {S : Set (Finset α)} {M : Set β} :
+    (hs2asp g S).IsModel M ↔ IsHittingSet (coeFamily S) (g ⁻¹' M) := by
+  rw [AnswerSet.Program.isModel_iff, isHittingSet_coeFamily_iff]
+  constructor
+  · intro hmod s hs
+    have hsat := hmod (hs2aspRule g s) (mem_rules_hs2asp_iff.mpr ⟨s, hs, rfl⟩)
+    rw [satisfies_hs2aspRule_iff] at hsat
+    exact hsat
+  · intro hhit r hr
+    rw [mem_rules_hs2asp_iff] at hr
+    obtain ⟨s, hs, rfl⟩ := hr
+    rw [satisfies_hs2aspRule_iff]
+    exact hhit s hs
+
+/-- Classical model correspondence restricted to `setUniverse (coeFamily S)`: `M` is a model of
+`hs2asp g S` if and only if `g ⁻¹' M ∩ setUniverse (coeFamily S)` is a hitting set of
+`coeFamily S`. -/
+theorem isModel_hs2asp_iff_inter_setUniverse {g : α → β} {S : Set (Finset α)} {M : Set β} :
+    (hs2asp g S).IsModel M ↔
+      IsHittingSet (coeFamily S) (g ⁻¹' M ∩ setUniverse (coeFamily S)) := by
+  rw [isModel_hs2asp_iff, isHittingSet_coeFamily_iff, isHittingSet_coeFamily_iff]
+  constructor
+  · intro h s hs
+    obtain ⟨a, has, haM⟩ := h s hs
+    exact ⟨a, has, haM, mem_setUniverse_coeFamily_iff.mpr ⟨s, hs, has⟩⟩
+  · intro h s hs
+    obtain ⟨a, has, haM, _⟩ := h s hs
+    exact ⟨a, has, haM⟩
+
+/-- The `g`-image of any hitting set of `coeFamily S` is a classical model of `hs2asp g S`. -/
+theorem isModel_hs2asp_image_of_isHittingSet {g : α → β} {S : Set (Finset α)} {h : Set α}
+    (hh : IsHittingSet (coeFamily S) h) :
+    (hs2asp g S).IsModel (g '' h) := by
+  rw [isModel_hs2asp_iff]
+  exact hh.mono (Set.subset_preimage_image g h)
+
+/-- When `g` is injective on `setUniverse (coeFamily S)` and `h ⊆ setUniverse (coeFamily S)`,
+`g '' h` is a model of `hs2asp g S` if and only if `h` is a hitting set of `coeFamily S`. -/
+theorem isModel_hs2asp_image_iff_of_subset {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S))) {h : Set α}
+    (hh : h ⊆ setUniverse (coeFamily S)) :
+    (hs2asp g S).IsModel (g '' h) ↔ IsHittingSet (coeFamily S) h := by
+  rw [isModel_hs2asp_iff, isHittingSet_coeFamily_iff, isHittingSet_coeFamily_iff]
+  constructor
+  · intro hmod s hs
+    obtain ⟨a, has, x, hxh, hxg⟩ := hmod s hs
+    have haU : a ∈ setUniverse (coeFamily S) := mem_setUniverse_coeFamily_iff.mpr ⟨s, hs, has⟩
+    have hxU : x ∈ setUniverse (coeFamily S) := hh hxh
+    have hxa : x = a := hg hxU haU hxg
+    exact ⟨a, has, hxa ▸ hxh⟩
+  · intro hhit s hs
+    obtain ⟨a, has, hah⟩ := hhit s hs
+    exact ⟨a, has, a, hah, rfl⟩
+
+/-- When `g` is globally injective, `g '' h` is a model of `hs2asp g S` if and only if `h` is a
+hitting set of `coeFamily S`. -/
+theorem isModel_hs2asp_image_iff_of_injective {g : α → β} {S : Set (Finset α)}
+    (hg : Function.Injective g) {h : Set α} :
+    (hs2asp g S).IsModel (g '' h) ↔ IsHittingSet (coeFamily S) h := by
+  rw [isModel_hs2asp_iff, hg.preimage_image]
+
+/-- Forward bijection direction: if `g` is injective on `setUniverse (coeFamily S)` and `h` is
+a minimal hitting set of `coeFamily S`, then `g '' h` is an answer set of `hs2asp g S`. -/
+theorem mhstoasp_part_one {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S))) {h : Set α}
+    (hh : h ∈ minimalHittingSets (coeFamily S)) :
+    g '' h ∈ (hs2asp g S).answerSets := by
+  rw [AnswerSet.Program.mem_answerSets_iff,
+    AnswerSet.Program.isAnswerSet_iff_minimal_of_isPositive (isPositive_hs2asp g S),
+    Set.minimal_iff_forall_ssubset]
+  have hhMin : IsMinimalHittingSet (coeFamily S) h := mem_minimalHittingSets_iff.mp hh
+  have hhUniv : h ⊆ setUniverse (coeFamily S) := hhMin.subset_setUniverse
+  refine ⟨isModel_hs2asp_image_of_isHittingSet hhMin.isHittingSet, fun M' hss hM' ↦ ?_⟩
+  let h' : Set α := g ⁻¹' M' ∩ h
+  have h'sub : h' ⊆ h := Set.inter_subset_right
+  have himg : g '' h' = M' := by
+    ext b
+    constructor
+    · rintro ⟨a, ⟨haM', _⟩, rfl⟩
+      exact haM'
+    · intro hbM'
+      have hbImg : b ∈ g '' h := hss.subset hbM'
+      obtain ⟨a, hah, rfl⟩ := hbImg
+      exact ⟨a, ⟨hbM', hah⟩, rfl⟩
+  have h'ne : h' ≠ h := by
+    intro heq
+    apply hss.ne
+    rw [← himg, heq]
+  have h'ss : h' ⊂ h := ssubset_iff_subset_ne.mpr ⟨h'sub, h'ne⟩
+  have h'hit : IsHittingSet (coeFamily S) h' := by
+    rw [isHittingSet_coeFamily_iff]
+    intro s hs
+    have hmod : IsHittingSet (coeFamily S) (g ⁻¹' M') := isModel_hs2asp_iff.mp hM'
+    obtain ⟨a, has, haM'⟩ := isHittingSet_coeFamily_iff.mp hmod s hs
+    have haImg : g a ∈ g '' h := hss.subset haM'
+    obtain ⟨x, hxh, hxg⟩ := haImg
+    have haU : a ∈ setUniverse (coeFamily S) := mem_setUniverse_coeFamily_iff.mpr ⟨s, hs, has⟩
+    have hxU : x ∈ setUniverse (coeFamily S) := hhUniv hxh
+    have hxa : x = a := hg hxU haU hxg
+    exact ⟨a, has, haM', hxa ▸ hxh⟩
+  exact hhMin.not_isHittingSet_of_ssubset h'ss h'hit
+
+/-- Reverse bijection direction: if `g` is injective on `setUniverse (coeFamily S)` and `M` is
+an answer set of `hs2asp g S`, then `g ⁻¹' M ∩ setUniverse (coeFamily S)` is a minimal hitting
+set of `coeFamily S` whose `g`-image equals `M`. -/
+theorem mhstoasp_part_two {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S))) {M : Set β}
+    (hM : M ∈ (hs2asp g S).answerSets) :
+    g ⁻¹' M ∩ setUniverse (coeFamily S) ∈ minimalHittingSets (coeFamily S) ∧
+      g '' (g ⁻¹' M ∩ setUniverse (coeFamily S)) = M := by
+  have hMSub : M ⊆ g '' setUniverse (coeFamily S) := by
+    have h := AnswerSet.Program.subset_atoms_of_mem_answerSets hM
+    rwa [atoms_hs2asp] at h
+  let h : Set α := g ⁻¹' M ∩ setUniverse (coeFamily S)
+  have himg : g '' h = M := by
+    ext b
+    constructor
+    · rintro ⟨a, ⟨haM, _⟩, rfl⟩
+      exact haM
+    · intro hbM
+      obtain ⟨a, haU, rfl⟩ := hMSub hbM
+      exact ⟨a, ⟨hbM, haU⟩, rfl⟩
+  have hMinPos :=
+    AnswerSet.Program.isAnswerSet_iff_minimal_of_isPositive (isPositive_hs2asp g S) (M := M)
+  have hMMin : Minimal (hs2asp g S).IsModel M :=
+    hMinPos.mp (AnswerSet.Program.mem_answerSets_iff.mp hM)
+  rw [Set.minimal_iff_forall_ssubset] at hMMin
+  have hMinHit : h ∈ minimalHittingSets (coeFamily S) := by
+    rw [mem_minimalHittingSets_iff, isMinimalHittingSet_iff]
+    refine ⟨isModel_hs2asp_iff_inter_setUniverse.mp hMMin.1, fun h' h'ss h'hit ↦ ?_⟩
+    have hM'sub : g '' h' ⊆ M := by
+      rw [← himg]
+      exact Set.image_mono h'ss.subset
+    have hM'ne : g '' h' ≠ M := by
+      intro heq
+      apply h'ss.ne
+      apply Set.Subset.antisymm h'ss.subset
+      intro a ha
+      have hga : g a ∈ g '' h' := by
+        rw [heq, ← himg]
+        exact ⟨a, ha, rfl⟩
+      obtain ⟨a', ha', hga'⟩ := hga
+      have ha'U : a' ∈ setUniverse (coeFamily S) := (h'ss.subset ha').2
+      have haU : a ∈ setUniverse (coeFamily S) := ha.2
+      exact (hg ha'U haU hga') ▸ ha'
+    have hM'ss : g '' h' ⊂ M := ssubset_iff_subset_ne.mpr ⟨hM'sub, hM'ne⟩
+    exact hMMin.2 hM'ss (isModel_hs2asp_image_of_isHittingSet h'hit)
+  exact ⟨hMinHit, himg⟩
+
+/-- When `g` is globally injective, `g ⁻¹' M` itself is a minimal hitting set of `coeFamily S`
+whose `g`-image is `M`, for every answer set `M` of `hs2asp g S`. -/
+theorem preimage_mem_minimalHittingSets_of_injective {g : α → β} {S : Set (Finset α)}
+    (hg : Function.Injective g) {M : Set β} (hM : M ∈ (hs2asp g S).answerSets) :
+    g ⁻¹' M ∈ minimalHittingSets (coeFamily S) ∧ g '' (g ⁻¹' M) = M := by
+  have hpart := mhstoasp_part_two hg.injOn hM
+  have hMSub : M ⊆ g '' setUniverse (coeFamily S) := by
+    have h := AnswerSet.Program.subset_atoms_of_mem_answerSets hM
+    rwa [atoms_hs2asp] at h
+  have hEq : g ⁻¹' M ∩ setUniverse (coeFamily S) = g ⁻¹' M := by
+    refine Set.inter_eq_left.mpr fun a haM ↦ ?_
+    obtain ⟨a', ha'U, hga⟩ := hMSub haM
+    exact (hg hga) ▸ ha'U
+  rwa [hEq] at hpart
+
+/-- Set-equality characterization: under `Set.InjOn g (setUniverse (coeFamily S))`, the answer
+sets of `hs2asp g S` are precisely the `g`-images of minimal hitting sets of `coeFamily S`. -/
+theorem answerSets_hs2asp_eq_image {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S))) :
+    (hs2asp g S).answerSets = (Set.image g) '' minimalHittingSets (coeFamily S) := by
+  ext M
+  constructor
+  · intro hM
+    obtain ⟨hMin, himg⟩ := mhstoasp_part_two hg hM
+    exact ⟨g ⁻¹' M ∩ setUniverse (coeFamily S), hMin, himg⟩
+  · rintro ⟨h, hh, rfl⟩
+    exact mhstoasp_part_one hg hh
+
+/-- Under the identity atom map, `(hs2asp id S).answerSets = minimalHittingSets (coeFamily S)`. -/
+theorem answerSets_hs2asp_id (S : Set (Finset α)) :
+    (hs2asp id S).answerSets = minimalHittingSets (coeFamily S) := by
+  rw [answerSets_hs2asp_eq_image Function.injective_id.injOn]
+  ext h
+  simp only [Set.mem_image, Set.image_id, exists_eq_right]
+
+/-- Membership characterization for `(hs2asp g S).answerSets`. -/
+theorem mem_answerSets_hs2asp_iff {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S))) {M : Set β} :
+    M ∈ (hs2asp g S).answerSets ↔ ∃ h ∈ minimalHittingSets (coeFamily S), g '' h = M := by
+  rw [answerSets_hs2asp_eq_image hg, Set.mem_image]
+
+/-- Explicit bijection `minimalHittingSets (coeFamily S) ≃ (hs2asp g S).answerSets` witnessing the
+one-to-one correspondence between minimal hitting sets and answer sets. -/
+noncomputable def minimalHittingSetsEquivAnswerSets {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S))) :
+    minimalHittingSets (coeFamily S) ≃ (hs2asp g S).answerSets where
+  toFun h := ⟨g '' h.1, mhstoasp_part_one hg h.2⟩
+  invFun M := ⟨g ⁻¹' M.1 ∩ setUniverse (coeFamily S), (mhstoasp_part_two hg M.2).1⟩
+  left_inv h := by
+    apply Subtype.ext
+    have hhU : h.1 ⊆ setUniverse (coeFamily S) :=
+      subset_setUniverse_of_mem_minimalHittingSets h.2
+    ext a
+    constructor
+    · rintro ⟨⟨x, hxh, hxg⟩, haU⟩
+      exact (hg (hhU hxh) haU hxg) ▸ hxh
+    · intro ha
+      exact ⟨⟨a, ha, rfl⟩, hhU ha⟩
+  right_inv M := by
+    apply Subtype.ext
+    exact (mhstoasp_part_two hg M.2).2
+
+/-- Forward evaluation of `minimalHittingSetsEquivAnswerSets`. -/
+@[simp, grind =]
+theorem minimalHittingSetsEquivAnswerSets_apply {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S))) (h : minimalHittingSets (coeFamily S)) :
+    (minimalHittingSetsEquivAnswerSets hg h).1 = g '' h.1 := by
+  rfl
+
+/-- Inverse evaluation of `minimalHittingSetsEquivAnswerSets`. -/
+@[simp, grind =]
+theorem minimalHittingSetsEquivAnswerSets_symm_apply {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S))) (M : (hs2asp g S).answerSets) :
+    ((minimalHittingSetsEquivAnswerSets hg).symm M).1 =
+      g ⁻¹' M.1 ∩ setUniverse (coeFamily S) := by
+  rfl
+
+/-- Explicit bijection between hitting sets contained in `setUniverse (coeFamily S)` and
+classical models of `hs2asp g S` contained in `(hs2asp g S).atoms`. -/
+noncomputable def hittingSetsEquivModels {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S))) :
+    {h : Set α | h ⊆ setUniverse (coeFamily S) ∧ IsHittingSet (coeFamily S) h} ≃
+      {M : Set β | M ⊆ (hs2asp g S).atoms ∧ (hs2asp g S).IsModel M} where
+  toFun h :=
+    ⟨g '' h.1, by rw [atoms_hs2asp]; exact Set.image_mono h.2.1,
+      isModel_hs2asp_image_of_isHittingSet h.2.2⟩
+  invFun M :=
+    ⟨g ⁻¹' M.1 ∩ setUniverse (coeFamily S), Set.inter_subset_right,
+      isModel_hs2asp_iff_inter_setUniverse.mp M.2.2⟩
+  left_inv h := by
+    apply Subtype.ext
+    ext a
+    constructor
+    · rintro ⟨⟨x, hxh, hxg⟩, haU⟩
+      exact (hg (h.2.1 hxh) haU hxg) ▸ hxh
+    · intro ha
+      exact ⟨⟨a, ha, rfl⟩, h.2.1 ha⟩
+  right_inv M := by
+    apply Subtype.ext
+    ext b
+    constructor
+    · rintro ⟨a, ⟨haM, _⟩, rfl⟩
+      exact haM
+    · intro hbM
+      have hbAtoms : b ∈ g '' setUniverse (coeFamily S) := by
+        rw [← atoms_hs2asp]
+        exact M.2.1 hbM
+      obtain ⟨a, haU, rfl⟩ := hbAtoms
+      exact ⟨a, ⟨hbM, haU⟩, rfl⟩
+
+/-- Forward evaluation of `hittingSetsEquivModels`. -/
+@[simp, grind =]
+theorem hittingSetsEquivModels_apply {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S)))
+    (h : {h : Set α | h ⊆ setUniverse (coeFamily S) ∧ IsHittingSet (coeFamily S) h}) :
+    (hittingSetsEquivModels hg h).1 = g '' h.1 := by
+  rfl
+
+/-- Inverse evaluation of `hittingSetsEquivModels`. -/
+@[simp, grind =]
+theorem hittingSetsEquivModels_symm_apply {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S)))
+    (M : {M : Set β | M ⊆ (hs2asp g S).atoms ∧ (hs2asp g S).IsModel M}) :
+    ((hittingSetsEquivModels hg).symm M).1 =
+      g ⁻¹' M.1 ∩ setUniverse (coeFamily S) := by
+  rfl
+
+/-- Combined two-part correspondence between minimal hitting sets of `coeFamily S` and
+answer sets of `hs2asp g S` under injectivity on `setUniverse (coeFamily S)`. -/
+theorem lemma_mhstoaspproof {g : α → β} {S : Set (Finset α)}
+    (hg : Set.InjOn g (setUniverse (coeFamily S))) :
+    (∀ h ∈ minimalHittingSets (coeFamily S), g '' h ∈ (hs2asp g S).answerSets) ∧
+      (∀ M ∈ (hs2asp g S).answerSets,
+        g ⁻¹' M ∩ setUniverse (coeFamily S) ∈ minimalHittingSets (coeFamily S) ∧
+          g '' (g ⁻¹' M ∩ setUniverse (coeFamily S)) = M) :=
+  ⟨fun _ hh ↦ mhstoasp_part_one hg hh, fun _ hM ↦ mhstoasp_part_two hg hM⟩
+
+end Correspondence
+
+end Papers.arxiv_2507_09194

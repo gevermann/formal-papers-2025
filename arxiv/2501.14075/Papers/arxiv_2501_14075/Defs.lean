@@ -1,0 +1,749 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Tommaso Lando, Mohammed Es-Salih Benjrada,
+   "A new class of tests for convex-ordered families based on expected order statistics",
+   arXiv:2501.14075 (v1), https://arxiv.org/abs/2501.14075,
+   DOI: https://doi.org/10.1214/25-EJS2398.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import PaperLib.Statistics.Nonparametric.InterpEmpiricalCdf
+public import PaperLib.Statistics.Nonparametric.OrderStatLEstimator.Basic
+public import PaperLib.Statistics.Survival.ConvexTransformOrder
+public import Mathlib.Analysis.Normed.Lp.PiLp
+
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+/-!
+# Convex-Ordered Families, L-Estimator Test Statistics, and Critical Values
+
+Core definitions and API lemmas for the nonparametric testing framework of
+*A new class of tests for convex-ordered families based on expected order statistics*
+(`arXiv:2501.14075v1`), formalized strictly inside `namespace Papers.«arxiv-2501.14075»` on
+canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+
+## Main declarations
+
+- `Papers.«arxiv-2501.14075».convexFamily`, `Papers.«arxiv-2501.14075».concaveFamily`,
+  `Papers.«arxiv-2501.14075».locScaleFamily`, `Papers.«arxiv-2501.14075».nullHypothesis`,
+  `Papers.«arxiv-2501.14075».altPlusHypothesis`, `Papers.«arxiv-2501.14075».altMinusHypothesis`:
+  convex-ordered families $\mathcal{F}_G^{cx}$, $\mathcal{F}_G^{cv}$, location-scale class
+  $\mathcal{G}$, null hypothesis $\mathcal{H}_0^G$, and one-sided alternatives $\mathcal{H}_{1+}^G$,
+  $\mathcal{H}_{1-}^G$.
+- `Papers.«arxiv-2501.14075».posPart`, `Papers.«arxiv-2501.14075».negPart`,
+  `Papers.«arxiv-2501.14075».vecLpNorm`: positive/negative parts and finite-dimensional $\ell^p$
+  norm for $p \in [1, \infty]$.
+- `Papers.«arxiv-2501.14075».testStatConstrainedPlus`,
+  `Papers.«arxiv-2501.14075».testStatConstrainedMinus`,
+  `Papers.«arxiv-2501.14075».testStatPlus`, `Papers.«arxiv-2501.14075».testStatMinus`:
+  constrained and unconstrained L-estimator test statistics $T_{m,\ell,p}^{G\pm}$ and
+  $T_{m,p}^{G\pm}$.
+- `Papers.«arxiv-2501.14075».popStatConstrainedPlus`,
+  `Papers.«arxiv-2501.14075».popStatConstrainedMinus`,
+  `Papers.«arxiv-2501.14075».popStatPlus`, `Papers.«arxiv-2501.14075».popStatMinus`:
+  population counterparts of the test statistics.
+- `Papers.«arxiv-2501.14075».sampleTestLawPlus`,
+  `Papers.«arxiv-2501.14075».sampleTestLawMinus`, `Papers.«arxiv-2501.14075».critValPlus`,
+  `Papers.«arxiv-2501.14075».critValMinus`, `Papers.«arxiv-2501.14075».pValuePlus`,
+  `Papers.«arxiv-2501.14075».pValueMinus`: empirical test-statistic distributions, $(1 - \alpha)$
+  critical values, and $p$-values.
+
+## Source correspondence
+
+From `manuscript.tex`:
+
+- Section 1: $\mathcal{F}_G^{cx}$, $\mathcal{F}_G^{cv}$, $\mathcal{G}$,
+  $\mathcal{H}_0^G$, $\mathcal{H}_{1+}^G$, $\mathcal{H}_{1-}^G$.
+- Section 2: positive/negative parts, $\ell^p$ norm, Definition 1.
+- Section 4: unconstrained statistics $T_{m,p}^{G+}$, $T_{m,p}^{G-}$,
+  constrained statistics $T_{m,\ell,p}^{G+}$, $T_{m,\ell,p}^{G-}$, critical values
+  $c_{\alpha,n}^+$, $c_{\alpha,n}^-$, and $p$-values.
+
+## Formalization notes
+
+None in this definitions module.
+-/
+
+public section
+
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Topology
+open scoped ENNReal NNReal ProbabilityTheory
+
+namespace Papers.arxiv_2501_14075
+
+/-! ### 1. Convex-Ordered Families and Hypothesis Classes -/
+
+section Families
+
+/-- The convex-ordered family $\mathcal{F}_G^{cx} = \{F : F \le_c G\}$. -/
+def convexFamily (G : Measure ℝ) : Set (Measure ℝ) :=
+  {F : Measure ℝ | ConvexTransformLe F G}
+
+/-- Definitional expansion of `convexFamily`. -/
+theorem convexFamily_def (G : Measure ℝ) :
+    convexFamily G = {F : Measure ℝ | ConvexTransformLe F G} := by rfl
+
+/-- Membership characterization for `convexFamily`. -/
+@[simp]
+theorem mem_convexFamily_iff {F G : Measure ℝ} :
+    F ∈ convexFamily G ↔ ConvexTransformLe F G := by rfl
+
+/-- The concave-ordered family $\mathcal{F}_G^{cv} = \{F : G \le_c F\}$. -/
+def concaveFamily (G : Measure ℝ) : Set (Measure ℝ) :=
+  {F : Measure ℝ | ConvexTransformLe G F}
+
+/-- Definitional expansion of `concaveFamily`. -/
+theorem concaveFamily_def (G : Measure ℝ) :
+    concaveFamily G = {F : Measure ℝ | ConvexTransformLe G F} := by rfl
+
+/-- Membership characterization for `concaveFamily`. -/
+@[simp]
+theorem mem_concaveFamily_iff {F G : Measure ℝ} :
+    F ∈ concaveFamily G ↔ ConvexTransformLe G F := by rfl
+
+/-- The location-scale family $\mathcal{G}$ generated by $G$ under positive-affine maps
+$x \mapsto b + a x$ ($a > 0$, $b \in \mathbb{R}$). -/
+def locScaleFamily (G : Measure ℝ) : Set (Measure ℝ) :=
+  {F : Measure ℝ | SamePosAffineType F G}
+
+/-- Definitional expansion of `locScaleFamily`. -/
+theorem locScaleFamily_def (G : Measure ℝ) :
+    locScaleFamily G = {F : Measure ℝ | SamePosAffineType F G} := by rfl
+
+/-- Membership characterization for `locScaleFamily`. -/
+@[simp]
+theorem mem_locScaleFamily_iff {F G : Measure ℝ} :
+    F ∈ locScaleFamily G ↔ SamePosAffineType F G := by rfl
+
+/-- The null hypothesis $\mathcal{H}_0^G : F \in \mathcal{G}$. -/
+def nullHypothesis (F G : Measure ℝ) : Prop :=
+  F ∈ locScaleFamily G
+
+/-- Definitional expansion of `nullHypothesis`. -/
+theorem nullHypothesis_def (F G : Measure ℝ) :
+    nullHypothesis F G = (F ∈ locScaleFamily G) := by rfl
+
+/-- Characterization of `nullHypothesis`. -/
+@[simp]
+theorem nullHypothesis_iff {F G : Measure ℝ} :
+    nullHypothesis F G ↔ SamePosAffineType F G := by rfl
+
+/-- The upper alternative $\mathcal{H}_{1+}^G : F \in \mathcal{F}_G^{cx} \setminus \mathcal{G}$. -/
+def altPlusHypothesis (F G : Measure ℝ) : Prop :=
+  F ∈ convexFamily G \ locScaleFamily G
+
+/-- Definitional expansion of `altPlusHypothesis`. -/
+theorem altPlusHypothesis_def (F G : Measure ℝ) :
+    altPlusHypothesis F G = (F ∈ convexFamily G \ locScaleFamily G) := by rfl
+
+/-- Characterization of `altPlusHypothesis`. -/
+@[simp]
+theorem altPlusHypothesis_iff {F G : Measure ℝ} :
+    altPlusHypothesis F G ↔ ConvexTransformLe F G ∧ ¬ SamePosAffineType F G := by rfl
+
+/-- The lower alternative $\mathcal{H}_{1-}^G : F \in \mathcal{F}_G^{cv} \setminus \mathcal{G}$. -/
+def altMinusHypothesis (F G : Measure ℝ) : Prop :=
+  F ∈ concaveFamily G \ locScaleFamily G
+
+/-- Definitional expansion of `altMinusHypothesis`. -/
+theorem altMinusHypothesis_def (F G : Measure ℝ) :
+    altMinusHypothesis F G = (F ∈ concaveFamily G \ locScaleFamily G) := by rfl
+
+/-- Characterization of `altMinusHypothesis`. -/
+@[simp]
+theorem altMinusHypothesis_iff {F G : Measure ℝ} :
+    altMinusHypothesis F G ↔ ConvexTransformLe G F ∧ ¬ SamePosAffineType F G := by rfl
+
+end Families
+
+/-! ### 2. Positive/Negative Parts and Finite-Dimensional $\ell^p$ Norms -/
+
+section Norms
+
+/-- Positive part $v_+ = \max(v, 0)$ of a real number. -/
+def posPart (v : ℝ) : ℝ := max v 0
+
+/-- Definitional expansion of `posPart`. -/
+theorem posPart_def (v : ℝ) : posPart v = max v 0 := by rfl
+
+/-- Negative part $v_- = -\min(v, 0) = \max(-v, 0)$ of a real number. -/
+def negPart (v : ℝ) : ℝ := -min v 0
+
+/-- Definitional expansion of `negPart`. -/
+theorem negPart_def (v : ℝ) : negPart v = -min v 0 := by rfl
+
+@[simp]
+theorem posPart_nonneg (v : ℝ) : 0 ≤ posPart v := by
+  rw [posPart_def]; exact le_max_right v 0
+
+@[simp]
+theorem negPart_nonneg (v : ℝ) : 0 ≤ negPart v := by
+  rw [negPart_def, neg_nonneg]; exact min_le_right v 0
+
+/-- Sign equivalence for `negPart v = max (-v) 0`. -/
+theorem negPart_eq_max_neg (v : ℝ) : negPart v = max (-v) 0 := by
+  rw [negPart_def]
+  rcases le_or_gt v 0 with hv | hv
+  · rw [min_eq_left hv, max_eq_left (neg_nonneg.mpr hv)]
+  · rw [min_eq_right hv.le, neg_zero, max_eq_right (neg_nonpos.mpr hv.le)]
+
+/-- Relation between `negPart` and `posPart`: `negPart v = posPart (-v)`. -/
+theorem negPart_eq_posPart_neg (v : ℝ) : negPart v = posPart (-v) := by
+  rw [negPart_eq_max_neg, posPart_def]
+
+@[simp]
+theorem posPart_zero : posPart 0 = 0 := by
+  rw [posPart_def, max_self]
+
+@[simp]
+theorem negPart_zero : negPart 0 = 0 := by
+  rw [negPart_def, min_self, neg_zero]
+
+@[simp]
+theorem posPart_pos_iff {v : ℝ} : 0 < posPart v ↔ 0 < v := by
+  rw [posPart_def, lt_max_iff]
+  simp
+
+@[simp]
+theorem negPart_pos_iff {v : ℝ} : 0 < negPart v ↔ v < 0 := by
+  rw [negPart_eq_posPart_neg, posPart_pos_iff]
+  exact neg_pos
+
+/-- Antitonicity of `u ↦ posPart (c - u)`. -/
+theorem posPart_antitone (c : ℝ) : Antitone (fun u : ℝ ↦ posPart (c - u)) := by
+  intro u₁ u₂ hu
+  simp only [posPart_def]
+  exact max_le_max_right 0 (sub_le_sub_left hu c)
+
+/-- Monotonicity of `u ↦ negPart (c - u)`. -/
+theorem negPart_monotone (c : ℝ) : Monotone (fun u : ℝ ↦ negPart (c - u)) := by
+  intro u₁ u₂ hu
+  simp only [negPart_eq_max_neg, neg_sub]
+  exact max_le_max_right 0 (sub_le_sub_right hu c)
+
+/-- Continuity of `posPart`. -/
+theorem continuous_posPart : Continuous posPart := by
+  rw [show posPart = fun v : ℝ ↦ max v 0 from funext posPart_def]
+  exact continuous_id.max continuous_const
+
+/-- Continuity of `negPart`. -/
+theorem continuous_negPart : Continuous negPart := by
+  rw [show negPart = fun v : ℝ ↦ -min v 0 from funext negPart_def]
+  exact (continuous_id.min continuous_const).neg
+
+/-- Finite-dimensional $\ell^p$ norm $\|z\|_p$ on `Fin ℓ → ℝ` for `p : ℝ≥0∞`, backed by Mathlib's
+`PiLp`. -/
+def vecLpNorm (p : ℝ≥0∞) {ℓ : ℕ} (z : Fin ℓ → ℝ) : ℝ :=
+  ‖WithLp.toLp p z‖
+
+/-- Definitional expansion of `vecLpNorm`. -/
+theorem vecLpNorm_def (p : ℝ≥0∞) {ℓ : ℕ} (z : Fin ℓ → ℝ) :
+    vecLpNorm p z = ‖WithLp.toLp p z‖ := by rfl
+
+@[simp]
+theorem vecLpNorm_nonneg (p : ℝ≥0∞) {ℓ : ℕ} (z : Fin ℓ → ℝ) :
+    0 ≤ vecLpNorm p z := by
+  rw [vecLpNorm_def]
+  rcases p.trichotomy with rfl | rfl | hp
+  · rw [PiLp.norm_eq_card]
+    exact Nat.cast_nonneg _
+  · rw [PiLp.norm_eq_ciSup]
+    exact Real.iSup_nonneg fun _ ↦ norm_nonneg _
+  · rw [PiLp.norm_eq_sum hp]
+    exact Real.rpow_nonneg (Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _) _
+
+theorem vecLpNorm_eq_sum {p : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ⊤) {ℓ : ℕ} (z : Fin ℓ → ℝ) :
+    vecLpNorm p z = (∑ k : Fin ℓ, |z k| ^ p.toReal) ^ (1 / p.toReal) := by
+  have hp_pos : 0 < p.toReal :=
+    ENNReal.toReal_pos (lt_of_lt_of_le zero_lt_one hp).ne' hp_top
+  rw [vecLpNorm_def, PiLp.norm_eq_sum hp_pos]
+  simp [Real.norm_eq_abs]
+
+theorem vecLpNorm_eq_ciSup {ℓ : ℕ} (z : Fin ℓ → ℝ) :
+    vecLpNorm ⊤ z = ⨆ k : Fin ℓ, |z k| := by
+  rw [vecLpNorm_def, PiLp.norm_eq_ciSup]
+  simp [Real.norm_eq_abs]
+
+theorem vecLpNorm_eq_sup' {ℓ : ℕ} [NeZero ℓ] (z : Fin ℓ → ℝ) :
+    vecLpNorm ⊤ z = Finset.univ.sup' Finset.univ_nonempty (fun k : Fin ℓ ↦ |z k|) := by
+  rw [vecLpNorm_eq_ciSup, Finset.sup'_univ_eq_ciSup]
+
+@[simp]
+theorem vecLpNorm_one {ℓ : ℕ} (z : Fin ℓ → ℝ) :
+    vecLpNorm 1 z = ∑ k : Fin ℓ, |z k| := by
+  rw [vecLpNorm_def, PiLp.norm_eq_of_L1]
+  simp [Real.norm_eq_abs]
+
+@[simp]
+theorem vecLpNorm_zero (p : ℝ≥0∞) (hp : 1 ≤ p) {ℓ : ℕ} :
+    vecLpNorm p (0 : Fin ℓ → ℝ) = 0 := by
+  by_cases hp_top : p = ⊤
+  · subst hp_top
+    by_cases hℓ : ℓ = 0
+    · subst hℓ
+      rw [vecLpNorm_eq_ciSup]
+      simp
+    · have : NeZero ℓ := ⟨hℓ⟩
+      rw [vecLpNorm_eq_sup']
+      simp
+  · rw [vecLpNorm_eq_sum hp hp_top]
+    have hp_pos : 0 < p.toReal :=
+      ENNReal.toReal_pos (lt_of_lt_of_le zero_lt_one hp).ne' hp_top
+    simp [Real.zero_rpow hp_pos.ne', one_div, Real.zero_rpow (inv_pos.mpr hp_pos).ne']
+
+theorem vecLpNorm_mono {p : ℝ≥0∞} (hp : 1 ≤ p) {ℓ : ℕ} {a b : Fin ℓ → ℝ}
+    (ha : ∀ k, 0 ≤ a k) (hab : ∀ k, a k ≤ b k) :
+    vecLpNorm p a ≤ vecLpNorm p b := by
+  by_cases hp_top : p = ⊤
+  · subst hp_top
+    by_cases hℓ : ℓ = 0
+    · subst hℓ; simp [vecLpNorm_eq_ciSup]
+    · have : NeZero ℓ := ⟨hℓ⟩
+      simp only [vecLpNorm_eq_sup']
+      exact Finset.sup'_le _ _ fun k hk ↦
+        (abs_of_nonneg (ha k) ▸ abs_of_nonneg ((ha k).trans (hab k)) ▸ hab k).trans
+          (Finset.le_sup' (fun j : Fin ℓ ↦ |b j|) hk)
+  · have hp_pos : 0 < p.toReal :=
+      ENNReal.toReal_pos (lt_of_lt_of_le zero_lt_one hp).ne' hp_top
+    rw [vecLpNorm_eq_sum hp hp_top, vecLpNorm_eq_sum hp hp_top]
+    refine Real.rpow_le_rpow (Finset.sum_nonneg fun k _ ↦ by positivity)
+      (Finset.sum_le_sum fun k _ ↦ ?_) (one_div_pos.mpr hp_pos).le
+    exact Real.rpow_le_rpow (abs_nonneg _) (by
+      rw [abs_of_nonneg (ha k), abs_of_nonneg ((ha k).trans (hab k))]
+      exact hab k) hp_pos.le
+
+theorem vecLpNorm_pos_of_pos {p : ℝ≥0∞} (hp : 1 ≤ p) {ℓ : ℕ} {z : Fin ℓ → ℝ}
+    {k : Fin ℓ} (hk : 0 < z k) :
+    0 < vecLpNorm p z := by
+  by_cases hp_top : p = ⊤
+  · subst hp_top
+    have : NeZero ℓ := ⟨Nat.pos_iff_ne_zero.mp (Fin.pos k)⟩
+    rw [vecLpNorm_eq_sup']
+    exact (abs_pos.mpr hk.ne').trans_le
+      (Finset.le_sup' (fun j : Fin ℓ ↦ |z j|) (Finset.mem_univ k))
+  · have hp_pos : 0 < p.toReal :=
+      ENNReal.toReal_pos (lt_of_lt_of_le zero_lt_one hp).ne' hp_top
+    rw [vecLpNorm_eq_sum hp hp_top]
+    refine Real.rpow_pos_of_pos ?_ _
+    exact lt_of_lt_of_le (Real.rpow_pos_of_pos (abs_pos.mpr hk.ne') _)
+      (Finset.single_le_sum (fun j _ ↦ Real.rpow_nonneg (abs_nonneg (z j)) _)
+        (Finset.mem_univ k))
+
+theorem continuous_vecLpNorm (p : ℝ≥0∞) (hp : 1 ≤ p) (ℓ : ℕ) :
+    Continuous (vecLpNorm p (ℓ := ℓ)) := by
+  let _ : Fact (1 ≤ p) := ⟨hp⟩
+  change Continuous (fun z : Fin ℓ → ℝ ↦ ‖WithLp.toLp p z‖)
+  exact continuous_norm.comp (PiLp.continuous_toLp p (fun _ : Fin ℓ ↦ ℝ))
+
+theorem measurable_vecLpNorm (p : ℝ≥0∞) (hp : 1 ≤ p) (ℓ : ℕ) :
+    Measurable (vecLpNorm p (ℓ := ℓ)) :=
+  (continuous_vecLpNorm p hp ℓ).measurable
+
+end Norms
+
+/-! ### 3. Constrained, Unconstrained, and Population Test Statistics -/
+
+section TestStatistics
+
+/-- Constrained upper test statistic $T_{m,\ell,p}^{G+}(x) =
+\|((\pi_{j_k:m}^G - \widetilde{F}_x(\hat{\mu}_{j_k:m}(x)))_+)_{k=1}^\ell\|_p$. -/
+def testStatConstrainedPlus (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) : ℝ :=
+  vecLpNorm p fun k : Fin ℓ ↦
+    posPart (expectedOrderStatProb G (idx k) m -
+      interpEmpiricalCdf x (expectedOrderStatEst (idx k) m x))
+
+/-- Definitional expansion of `testStatConstrainedPlus`. -/
+theorem testStatConstrainedPlus_def (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
+    testStatConstrainedPlus G m idx p x =
+      vecLpNorm p fun k : Fin ℓ ↦
+        posPart (expectedOrderStatProb G (idx k) m -
+          interpEmpiricalCdf x (expectedOrderStatEst (idx k) m x)) := by rfl
+
+/-- Constrained lower test statistic $T_{m,\ell,p}^{G-}(x) =
+\|((\pi_{j_k:m}^G - \widetilde{F}_x(\hat{\mu}_{j_k:m}(x)))_-)_{k=1}^\ell\|_p$. -/
+def testStatConstrainedMinus (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) : ℝ :=
+  vecLpNorm p fun k : Fin ℓ ↦
+    negPart (expectedOrderStatProb G (idx k) m -
+      interpEmpiricalCdf x (expectedOrderStatEst (idx k) m x))
+
+/-- Definitional expansion of `testStatConstrainedMinus`. -/
+theorem testStatConstrainedMinus_def (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
+    testStatConstrainedMinus G m idx p x =
+      vecLpNorm p fun k : Fin ℓ ↦
+        negPart (expectedOrderStatProb G (idx k) m -
+          interpEmpiricalCdf x (expectedOrderStatEst (idx k) m x)) := by rfl
+
+/-- Unconstrained upper test statistic $T_{m,p}^{G+}(x)$ ranging over $j = 1, \dots, m$. -/
+def testStatPlus (G : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) : ℝ :=
+  testStatConstrainedPlus G m (fun k : Fin m ↦ (k : ℕ) + 1) p x
+
+/-- Definitional expansion of `testStatPlus`. -/
+theorem testStatPlus_def (G : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
+    testStatPlus G m p x =
+      testStatConstrainedPlus G m (fun k : Fin m ↦ (k : ℕ) + 1) p x := by rfl
+
+/-- Unconstrained lower test statistic $T_{m,p}^{G-}(x)$ ranging over $j = 1, \dots, m$. -/
+def testStatMinus (G : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) : ℝ :=
+  testStatConstrainedMinus G m (fun k : Fin m ↦ (k : ℕ) + 1) p x
+
+/-- Definitional expansion of `testStatMinus`. -/
+theorem testStatMinus_def (G : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
+    testStatMinus G m p x =
+      testStatConstrainedMinus G m (fun k : Fin m ↦ (k : ℕ) + 1) p x := by rfl
+
+/-- Population counterpart $T_{m,\ell,p}^{G+}(F)$ of the constrained upper test statistic. -/
+def popStatConstrainedPlus (G F : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) : ℝ :=
+  vecLpNorm p fun k : Fin ℓ ↦
+    posPart (expectedOrderStatProb G (idx k) m - expectedOrderStatProb F (idx k) m)
+
+/-- Definitional expansion of `popStatConstrainedPlus`. -/
+theorem popStatConstrainedPlus_def (G F : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) :
+    popStatConstrainedPlus G F m idx p =
+      vecLpNorm p fun k : Fin ℓ ↦
+        posPart (expectedOrderStatProb G (idx k) m - expectedOrderStatProb F (idx k) m) := by rfl
+
+/-- Population counterpart $T_{m,\ell,p}^{G-}(F)$ of the constrained lower test statistic. -/
+def popStatConstrainedMinus (G F : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) : ℝ :=
+  vecLpNorm p fun k : Fin ℓ ↦
+    negPart (expectedOrderStatProb G (idx k) m - expectedOrderStatProb F (idx k) m)
+
+/-- Definitional expansion of `popStatConstrainedMinus`. -/
+theorem popStatConstrainedMinus_def (G F : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) :
+    popStatConstrainedMinus G F m idx p =
+      vecLpNorm p fun k : Fin ℓ ↦
+        negPart (expectedOrderStatProb G (idx k) m - expectedOrderStatProb F (idx k) m) := by rfl
+
+/-- Population counterpart $T_{m,p}^{G+}(F)$ of the unconstrained upper test statistic. -/
+def popStatPlus (G F : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) : ℝ :=
+  popStatConstrainedPlus G F m (fun k : Fin m ↦ (k : ℕ) + 1) p
+
+/-- Definitional expansion of `popStatPlus`. -/
+theorem popStatPlus_def (G F : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) :
+    popStatPlus G F m p =
+      popStatConstrainedPlus G F m (fun k : Fin m ↦ (k : ℕ) + 1) p := by rfl
+
+/-- Population counterpart $T_{m,p}^{G-}(F)$ of the unconstrained lower test statistic. -/
+def popStatMinus (G F : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) : ℝ :=
+  popStatConstrainedMinus G F m (fun k : Fin m ↦ (k : ℕ) + 1) p
+
+/-- Definitional expansion of `popStatMinus`. -/
+theorem popStatMinus_def (G F : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) :
+    popStatMinus G F m p =
+      popStatConstrainedMinus G F m (fun k : Fin m ↦ (k : ℕ) + 1) p := by rfl
+
+@[simp]
+theorem testStatConstrainedPlus_nonneg (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
+    0 ≤ testStatConstrainedPlus G m idx p x :=
+  vecLpNorm_nonneg _ _
+
+@[simp]
+theorem testStatConstrainedMinus_nonneg (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
+    0 ≤ testStatConstrainedMinus G m idx p x :=
+  vecLpNorm_nonneg _ _
+
+@[simp]
+theorem testStatPlus_nonneg (G : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
+    0 ≤ testStatPlus G m p x :=
+  vecLpNorm_nonneg _ _
+
+@[simp]
+theorem testStatMinus_nonneg (G : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
+    0 ≤ testStatMinus G m p x :=
+  vecLpNorm_nonneg _ _
+
+@[simp]
+theorem popStatConstrainedPlus_nonneg (G F : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) :
+    0 ≤ popStatConstrainedPlus G F m idx p :=
+  vecLpNorm_nonneg _ _
+
+@[simp]
+theorem popStatConstrainedMinus_nonneg (G F : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) :
+    0 ≤ popStatConstrainedMinus G F m idx p :=
+  vecLpNorm_nonneg _ _
+
+@[simp]
+theorem popStatPlus_nonneg (G F : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) :
+    0 ≤ popStatPlus G F m p :=
+  vecLpNorm_nonneg _ _
+
+@[simp]
+theorem popStatMinus_nonneg (G F : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) :
+    0 ≤ popStatMinus G F m p :=
+  vecLpNorm_nonneg _ _
+
+@[simp]
+theorem popStatConstrainedPlus_self (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    popStatConstrainedPlus G G m idx p = 0 := by
+  rw [popStatConstrainedPlus_def]
+  have hzero : (fun k : Fin ℓ ↦ posPart (expectedOrderStatProb G (idx k) m -
+      expectedOrderStatProb G (idx k) m)) = 0 := by
+    ext k; simp [posPart_def]
+  rw [hzero, vecLpNorm_zero p hp]
+
+@[simp]
+theorem popStatConstrainedMinus_self (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    popStatConstrainedMinus G G m idx p = 0 := by
+  rw [popStatConstrainedMinus_def]
+  have hzero : (fun k : Fin ℓ ↦ negPart (expectedOrderStatProb G (idx k) m -
+      expectedOrderStatProb G (idx k) m)) = 0 := by
+    ext k; simp [negPart_def]
+  rw [hzero, vecLpNorm_zero p hp]
+
+@[simp]
+theorem popStatPlus_self (G : Measure ℝ) (m : ℕ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    popStatPlus G G m p = 0 := by
+  rw [popStatPlus_def, popStatConstrainedPlus_self G m _ hp]
+
+@[simp]
+theorem popStatMinus_self (G : Measure ℝ) (m : ℕ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    popStatMinus G G m p = 0 := by
+  rw [popStatMinus_def, popStatConstrainedMinus_self G m _ hp]
+
+/-- Borel measurability of `x ↦ interpEmpiricalCdf x (expectedOrderStatEst j m x)`. -/
+theorem measurable_interpEmpiricalCdf_expectedOrderStatEst (j m n : ℕ) :
+    Measurable (fun x : Fin n → ℝ ↦ interpEmpiricalCdf x (expectedOrderStatEst j m x)) :=
+  (measurable_interpEmpiricalCdf (n := n)).comp
+    (measurable_id.prodMk (measurable_expectedOrderStatEst j m n))
+
+/-- Borel measurability of `testStatConstrainedPlus` for `1 ≤ p`. -/
+theorem measurable_testStatConstrainedPlus (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    {p : ℝ≥0∞} (hp : 1 ≤ p) (n : ℕ) :
+    Measurable (testStatConstrainedPlus G m idx p (n := n)) := by
+  rw [show testStatConstrainedPlus G m idx p (n := n) = fun x ↦ vecLpNorm p fun k : Fin ℓ ↦
+      posPart (expectedOrderStatProb G (idx k) m -
+        interpEmpiricalCdf x (expectedOrderStatEst (idx k) m x)) from
+    funext (testStatConstrainedPlus_def G m idx p)]
+  refine (measurable_vecLpNorm p hp ℓ).comp ?_
+  refine Measurable.of_eval fun k ↦ ?_
+  refine continuous_posPart.measurable.comp ?_
+  exact measurable_const.sub (measurable_interpEmpiricalCdf_expectedOrderStatEst (idx k) m n)
+
+/-- Borel measurability of `testStatConstrainedMinus` for `1 ≤ p`. -/
+theorem measurable_testStatConstrainedMinus (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    {p : ℝ≥0∞} (hp : 1 ≤ p) (n : ℕ) :
+    Measurable (testStatConstrainedMinus G m idx p (n := n)) := by
+  rw [show testStatConstrainedMinus G m idx p (n := n) = fun x ↦ vecLpNorm p fun k : Fin ℓ ↦
+      negPart (expectedOrderStatProb G (idx k) m -
+        interpEmpiricalCdf x (expectedOrderStatEst (idx k) m x)) from
+    funext (testStatConstrainedMinus_def G m idx p)]
+  refine (measurable_vecLpNorm p hp ℓ).comp ?_
+  refine Measurable.of_eval fun k ↦ ?_
+  refine continuous_negPart.measurable.comp ?_
+  exact measurable_const.sub (measurable_interpEmpiricalCdf_expectedOrderStatEst (idx k) m n)
+
+/-- Borel measurability of `testStatPlus` for `1 ≤ p`. -/
+theorem measurable_testStatPlus (G : Measure ℝ) (m : ℕ) {p : ℝ≥0∞} (hp : 1 ≤ p) (n : ℕ) :
+    Measurable (testStatPlus G m p (n := n)) := by
+  rw [show testStatPlus G m p (n := n) =
+      testStatConstrainedPlus G m (fun k : Fin m ↦ (k : ℕ) + 1) p (n := n) from
+    funext (testStatPlus_def G m p)]
+  exact measurable_testStatConstrainedPlus G m _ hp n
+
+/-- Borel measurability of `testStatMinus` for `1 ≤ p`. -/
+theorem measurable_testStatMinus (G : Measure ℝ) (m : ℕ) {p : ℝ≥0∞} (hp : 1 ≤ p) (n : ℕ) :
+    Measurable (testStatMinus G m p (n := n)) := by
+  rw [show testStatMinus G m p (n := n) =
+      testStatConstrainedMinus G m (fun k : Fin m ↦ (k : ℕ) + 1) p (n := n) from
+    funext (testStatMinus_def G m p)]
+  exact measurable_testStatConstrainedMinus G m _ hp n
+
+/-- Permutation invariance of `testStatConstrainedPlus`. -/
+@[simp]
+theorem testStatConstrainedPlus_comp_perm (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
+    testStatConstrainedPlus G m idx p (x ∘ σ) = testStatConstrainedPlus G m idx p x := by
+  simp only [testStatConstrainedPlus_def, interpEmpiricalCdf_comp_perm,
+    expectedOrderStatEst_comp_perm]
+
+/-- Permutation invariance of `testStatConstrainedMinus`. -/
+@[simp]
+theorem testStatConstrainedMinus_comp_perm (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
+    testStatConstrainedMinus G m idx p (x ∘ σ) = testStatConstrainedMinus G m idx p x := by
+  simp only [testStatConstrainedMinus_def, interpEmpiricalCdf_comp_perm,
+    expectedOrderStatEst_comp_perm]
+
+/-- Permutation invariance of `testStatPlus`. -/
+@[simp]
+theorem testStatPlus_comp_perm (G : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) {n : ℕ}
+    (x : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
+    testStatPlus G m p (x ∘ σ) = testStatPlus G m p x := by
+  simp only [testStatPlus_def, testStatConstrainedPlus_comp_perm]
+
+/-- Permutation invariance of `testStatMinus`. -/
+@[simp]
+theorem testStatMinus_comp_perm (G : Measure ℝ) (m : ℕ) (p : ℝ≥0∞) {n : ℕ}
+    (x : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
+    testStatMinus G m p (x ∘ σ) = testStatMinus G m p x := by
+  simp only [testStatMinus_def, testStatConstrainedMinus_comp_perm]
+
+end TestStatistics
+
+/-! ### 4. Sample Test Distributions, Critical Values, and $p$-Values -/
+
+section LawsAndCriticalValues
+
+/-- Distribution of the constrained upper test statistic $T_{m,\ell,p}^{G+}(\mathbb{F}_n)$ under
+an i.i.d. sample of size $n$ from $F$. -/
+def sampleTestLawPlus (F G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) (n : ℕ) : Measure ℝ :=
+  (Measure.pi fun _ : Fin n ↦ F).map (testStatConstrainedPlus G m idx p)
+
+/-- Definitional expansion of `sampleTestLawPlus`. -/
+theorem sampleTestLawPlus_def (F G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) (n : ℕ) :
+    sampleTestLawPlus F G m idx p n =
+      (Measure.pi fun _ : Fin n ↦ F).map (testStatConstrainedPlus G m idx p) := by rfl
+
+/-- Distribution of the constrained lower test statistic $T_{m,\ell,p}^{G-}(\mathbb{F}_n)$ under
+an i.i.d. sample of size $n$ from $F$. -/
+def sampleTestLawMinus (F G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) (n : ℕ) : Measure ℝ :=
+  (Measure.pi fun _ : Fin n ↦ F).map (testStatConstrainedMinus G m idx p)
+
+/-- Definitional expansion of `sampleTestLawMinus`. -/
+theorem sampleTestLawMinus_def (F G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) (n : ℕ) :
+    sampleTestLawMinus F G m idx p n =
+      (Measure.pi fun _ : Fin n ↦ F).map (testStatConstrainedMinus G m idx p) := by rfl
+
+instance instIsProbabilityMeasureSampleTestLawPlus (F G : Measure ℝ) [IsProbabilityMeasure F]
+    (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ) {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (n : ℕ) :
+    IsProbabilityMeasure (sampleTestLawPlus F G m idx p n) := by
+  rw [sampleTestLawPlus_def]
+  exact (Measure.isProbabilityMeasure_map_iff
+    (measurable_testStatConstrainedPlus G m idx hp.out n).aemeasurable).mpr inferInstance
+
+instance instIsProbabilityMeasureSampleTestLawMinus (F G : Measure ℝ) [IsProbabilityMeasure F]
+    (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ) {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (n : ℕ) :
+    IsProbabilityMeasure (sampleTestLawMinus F G m idx p n) := by
+  rw [sampleTestLawMinus_def]
+  exact (Measure.isProbabilityMeasure_map_iff
+    (measurable_testStatConstrainedMinus G m idx hp.out n).aemeasurable).mpr inferInstance
+
+theorem isProbabilityMeasure_sampleTestLawPlus (F G : Measure ℝ) [IsProbabilityMeasure F]
+    (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ) {p : ℝ≥0∞} (hp : 1 ≤ p) (n : ℕ) :
+    IsProbabilityMeasure (sampleTestLawPlus F G m idx p n) := by
+  let _ : Fact (1 ≤ p) := ⟨hp⟩
+  infer_instance
+
+theorem isProbabilityMeasure_sampleTestLawMinus (F G : Measure ℝ) [IsProbabilityMeasure F]
+    (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ) {p : ℝ≥0∞} (hp : 1 ≤ p) (n : ℕ) :
+    IsProbabilityMeasure (sampleTestLawMinus F G m idx p n) := by
+  let _ : Fact (1 ≤ p) := ⟨hp⟩
+  infer_instance
+
+/-- Critical value $c_{n,m,\ell,p,\alpha}^{G+} = Q_{T^{G+}}(1 - \alpha)$ defined as the
+$(1 - \alpha)$-quantile of $T_{m,\ell,p}^{G+}(\mathbb{G}_n)$. -/
+def critValPlus (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) (n : ℕ) (α : ℝ) : ℝ :=
+  (sampleTestLawPlus G G m idx p n).quantile (1 - α)
+
+/-- Definitional expansion of `critValPlus`. -/
+theorem critValPlus_def (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) (n : ℕ) (α : ℝ) :
+    critValPlus G m idx p n α =
+      (sampleTestLawPlus G G m idx p n).quantile (1 - α) := by rfl
+
+/-- Critical value $c_{n,m,\ell,p,\alpha}^{G-} = Q_{T^{G-}}(1 - \alpha)$ defined as the
+$(1 - \alpha)$-quantile of $T_{m,\ell,p}^{G-}(\mathbb{G}_n)$. -/
+def critValMinus (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) (n : ℕ) (α : ℝ) : ℝ :=
+  (sampleTestLawMinus G G m idx p n).quantile (1 - α)
+
+/-- Definitional expansion of `critValMinus`. -/
+theorem critValMinus_def (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) (n : ℕ) (α : ℝ) :
+    critValMinus G m idx p n α =
+      (sampleTestLawMinus G G m idx p n).quantile (1 - α) := by rfl
+
+/-- Upper-test $p$-value $\mathbb{P}(T_{m,\ell,p}^{G+}(\mathbb{G}_n) \ge T_{m,\ell,p}^{G+}(x))$. -/
+def pValuePlus (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) : ℝ :=
+  (sampleTestLawPlus G G m idx p n).real (Set.Ici (testStatConstrainedPlus G m idx p x))
+
+/-- Definitional expansion of `pValuePlus`. -/
+theorem pValuePlus_def (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
+    pValuePlus G m idx p x =
+      (sampleTestLawPlus G G m idx p n).real (Set.Ici (testStatConstrainedPlus G m idx p x)) := by
+  rfl
+
+/-- Lower-test $p$-value $\mathbb{P}(T_{m,\ell,p}^{G-}(\mathbb{G}_n) \ge T_{m,\ell,p}^{G-}(x))$. -/
+def pValueMinus (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) : ℝ :=
+  (sampleTestLawMinus G G m idx p n).real (Set.Ici (testStatConstrainedMinus G m idx p x))
+
+/-- Definitional expansion of `pValueMinus`. -/
+theorem pValueMinus_def (G : Measure ℝ) (m : ℕ) {ℓ : ℕ} (idx : Fin ℓ → ℕ)
+    (p : ℝ≥0∞) {n : ℕ} (x : Fin n → ℝ) :
+    pValueMinus G m idx p x =
+      (sampleTestLawMinus G G m idx p n).real (Set.Ici (testStatConstrainedMinus G m idx p x)) := by
+  rfl
+
+theorem critValPlus_nonneg (G : Measure ℝ) [IsProbabilityMeasure G] (m : ℕ) {ℓ : ℕ}
+    (idx : Fin ℓ → ℕ) {p : ℝ≥0∞} (hp : 1 ≤ p) (n : ℕ) {α : ℝ} (hα1 : α < 1) :
+    0 ≤ critValPlus G m idx p n α := by
+  let _ : IsProbabilityMeasure (sampleTestLawPlus G G m idx p n) :=
+    isProbabilityMeasure_sampleTestLawPlus G G m idx hp n
+  rw [critValPlus_def, Measure.quantile_def]
+  by_cases hne : {t : ℝ | 1 - α ≤ cdf (sampleTestLawPlus G G m idx p n) t}.Nonempty
+  · refine le_csInf hne fun t ht ↦ ?_
+    by_contra hlt
+    push Not at hlt
+    have h0 : (cdf (sampleTestLawPlus G G m idx p n) t : ℝ) = 0 := by
+      rw [cdf_eq_real, sampleTestLawPlus_def, Measure.real_def,
+        Measure.map_apply (measurable_testStatConstrainedPlus G m idx hp n) measurableSet_Iic]
+      have hempty : testStatConstrainedPlus G m idx p (n := n) ⁻¹' Set.Iic t = ∅ := by
+        ext x; simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_empty_iff_false, iff_false, not_le]
+        exact hlt.trans_le (testStatConstrainedPlus_nonneg _ _ _ _ _)
+      rw [hempty, measure_empty, ENNReal.toReal_zero]
+    have ht' : (1 - α : ℝ) ≤ cdf (sampleTestLawPlus G G m idx p n) t := ht
+    linarith
+  · rw [Set.not_nonempty_iff_eq_empty.mp hne, Real.sInf_empty]
+
+theorem critValMinus_nonneg (G : Measure ℝ) [IsProbabilityMeasure G] (m : ℕ) {ℓ : ℕ}
+    (idx : Fin ℓ → ℕ) {p : ℝ≥0∞} (hp : 1 ≤ p) (n : ℕ) {α : ℝ} (hα1 : α < 1) :
+    0 ≤ critValMinus G m idx p n α := by
+  let _ : IsProbabilityMeasure (sampleTestLawMinus G G m idx p n) :=
+    isProbabilityMeasure_sampleTestLawMinus G G m idx hp n
+  rw [critValMinus_def, Measure.quantile_def]
+  by_cases hne : {t : ℝ | 1 - α ≤ cdf (sampleTestLawMinus G G m idx p n) t}.Nonempty
+  · refine le_csInf hne fun t ht ↦ ?_
+    by_contra hlt
+    push Not at hlt
+    have h0 : (cdf (sampleTestLawMinus G G m idx p n) t : ℝ) = 0 := by
+      rw [cdf_eq_real, sampleTestLawMinus_def, Measure.real_def,
+        Measure.map_apply (measurable_testStatConstrainedMinus G m idx hp n) measurableSet_Iic]
+      have hempty : testStatConstrainedMinus G m idx p (n := n) ⁻¹' Set.Iic t = ∅ := by
+        ext x; simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_empty_iff_false, iff_false, not_le]
+        exact hlt.trans_le (testStatConstrainedMinus_nonneg _ _ _ _ _)
+      rw [hempty, measure_empty, ENNReal.toReal_zero]
+    have ht' : (1 - α : ℝ) ≤ cdf (sampleTestLawMinus G G m idx p n) t := ht
+    linarith
+  · rw [Set.not_nonempty_iff_eq_empty.mp hne, Real.sInf_empty]
+
+end LawsAndCriticalValues
+
+end Papers.arxiv_2501_14075

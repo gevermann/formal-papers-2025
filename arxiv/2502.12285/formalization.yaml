@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2502.12285"
+  description: "Lean 4 formalization of \"Cyclic Relaxed Douglas-Rachford Splitting for Inconsistent Nonconvex Feasibility\" (arXiv:2502.12285)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Cyclic Relaxed Douglas-Rachford Splitting for Inconsistent Nonconvex Feasibility"
+    authors:
+      - "Thi Lan Dinh"
+      - "G. S. Matthijs Jansen"
+      - "D. Russell Luke"
+    id: "https://arxiv.org/abs/2502.12285"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2502.12285"
+    source_category: "arxiv"
+    arxiv: "2502.12285"
+    arxiv_version: "v1"
+    submitted_date: "2025-02-17"
+    updated_date: "2026-05-06"
+    doi: "10.1007/s10957-026-02996-2"
+    note: "source_tarball_sha256=d4eb1b341a3a46d12ba609bf0a69487ecd0bf142e2a8dccb0e5e7292b9f47eea"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

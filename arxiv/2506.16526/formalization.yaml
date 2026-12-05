@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.16526"
+  description: "Lean 4 formalization of \"Upper and Lower Solution Method for Regular Discrete Second-Order Single-Variable BVPs\" (arXiv:2506.16526)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Upper and Lower Solution Method for Regular Discrete Second-Order Single-Variable BVPs"
+    authors:
+      - "Shalmali Bandyopadhyay"
+      - "Kyle Byassee"
+      - "Curt Lynch"
+    id: "https://arxiv.org/abs/2506.16526"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.16526"
+    source_category: "arxiv"
+    arxiv: "2506.16526"
+    arxiv_version: "v1"
+    submitted_date: "2025-06-19"
+    updated_date: "2026-07-07"
+    doi: "10.46787/pump.v9i.6129"
+    venue: "PUMP J. Undergrad. Res. 9 (2026) 198-211"
+    note: "source_tarball_sha256=d435a166636a174a450d74c9c140b11b50ba33a2d8d8fd63e315c1e999f5b519"
+
+classification:
+  arxiv:
+    - "math.CA"
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
